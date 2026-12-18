@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bible study</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#000}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font:18px/1.6 "Times New Roman",Times,serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:8px 12px}
+#menuBtn{font-size:30px;line-height:1;min-width:44px;min-height:44px;text-align:left}
+#placeBtn{font-size:19px;min-height:44px;padding:0 4px}
+#menu{position:fixed;top:60px;left:12px;z-index:4;background:var(--bg);display:none;flex-direction:column;padding:4px 0}
+#menu.open{display:flex}
+#menu button{min-width:44px;min-height:44px;font-size:22px;text-align:center}
+</style>
+<header>
+  <button id="menuBtn" aria-label="Menu" aria-expanded="false">&#8801;</button>
+  <button id="placeBtn" aria-label="Choose book and chapter">Genesis 1</button>
+</header>
+<nav id="menu" aria-label="Menu"></nav>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:8px 22px 40vh}
+section{padding-top:28px}
+h2{font-weight:normal;font-size:30px;text-align:center;margin-bottom:14px}
+p{margin-bottom:6px}
+sup{font-size:12px;margin-right:3px}
+.wait{font-style:italic;text-align:center}
+</style>
+<main id="reader"></main>
+
+<style>
+#picker{position:fixed;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column}
+#picker.open{display:flex}
+#pickHead{display:flex;justify-content:space-between;align-items:center;padding:8px 12px}
+#pickHead button{min-height:44px;min-width:44px;font-size:18px}
+#pickTitle{font-size:19px}
+#pickBody{overflow-y:auto;padding:4px 22px 40px;flex:1}
+.books button{display:block;width:100%;text-align:left;padding:3px 0;font-size:19px;line-height:1.25}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px;padding-top:12px}
+.chaps button{min-height:48px;font-size:19px}
+</style>
+<style>
+#settings{position:fixed;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column;padding:8px 22px}
+#settings.open{display:flex}
+#settings .row{display:flex;justify-content:flex-end}
+#settings .row button{min-height:44px;min-width:44px;font-size:18px}
+#settings label{display:block;margin:18px 0 6px}
+#keyIn{font:16px "Times New Roman",Times,serif;width:100%;max-width:420px;padding:8px 0;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);border-radius:0;outline:none}
+#saveKey{margin-top:14px;min-height:44px;font-size:18px;text-decoration:underline}
+#keyMsg{margin-top:8px;font-style:italic}
+footer{text-align:center;font-size:14px;padding:30px 0 0}
+</style>
+<div id="settings" role="dialog" aria-label="Settings">
+  <div class="row"><button id="closeSet" aria-label="Close">&#215;</button></div>
+  <label for="keyIn">ESV API key</label>
+  <input id="keyIn" type="password" autocomplete="off" spellcheck="false">
+  <div><button id="saveKey">Save</button></div>
+  <p id="keyMsg"></p>
+</div>
+
+<div id="picker" role="dialog" aria-label="Choose a passage">
+  <div id="pickHead">
+    <button id="backBtn" aria-label="Back">&#8249;</button>
+    <span id="pickTitle"></span>
+    <button id="closeBtn" aria-label="Close">&#215;</button>
+  </div>
+  <div id="pickBody"></div>
+</div>
+
+<script>
+{
+// Every book with its chapter count.
+const OT=[["Genesis",50],["Exodus",40],["Leviticus",27],["Numbers",36],["Deuteronomy",34],["Joshua",24],["Judges",21],["Ruth",4],["1 Samuel",31],["2 Samuel",24],["1 Kings",22],["2 Kings",25],["1 Chronicles",29],["2 Chronicles",36],["Ezra",10],["Nehemiah",13],["Esther",10],["Job",42],["Psalms",150],["Proverbs",31],["Ecclesiastes",12],["Song of Solomon",8],["Isaiah",66],["Jeremiah",52],["Lamentations",5],["Ezekiel",48],["Daniel",12],["Hosea",14],["Joel",3],["Amos",9],["Obadiah",1],["Jonah",4],["Micah",7],["Nahum",3],["Habakkuk",3],["Zephaniah",3],["Haggai",2],["Zechariah",14],["Malachi",4]];
+const NT=[["Matthew",28],["Mark",16],["Luke",24],["John",21],["Acts",28],["Romans",16],["1 Corinthians",16],["2 Corinthians",13],["Galatians",6],["Ephesians",6],["Philippians",4],["Colossians",4],["1 Thessalonians",5],["2 Thessalonians",3],["1 Timothy",6],["2 Timothy",4],["Titus",3],["Philemon",1],["Hebrews",13],["James",5],["1 Peter",5],["2 Peter",3],["1 John",5],["2 John",1],["3 John",1],["Jude",1],["Revelation",22]];
+const COUNT=Object.fromEntries([...OT,...NT]);
+
+// Menu items. Icons are plain type characters; features come later.
+const MENU=[["\u2315","Search"],["\u2606","Bookmarks"],["\u270E\uFE0E","Notes"],["\u00B6","Reading plans"],["\u2020","Devotions"],["\u2261","Settings"]];
+
+// ESV text goes here once connected: TEXT["Genesis"][1] = ["In the beginning…", …]
+const TEXT={};
+const verses=(b,c)=>TEXT[b]?.[c]||null;
+let KEY="";try{KEY=localStorage.getItem("esvKey")||""}catch(e){}
+const loading=new Set();
+async function load(b,c){
+  const id=b+" "+c;
+  if(!KEY||verses(b,c)||loading.has(id))return;
+  loading.add(id);
+  try{
+    const q=new URLSearchParams({q:id,"include-passage-references":"false","include-verse-numbers":"true","include-first-verse-numbers":"true","include-footnotes":"false","include-headings":"false","include-short-copyright":"false","include-passage-horizontal-lines":"false","include-heading-horizontal-lines":"false","indent-paragraphs":"0","indent-poetry":"false"});
+    const r=await fetch("https://api.esv.org/v3/passage/text/?"+q,{headers:{Authorization:"Token "+KEY}});
+    if(!r.ok)throw new Error(r.status===401||r.status===403?"The API key was not accepted.":"The ESV service answered with error "+r.status+".");
+    const d=await r.json();
+    const parts=(d.passages?.[0]||"").split(/\[(\d+)\]/).slice(1);
+    const v=[];for(let i=0;i<parts.length;i+=2)v.push(parts[i+1].replace(/\s+/g," ").trim());
+    (TEXT[b]??={})[c]=v;
+    if(b===book)fill(c);
+  }catch(e){
+    const el=document.querySelector(`#c${c} .wait`);
+    if(el&&b===book)el.textContent=e.message||"Could not reach the ESV service.";
+  }finally{loading.delete(id)}
+}
+function fill(c){
+  const sec=$("c"+c),v=verses(book,c);if(!sec||!v)return;
+  const above=sec.getBoundingClientRect().top<0,before=document.documentElement.scrollHeight;
+  sec.innerHTML=`<h2>${c}</h2><p>${v.map((t,j)=>`<sup>${j+1}</sup>${esc(t)} `).join("")}</p>`;
+  if(above)scrollBy(0,document.documentElement.scrollHeight-before);
+}
+let lazy=null;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+let book="Genesis",chap=1;
+
+function render(b,c){
+  book=b;
+  const n=COUNT[b];
+  $("reader").innerHTML=Array.from({length:n},(_,i)=>{
+    const ch=i+1,v=verses(b,ch);
+    const body=v?v.map((t,j)=>`<sup>${j+1}</sup>${esc(t)} `).join(""):`<p class="wait">${KEY?"Loading…":"Add your ESV API key under Settings in the menu."}</p>`;
+    return `<section id="c${ch}" data-c="${ch}"><h2>${ch}</h2>${v?`<p>${body}</p>`:body}</section>`;
+  }).join("")+`<footer>Scripture quotations are from the ESV&reg; Bible (The Holy Bible, English Standard Version&reg;), &copy; 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</footer>`;
+  if(lazy)lazy.disconnect();
+  lazy=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&load(book,+e.target.dataset.c)),{rootMargin:"800px 0px"});
+  document.querySelectorAll("section").forEach(s=>lazy.observe(s));
+  watch();
+  go(c);
+}
+function setPlace(c){chap=c;$("placeBtn").textContent=`${book} ${c}`}
+function go(c){
+  setPlace(c);
+  const el=$("c"+c);
+  if(c===1)scrollTo(0,0);else el&&el.scrollIntoView();
+}
+let secs=[],ticking=false;
+function watch(){secs=[...document.querySelectorAll("section")]}
+addEventListener("scroll",()=>{
+  if(ticking)return;ticking=true;
+  requestAnimationFrame(()=>{
+    ticking=false;
+    let cur=secs[0];
+    for(const s of secs){if(s.getBoundingClientRect().top<140)cur=s;else break}
+    if(cur&&+cur.dataset.c!==chap)setPlace(+cur.dataset.c);
+  });
+},{passive:true});
+
+// Menu
+$("menu").innerHTML=MENU.map(([i,t])=>`<button aria-label="${t}" title="${t}">${i}</button>`).join("");
+function toggleMenu(open){$("menu").classList.toggle("open",open);$("menuBtn").setAttribute("aria-expanded",open)}
+$("menu").addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t||t.title!=="Settings")return;
+  toggleMenu(false);$("keyIn").value=KEY;$("keyMsg").textContent="";$("settings").classList.add("open");
+});
+$("closeSet").addEventListener("click",()=>$("settings").classList.remove("open"));
+$("saveKey").addEventListener("click",()=>{
+  KEY=$("keyIn").value.trim();
+  try{KEY?localStorage.setItem("esvKey",KEY):localStorage.removeItem("esvKey")}catch(e){}
+  $("keyMsg").textContent=KEY?"Saved on this device.":"Key removed.";
+  for(const k in TEXT)delete TEXT[k];
+  render(book,chap);
+});
+$("menuBtn").addEventListener("click",e=>{e.stopPropagation();toggleMenu(!$("menu").classList.contains("open"))});
+document.addEventListener("click",e=>{if(!$("menu").contains(e.target))toggleMenu(false)});
+
+// Picker
+let pickBook=null;
+function showBooks(){
+  pickBook=null;$("pickTitle").textContent="";$("backBtn").style.visibility="hidden";
+  $("pickBody").innerHTML=`<div class="books">${[...OT,...NT].map(([b])=>`<button data-b="${esc(b)}">${esc(b)}</button>`).join("")}</div>`;
+  $("pickBody").scrollTop=0;
+}
+function showChaps(b){
+  pickBook=b;$("pickTitle").textContent=b;$("backBtn").style.visibility="visible";
+  $("pickBody").innerHTML=`<div class="chaps">${Array.from({length:COUNT[b]},(_,i)=>`<button data-c="${i+1}">${i+1}</button>`).join("")}</div>`;
+  $("pickBody").scrollTop=0;
+}
+function openPicker(){toggleMenu(false);showBooks();$("picker").classList.add("open");document.body.style.overflow="hidden"}
+function closePicker(){$("picker").classList.remove("open");document.body.style.overflow=""}
+$("placeBtn").addEventListener("click",openPicker);
+$("closeBtn").addEventListener("click",closePicker);
+$("backBtn").addEventListener("click",showBooks);
+$("pickBody").addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.b)showChaps(t.dataset.b);
+  else if(t.dataset.c){const b=pickBook,c=+t.dataset.c;closePicker();if(b===book)go(c);else render(b,c)}
+});
+addEventListener("keydown",e=>{if(e.key==="Escape"){closePicker();$("settings").classList.remove("open");toggleMenu(false)}});
+
+render("Genesis",1);
+}
+</script>
+</body>
+</html>
