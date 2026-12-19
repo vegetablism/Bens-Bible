@@ -93,6 +93,26 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 #cText{flex:1;border:0;resize:none;font:20px/1.5 "Times New Roman",Times,serif;text-align:center;outline:none;background:none;color:var(--ink)}
 #flip{min-height:44px;font-size:18px;margin-top:10px}
 </style>
+<style>
+.v{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.v.sel{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#vp{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--ink);max-height:58vh;display:none;flex-direction:column}
+#vp.open{display:flex}
+#vpHead{display:flex;justify-content:space-between;align-items:center;padding:4px 12px 4px 22px}
+#vpHead button{min-width:44px;min-height:44px;font-size:20px}
+#vpRef{font-size:19px}
+#vpBody{overflow-y:auto;padding:0 22px 24px}
+.w{padding:10px 0}
+.w .o{font-size:26px;line-height:1.3}
+.w .t{font-style:italic}
+.w .m{font-size:15px;white-space:pre-line;margin-top:4px}
+.src{font-size:13px;font-style:italic;padding-top:12px}
+</style>
+<div id="vp" role="dialog" aria-label="Verse">
+  <div id="vpHead"><span id="vpRef"></span><button id="vpClose" aria-label="Close">&#215;</button></div>
+  <div id="vpBody"></div>
+</div>
+
 <div id="vault" class="view" role="dialog" aria-label="Vault">
   <div class="vhead">
     <button id="vBack" aria-label="Back">&#8249;</button>
@@ -187,7 +207,7 @@ async function load(b,c){
 function fill(c){
   const sec=$("c"+c),v=verses(book,c);if(!sec||!v)return;
   const above=sec.getBoundingClientRect().top<0,before=document.documentElement.scrollHeight;
-  sec.innerHTML=`<h2>${c}</h2><p>${v.map((t,j)=>`<sup>${j+1}</sup>${esc(t)} `).join("")}</p>`;
+  sec.innerHTML=`<h2>${c}</h2><p>${v.map((t,j)=>`<span class="v" data-v="${j+1}"><sup>${j+1}</sup>${esc(t)}</span> `).join("")}</p>`;
   if(above)scrollBy(0,document.documentElement.scrollHeight-before);
 }
 let lazy=null;
@@ -197,11 +217,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 let book="Genesis",chap=1;
 
 function render(b,c){
-  book=b;
+  closeVerse();book=b;
   const n=COUNT[b];
   $("reader").innerHTML=Array.from({length:n},(_,i)=>{
     const ch=i+1,v=verses(b,ch);
-    const body=v?v.map((t,j)=>`<sup>${j+1}</sup>${esc(t)} `).join(""):`<p class="wait">${KEY&&PROXY||C.some(x=>x.b===b&&x.c===ch)?"Loading…":"Add your ESV API key and relay address under Settings in the menu."}</p>`;
+    const body=v?v.map((t,j)=>`<span class="v" data-v="${j+1}"><sup>${j+1}</sup>${esc(t)}</span> `).join(""):`<p class="wait">${KEY&&PROXY||C.some(x=>x.b===b&&x.c===ch)?"Loading…":"Add your ESV API key and relay address under Settings in the menu."}</p>`;
     return `<section id="c${ch}" data-c="${ch}"><h2>${ch}</h2>${v?`<p>${body}</p>`:body}</section>`;
   }).join("")+`<footer>Scripture quotations are from the ESV&reg; Bible (The Holy Bible, English Standard Version&reg;), &copy; 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</footer>`;
   if(lazy)lazy.disconnect();
@@ -269,7 +289,7 @@ $("pickBody").addEventListener("click",e=>{
   if(t.dataset.b)showChaps(t.dataset.b);
   else if(t.dataset.c){const b=pickBook,c=+t.dataset.c;closePicker();if(b===book)go(c);else render(b,c)}
 });
-addEventListener("keydown",e=>{if(e.key==="Escape"){if($("edit").classList.contains("open"))closeEdit();else if($("vault").classList.contains("open"))$("vBack").click();closePicker();$("settings").classList.remove("open");toggleMenu(false)}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){closeVerse();if($("edit").classList.contains("open"))closeEdit();else if($("vault").classList.contains("open"))$("vBack").click();closePicker();$("settings").classList.remove("open");toggleMenu(false)}});
 
 // ---------- Vault ----------
 let V=[];try{V=JSON.parse(localStorage.getItem("vault")||"[]")}catch(e){}
@@ -350,6 +370,49 @@ $("eDel").addEventListener("click",()=>{
   if(!arm($("eDel"),"i","Tap again to delete"))return;
   V=V.filter(x=>x.id!==item.id);saveV();$("edit").classList.remove("open");drawVault();
 });
+
+// ---------- Verse selection ----------
+const WD={};
+const slugB=b=>b.toLowerCase().replace(/ /g,"-");
+let selEl=null;
+function closeVerse(){if(selEl)selEl.classList.remove("sel");selEl=null;$("vp").classList.remove("open")}
+async function words(b,c){
+  const k=b+" "+c;
+  if(!WD[k]){
+    const r=await fetch(`data/${slugB(b)}/${c}.json`);
+    if(!r.ok)throw new Error("missing");
+    WD[k]=await r.json();
+  }
+  return WD[k];
+}
+async function openVerse(el){
+  if(selEl===el)return closeVerse();
+  if(selEl)selEl.classList.remove("sel");
+  selEl=el;el.classList.add("sel");
+  const c=+el.closest("section").dataset.c,v=el.dataset.v,b=book;
+  $("vpRef").textContent=`${b} ${c}:${v}`;
+  $("vpBody").innerHTML=`<p class="w t">Loading…</p>`;
+  $("vp").classList.add("open");
+  let d;
+  try{d=await words(b,c)}catch(e){
+    if(selEl===el)$("vpBody").innerHTML=`<p class="w t">The Hebrew and Greek data isn't set up yet. Run the Build word data action in your GitHub repository.</p>`;
+    return;
+  }
+  if(selEl!==el)return;
+  const ws=d.v?.[v]||[],heb=OT.some(([n])=>n===b);
+  const src=heb?"TAHOT (Translators Amalgamated Hebrew OT) and TBESH (Translators Brief lexicon of Extended Strongs for Hebrew)":"TAGNT (Translators Amalgamated Greek NT) and TBESG (Translators Brief lexicon of Extended Strongs for Greek)";
+  $("vpBody").innerHTML=(ws.length?ws.map(([o,t,en,k])=>{
+    const L=d.lex?.[k]||[];
+    return `<div class="w"><div class="o" dir="${heb?"rtl":"ltr"}" lang="${heb?"he":"grc"}">${esc(o)}</div>`+
+      `<div><span class="t">${esc(t)}</span>${en?` \u00B7 ${esc(en)}`:""}</div>`+
+      (L.length?`<div>${esc(L[0])}${L[1]?` (${esc(L[1])})`:""} \u00B7 ${esc(k.replace(/[A-Za-z]$/,""))}${L[2]?` \u00B7 ${esc(L[2])}`:""}</div>`:k?`<div>${esc(k)}</div>`:"")+
+      (L[3]?`<div class="m">${esc(L[3])}</div>`:"")+`</div>`;
+  }).join(""):`<p class="w t">No word data for this verse.</p>`)+
+  `<p class="src">Source: STEPBible.org, Tyndale House Cambridge, ${src}. CC BY 4.0.</p>`;
+  $("vpBody").scrollTop=0;
+}
+$("reader").addEventListener("click",e=>{const el=e.target.closest(".v");if(el)openVerse(el)});
+$("vpClose").addEventListener("click",closeVerse);
 
 render("Genesis",1);
 }
