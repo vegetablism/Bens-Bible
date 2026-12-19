@@ -72,6 +72,53 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <p id="keyMsg"></p>
 </div>
 
+<style>
+.view{position:fixed;inset:0;z-index:6;background:var(--bg);display:none;flex-direction:column}
+.view.open{display:flex}
+.vhead{display:flex;align-items:center;gap:6px;padding:8px 12px}
+.vhead button{min-height:44px;min-width:44px;font-size:20px}
+.vhead input{flex:1;font:19px "Times New Roman",Times,serif;border:0;background:none;color:var(--ink);text-align:center;outline:none;padding:6px 0;border-radius:0}
+.vbody{flex:1;overflow-y:auto;padding:4px 22px 24px;display:flex;flex-direction:column}
+#vAdd{display:none;justify-content:center;gap:28px;padding-bottom:6px}
+#vAdd.open{display:flex}
+#vAdd button{min-height:44px;font-size:18px}
+#vList button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:7px 0;font-size:19px;line-height:1.3;text-align:left}
+#vEmpty{font-style:italic;text-align:center;padding-top:30px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 22px 14px}
+.foot button,.foot select{font:16px "Times New Roman",Times,serif;min-height:44px;background:none;border:0;color:var(--ink);-webkit-appearance:none;appearance:none;border-radius:0}
+#pText{flex:1;width:100%;border:0;resize:none;font:18px/1.6 "Times New Roman",Times,serif;outline:none;background:none;color:var(--ink);padding:8px 0}
+#cWrap{display:none;flex-direction:column;align-items:center;padding-top:18px}
+#card{border:1px solid var(--ink);width:100%;max-width:520px;aspect-ratio:5/3;display:flex;flex-direction:column;padding:12px 16px}
+#cSide{font-style:italic;font-size:14px;text-align:center}
+#cText{flex:1;border:0;resize:none;font:20px/1.5 "Times New Roman",Times,serif;text-align:center;outline:none;background:none;color:var(--ink)}
+#flip{min-height:44px;font-size:18px;margin-top:10px}
+</style>
+<div id="vault" class="view" role="dialog" aria-label="Vault">
+  <div class="vhead">
+    <button id="vBack" aria-label="Back">&#8249;</button>
+    <input id="vTitle" aria-label="Folder name">
+    <button id="vPlus" aria-label="Add">+</button>
+  </div>
+  <div id="vAdd"><button data-t="page">Page</button><button data-t="folder">Folder</button><button data-t="card">Card</button></div>
+  <div class="vbody"><div id="vList"></div><p id="vEmpty">Empty</p></div>
+  <div class="foot"><span></span><button id="vDel">Delete folder</button></div>
+</div>
+<div id="edit" class="view" role="dialog" aria-label="Edit">
+  <div class="vhead">
+    <button id="eBack" aria-label="Back">&#8249;</button>
+    <input id="eName" aria-label="Name">
+    <button id="eSave" style="font-size:17px">Save</button>
+  </div>
+  <div class="vbody">
+    <textarea id="pText" aria-label="Page"></textarea>
+    <div id="cWrap">
+      <div id="card"><span id="cSide">Front</span><textarea id="cText" aria-label="Card text"></textarea></div>
+      <button id="flip">Flip</button>
+    </div>
+  </div>
+  <div class="foot"><select id="eFolder" aria-label="Folder"></select><button id="eDel">Delete</button></div>
+</div>
+
 <div id="picker" role="dialog" aria-label="Choose a passage">
   <div id="pickHead">
     <button id="backBtn" aria-label="Back">&#8249;</button>
@@ -89,16 +136,39 @@ const NT=[["Matthew",28],["Mark",16],["Luke",24],["John",21],["Acts",28],["Roman
 const COUNT=Object.fromEntries([...OT,...NT]);
 
 // Menu items. Icons are plain type characters; features come later.
-const MENU=[["\u2315","Search"],["\u2606","Bookmarks"],["\u270E\uFE0E","Notes"],["\u00B6","Reading plans"],["\u2020","Devotions"],["\u2261","Settings"]];
+const SAFE='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="3" width="17" height="14"/><circle cx="11" cy="10" r="3.2"/><path d="M11 6.8v1M11 12.2v1M7.8 10h1M13.2 10h1M5 17v2M17 17v2"/></svg>';
+const MENU=[[SAFE,"Vault"],["\u2315","Search"],["\u2606","Bookmarks"],["\u270E\uFE0E","Notes"],["\u00B6","Reading plans"],["\u2020","Devotions"],["\u2261","Settings"]];
 
 // ESV text goes here once connected: TEXT["Genesis"][1] = ["In the beginning…", …]
 const TEXT={};
 const verses=(b,c)=>TEXT[b]?.[c]||null;
 let KEY="",PROXY="";try{KEY=localStorage.getItem("esvKey")||"";PROXY=localStorage.getItem("esvProxy")||""}catch(e){}
 const loading=new Set();
+// Offline cache, kept within Crossway's limit: at most 500 verses in all,
+// and never more than half of any one book. Least recently read goes first.
+const VERSES={"Genesis":1533,"Exodus":1213,"Leviticus":859,"Numbers":1288,"Deuteronomy":959,"Joshua":658,"Judges":618,"Ruth":85,"1 Samuel":810,"2 Samuel":695,"1 Kings":816,"2 Kings":719,"1 Chronicles":942,"2 Chronicles":822,"Ezra":280,"Nehemiah":406,"Esther":167,"Job":1070,"Psalms":2461,"Proverbs":915,"Ecclesiastes":222,"Song of Solomon":117,"Isaiah":1292,"Jeremiah":1364,"Lamentations":154,"Ezekiel":1273,"Daniel":357,"Hosea":197,"Joel":73,"Amos":146,"Obadiah":21,"Jonah":48,"Micah":105,"Nahum":47,"Habakkuk":56,"Zephaniah":53,"Haggai":38,"Zechariah":211,"Malachi":55,"Matthew":1071,"Mark":678,"Luke":1151,"John":879,"Acts":1007,"Romans":433,"1 Corinthians":437,"2 Corinthians":257,"Galatians":149,"Ephesians":155,"Philippians":104,"Colossians":95,"1 Thessalonians":89,"2 Thessalonians":47,"1 Timothy":113,"2 Timothy":83,"Titus":46,"Philemon":25,"Hebrews":303,"James":108,"1 Peter":105,"2 Peter":61,"1 John":105,"2 John":13,"3 John":15,"Jude":25,"Revelation":404};
+const LIMIT=500;
+let C=[];try{C=JSON.parse(localStorage.getItem("esvCache")||"[]")}catch(e){}
+const saveC=()=>{try{localStorage.setItem("esvCache",JSON.stringify(C))}catch(e){}};
+function cached(b,c){
+  const i=C.findIndex(x=>x.b===b&&x.c===c);if(i<0)return null;
+  const [x]=C.splice(i,1);C.push(x);saveC();return x.v;
+}
+function store(b,c,v){
+  const n=v.length,half=Math.floor((VERSES[b]||0)/2);
+  if(n>LIMIT||n>half)return;
+  C=C.filter(x=>!(x.b===b&&x.c===c));
+  const sum=f=>C.filter(f).reduce((t,x)=>t+x.v.length,0);
+  while(C.length&&sum(()=>true)+n>LIMIT)C.shift();
+  while(sum(x=>x.b===b)+n>half){const i=C.findIndex(x=>x.b===b);if(i<0)break;C.splice(i,1)}
+  C.push({b,c,v});saveC();
+}
 async function load(b,c){
   const id=b+" "+c;
-  if(!KEY||!PROXY||verses(b,c)||loading.has(id))return;
+  if(verses(b,c)||loading.has(id))return;
+  const hit=cached(b,c);
+  if(hit){(TEXT[b]??={})[c]=hit;if(b===book)fill(c);return}
+  if(!KEY||!PROXY)return;
   loading.add(id);
   try{
     const q=new URLSearchParams({q:id,"include-passage-references":"false","include-verse-numbers":"true","include-first-verse-numbers":"true","include-footnotes":"false","include-headings":"false","include-short-copyright":"false","include-passage-horizontal-lines":"false","include-heading-horizontal-lines":"false","indent-paragraphs":"0","indent-poetry":"false"});
@@ -107,7 +177,7 @@ async function load(b,c){
     const d=await r.json();
     const parts=(d.passages?.[0]||"").split(/\[(\d+)\]/).slice(1);
     const v=[];for(let i=0;i<parts.length;i+=2)v.push(parts[i+1].replace(/\s+/g," ").trim());
-    (TEXT[b]??={})[c]=v;
+    (TEXT[b]??={})[c]=v;store(b,c,v);
     if(b===book)fill(c);
   }catch(e){
     const el=document.querySelector(`#c${c} .wait`);
@@ -131,7 +201,7 @@ function render(b,c){
   const n=COUNT[b];
   $("reader").innerHTML=Array.from({length:n},(_,i)=>{
     const ch=i+1,v=verses(b,ch);
-    const body=v?v.map((t,j)=>`<sup>${j+1}</sup>${esc(t)} `).join(""):`<p class="wait">${KEY&&PROXY?"Loading…":"Add your ESV API key and relay address under Settings in the menu."}</p>`;
+    const body=v?v.map((t,j)=>`<sup>${j+1}</sup>${esc(t)} `).join(""):`<p class="wait">${KEY&&PROXY||C.some(x=>x.b===b&&x.c===ch)?"Loading…":"Add your ESV API key and relay address under Settings in the menu."}</p>`;
     return `<section id="c${ch}" data-c="${ch}"><h2>${ch}</h2>${v?`<p>${body}</p>`:body}</section>`;
   }).join("")+`<footer>Scripture quotations are from the ESV&reg; Bible (The Holy Bible, English Standard Version&reg;), &copy; 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</footer>`;
   if(lazy)lazy.disconnect();
@@ -162,7 +232,8 @@ addEventListener("scroll",()=>{
 $("menu").innerHTML=MENU.map(([i,t])=>`<button aria-label="${t}" title="${t}">${i}</button>`).join("");
 function toggleMenu(open){$("menu").classList.toggle("open",open);$("menuBtn").setAttribute("aria-expanded",open)}
 $("menu").addEventListener("click",e=>{
-  const t=e.target.closest("button");if(!t||t.title!=="Settings")return;
+  const t=e.target.closest("button");if(t&&t.title==="Vault"){toggleMenu(false);openVault(null);return}
+  if(!t||t.title!=="Settings")return;
   toggleMenu(false);$("keyIn").value=KEY;$("proxyIn").value=PROXY;$("keyMsg").textContent="";$("settings").classList.add("open");
 });
 $("closeSet").addEventListener("click",()=>$("settings").classList.remove("open"));
@@ -198,7 +269,87 @@ $("pickBody").addEventListener("click",e=>{
   if(t.dataset.b)showChaps(t.dataset.b);
   else if(t.dataset.c){const b=pickBook,c=+t.dataset.c;closePicker();if(b===book)go(c);else render(b,c)}
 });
-addEventListener("keydown",e=>{if(e.key==="Escape"){closePicker();$("settings").classList.remove("open");toggleMenu(false)}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if($("edit").classList.contains("open"))closeEdit();else if($("vault").classList.contains("open"))$("vBack").click();closePicker();$("settings").classList.remove("open");toggleMenu(false)}});
+
+// ---------- Vault ----------
+let V=[];try{V=JSON.parse(localStorage.getItem("vault")||"[]")}catch(e){}
+const saveV=()=>{try{localStorage.setItem("vault",JSON.stringify(V))}catch(e){}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const byId=id=>V.find(x=>x.id===id);
+const MARK={folder:"\u203A",page:"\u00B6",card:"\u21C6"};
+const ORDER={folder:0,page:1,card:2};
+let here=null,item=null,draft=null,side="front",armed=null;
+
+function openVault(f){here=f;$("vault").classList.add("open");document.body.style.overflow="hidden";drawVault()}
+function drawVault(){
+  const f=byId(here);
+  $("vTitle").value=f?f.name:"Vault";$("vTitle").readOnly=!f;
+  $("vAdd").classList.remove("open");
+  const kids=V.filter(x=>x.parent===here).sort((a,b)=>ORDER[a.type]-ORDER[b.type]||a.name.localeCompare(b.name));
+  $("vList").innerHTML=kids.map(x=>`<button data-id="${x.id}"><span>${esc(x.name)}</span><span aria-hidden="true">${MARK[x.type]}</span></button>`).join("");
+  $("vEmpty").style.display=kids.length?"none":"block";
+  $("vDel").style.visibility=f?"visible":"hidden";disarm();
+}
+function disarm(){armed=null;$("vDel").textContent="Delete folder";$("eDel").textContent="Delete"}
+function arm(btn,key,label){if(armed===key)return true;armed=key;btn.textContent=label;return false}
+$("vBack").addEventListener("click",()=>{
+  if(here){here=byId(here)?.parent??null;drawVault()}
+  else{$("vault").classList.remove("open");document.body.style.overflow=""}
+});
+$("vTitle").addEventListener("change",()=>{const f=byId(here);if(f){f.name=$("vTitle").value.trim()||"Untitled folder";saveV()}});
+$("vPlus").addEventListener("click",()=>$("vAdd").classList.toggle("open"));
+$("vAdd").addEventListener("click",e=>{
+  const t=e.target.closest("button")?.dataset.t;if(!t)return;
+  const x={id:uid(),type:t,parent:here,name:{folder:"Untitled folder",page:"Untitled page",card:"Untitled card"}[t]};
+  if(t==="page")x.text="";if(t==="card"){x.front="";x.back=""}
+  V.push(x);saveV();
+  if(t==="folder"){here=x.id;drawVault();$("vTitle").select()}else{drawVault();openEdit(x)}
+});
+$("vList").addEventListener("click",e=>{
+  const x=byId(e.target.closest("button")?.dataset.id);if(!x)return;
+  if(x.type==="folder"){here=x.id;drawVault()}else openEdit(x);
+});
+$("vDel").addEventListener("click",()=>{
+  if(!arm($("vDel"),"f","Tap again to delete folder and everything in it"))return;
+  const gone=new Set([here]);let grew=true;
+  while(grew){grew=false;for(const x of V)if(!gone.has(x.id)&&gone.has(x.parent)){gone.add(x.id);grew=true}}
+  const up=byId(here)?.parent??null;V=V.filter(x=>!gone.has(x.id));saveV();here=up;drawVault();
+});
+
+function path(f){const n=[];while(f){n.unshift(f.name);f=byId(f.parent)}return n.join(" / ")}
+function openEdit(x){
+  item=x;draft={...x};side="front";
+  $("eName").value=x.name;
+  const isCard=x.type==="card";
+  $("pText").style.display=isCard?"none":"block";$("cWrap").style.display=isCard?"flex":"none";
+  if(isCard)showSide();else $("pText").value=x.text||"";
+  $("eFolder").innerHTML=`<option value="">Vault</option>`+V.filter(f=>f.type==="folder").map(f=>`<option value="${f.id}">${esc(path(f))}</option>`).join("");
+  $("eFolder").value=x.parent||"";
+  $("eSave").textContent="Save";disarm();
+  $("edit").classList.add("open");
+}
+function showSide(){$("cSide").textContent=side==="front"?"Front":"Back";$("cText").value=draft[side]||""}
+function grab(){
+  draft.name=$("eName").value.trim()||item.name;
+  draft.parent=$("eFolder").value||null;
+  if(item.type==="card")draft[side]=$("cText").value;else draft.text=$("pText").value;
+}
+function commit(){grab();Object.assign(item,draft);saveV()}
+function closeEdit(){commit();$("edit").classList.remove("open");drawVault()}
+$("eSave").addEventListener("click",()=>{commit();$("eSave").textContent="Saved";setTimeout(()=>$("eSave").textContent="Save",1200)});
+$("eBack").addEventListener("click",closeEdit);
+$("flip").addEventListener("click",()=>{
+  draft[side]=$("cText").value;
+  const swap=()=>{side=side==="front"?"back":"front";showSide()};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||!$("card").animate)return swap();
+  $("card").animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}],{duration:140,easing:"ease-in"}).onfinish=()=>{
+    swap();$("card").animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:140,easing:"ease-out"});
+  };
+});
+$("eDel").addEventListener("click",()=>{
+  if(!arm($("eDel"),"i","Tap again to delete"))return;
+  V=V.filter(x=>x.id!==item.id);saveV();$("edit").classList.remove("open");drawVault();
+});
 
 render("Genesis",1);
 }
