@@ -1,0 +1,145 @@
+name: Build word data
+
+# Run this once from the Actions tab. It downloads STEPBible's open Hebrew and
+# Greek data (CC BY 4.0, Tyndale House Cambridge) and saves one small file per
+# chapter in the data folder of this repository, for the app to read.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download STEPBible data
+        run: git clone --depth 1 https://github.com/STEPBible/STEPBible-Data.git /tmp/step
+
+      - name: Build chapter files
+        run: |
+          python3 - /tmp/step data <<'PY'
+          import sys, os, re, json, glob, html, shutil
+
+          src, out = sys.argv[1], sys.argv[2]
+          NAMES = ["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"]
+          ABBR = ["Gen","Exo|Exod|Ex","Lev","Num","Deu|Deut|Dt","Jos|Josh","Jdg|Judg|Jdgs","Rut|Ruth","1Sa|1Sam","2Sa|2Sam","1Ki|1Kgs|1Kin","2Ki|2Kgs|2Kin","1Ch|1Chr","2Ch|2Chr","Ezr|Ezra","Neh","Est|Esth","Job","Psa|Ps|Pss","Pro|Prov|Prv","Ecc|Eccl|Qoh","Sng|Sol|Son|Song|SoS","Isa","Jer","Lam","Ezk|Eze|Ezek","Dan","Hos","Jol|Joe|Joel","Amo|Amos","Oba|Obad","Jon|Jonah","Mic","Nam|Nah","Hab","Zep|Zeph","Hag","Zec|Zech","Mal","Mat|Matt","Mrk|Mar|Mark|Mk","Luk|Luke","Jhn|Joh|John|Jn","Act|Acts","Rom","1Co|1Cor","2Co|2Cor","Gal","Eph","Php|Phi|Phil","Col","1Th|1Thess","2Th|2Thess","1Ti|1Tim","2Ti|2Tim","Tit|Titus","Phm|Phlm|Philem","Heb","Jas|Jam","1Pe|1Pet","2Pe|2Pet","1Jn|1Jo|1John","2Jn|2Jo|2John","3Jn|3Jo|3John","Jud|Jude|Jde","Rev"]
+          BOOK = {a.lower(): i for i, s in enumerate(ABBR) for a in s.split("|")}
+          slug = lambda n: n.lower().replace(" ", "-")
+
+          files = glob.glob(os.path.join(src, "**", "*.txt"), recursive=True)
+          pick = lambda p: sorted(f for f in files if os.path.basename(f).upper().startswith(p))
+          tahot, tagnt, tbesh, tbesg = pick("TAHOT"), pick("TAGNT"), pick("TBESH"), pick("TBESG")
+          print("Files found:", len(tahot), "TAHOT,", len(tagnt), "TAGNT,", len(tbesh), "TBESH,", len(tbesg), "TBESG")
+          if not tahot or not tagnt or not (tbesh or tbesg):
+              sys.exit("Could not find the STEPBible files. Their folder layout may have changed.")
+
+          HEB = re.compile("[\u0590-\u05FF]")
+          GRK = re.compile("[\u0370-\u03FF\u1F00-\u1FFF]")
+
+          def norm(s):
+              m = re.match(r"\s*([HG])0*(\d{1,4})([A-Za-z]?)(?![0-9])", s or "")
+              return f"{m[1]}{int(m[2]):04d}{m[3]}" if m else None
+
+          def clean(s):
+              s = re.sub(r"(?i)<br\s*/?>", "\n", s or "")
+              s = re.sub(r"<[^>]+>", "", s)
+              s = html.unescape(s)
+              s = re.sub(r"[ \t]+", " ", s)
+              s = re.sub(r"\n\s*\n+", "\n", s).strip()
+              return s if len(s) <= 900 else s[:900].rsplit(" ", 1)[0] + " …"
+
+          def lines(f):
+              with open(f, encoding="utf-8-sig", errors="replace") as fh:
+                  for line in fh:
+                      yield line.rstrip("\r\n").split("\t")
+
+          # Lexicon entries: [lemma, transliteration, gloss, meaning]
+          lex = {}
+          for f in tbesh + tbesg:
+              for cols in lines(f):
+                  if len(cols) < 5 or not norm(cols[0]):
+                      continue
+                  li = next((i for i, c in enumerate(cols) if i > 0 and not norm(c) and (HEB.search(c) or GRK.search(c))), None)
+                  if li is None or li + 2 >= len(cols):
+                      continue
+                  rest = cols[li + 2:]
+                  entry = [cols[li].strip(), cols[li + 1].strip(), clean(rest[1]) if len(rest) > 1 else "",
+                           clean(max(rest[2:], key=len)) if len(rest) > 2 else ""]
+                  for c in [cols[0]] + cols[1:li]:
+                      k = norm(c)
+                      if k and k not in lex:
+                          lex[k] = entry
+          print("Lexicon entries:", len(lex))
+
+          def look(k):
+              if not k:
+                  return None
+              for c in (k, k[:5], k[:5] + "A", k[:5] + "G"):
+                  if c in lex:
+                      return c
+              return None
+
+          REF = re.compile(r"^([1-3]?[A-Za-z]{2,5})\.(\d+)\.(\d+)(?:[\(\[][^\)\]]*[\)\]])?#(\d+)=?(\S*)")
+          data, unknown, words = {}, set(), 0
+          for f in tahot + tagnt:
+              heb = f in tahot
+              for cols in lines(f):
+                  m = REF.match(cols[0].strip())
+                  if not m or len(cols) < 4:
+                      continue
+                  ab, ch, vs, _, typ = m.groups()
+                  if heb and typ.upper().startswith("K"):
+                      continue  # written form that is not read; its read form (Q) is kept
+                  if not heb and typ and "N" not in typ.upper():
+                      continue  # keep the words of the Nestle-Aland text, which the ESV follows
+                  b = BOOK.get(ab.lower())
+                  if b is None:
+                      unknown.add(ab)
+                      continue
+                  word, tr = cols[1].strip(), ""
+                  pm = re.match(r"^(.*?)\s*\(([^)]*)\)\s*$", word)
+                  if pm:
+                      word, tr = pm[1], pm[2]
+                  if heb:
+                      tr, eng = cols[2].strip(), cols[3].strip()
+                  else:
+                      eng = cols[2].strip()
+                  rest = "\t".join(cols[2:7])
+                  bm = re.search(r"\{([HG]\d+[A-Za-z]?)\}", rest)
+                  codes = [bm[1]] if bm else re.findall(r"(?<![A-Za-z0-9])([HG]\d{3,5}[A-Za-z]?)(?![0-9])", rest)
+                  codes = [c for c in codes if not re.match(r"H9\d{3}", c)] or codes
+                  code = norm(codes[0]) if codes else None
+                  key = look(code) or code or ""
+                  word = re.sub(r"[/\\]", "", word)
+                  tr = re.sub(r"[/\\]", "", tr)
+                  eng = re.sub(r"\s+", " ", eng.replace("/", " ")).strip()
+                  data.setdefault((b, int(ch)), {}).setdefault(str(int(vs)), []).append([word, tr, eng, key])
+                  words += 1
+
+          if unknown:
+              print("Book abbreviations not recognised:", sorted(unknown))
+          print("Words:", words, "Chapters:", len(data))
+          if words < 1000:
+              sys.exit("Too few words were read. The STEPBible file format may have changed.")
+
+          shutil.rmtree(out, ignore_errors=True)
+          for (b, ch), verses in data.items():
+              d = os.path.join(out, slug(NAMES[b]))
+              os.makedirs(d, exist_ok=True)
+              used = {w[3] for v in verses.values() for w in v if w[3] in lex}
+              with open(os.path.join(d, f"{ch}.json"), "w", encoding="utf-8") as fh:
+                  json.dump({"v": verses, "lex": {k: lex[k] for k in used}}, fh, ensure_ascii=False, separators=(",", ":"))
+          print("Done.")
+          PY
+
+      - name: Save to the repository
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data
+          git commit -m "Add Hebrew and Greek word data" || echo "No changes"
+          git push
