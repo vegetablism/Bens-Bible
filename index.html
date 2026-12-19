@@ -151,6 +151,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 .rbody{flex:1;overflow-y:auto;padding:10px 22px 24px}
 .rtext{font-size:22px;line-height:1.5;text-align:center;white-space:pre-wrap;padding-top:20px}
 .rblank{font-style:italic;text-align:center;padding-top:30px}
+.rpage{white-space:pre-wrap;font-size:19px;line-height:1.6;overflow-wrap:anywhere}
 .rfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 22px 16px;border-top:1px solid var(--ink)}
 #rTime{font-size:26px;min-width:70px}
 .rfoot button{min-height:44px;font-size:18px}
@@ -195,6 +196,9 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 .swatches button{width:40px;height:40px;border-radius:50%;border:1px solid var(--ink)}
 #vNote{width:100%;min-height:150px;border:0;border-bottom:1px solid var(--ink);resize:vertical;font:18px/1.6 "Times New Roman",Times,serif;outline:none;background:none;color:var(--ink);padding:8px 0;border-radius:0}
 .soon{font-style:italic;text-align:center;padding:16px 0}
+#cPick{font:16px "Times New Roman",Times,serif;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);border-radius:0;-webkit-appearance:none;appearance:none;padding:6px 0;margin:6px 0 4px;outline:none;max-width:100%}
+.chead{font-style:italic;padding-top:8px}
+.ctext{white-space:pre-line;font-size:17px;line-height:1.55;padding-top:6px}
 .w{padding:10px 0}
 .w .o{font-size:26px;line-height:1.3}
 .w .t{font-style:italic}
@@ -261,7 +265,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
     <label for="bTimer">Timer</label>
     <select id="bTimer"></select>
     <label for="bShow">Shows when active</label>
-    <select id="bShow"><option value="">Nothing</option><option value="text">Text</option><option value="scripture">Scripture passage</option></select>
+    <select id="bShow"><option value="">Nothing</option><option value="text">Text</option><option value="scripture">Scripture passage</option><option value="daily-bible">Today's Bible in a year reading</option><option value="daily-utmost">Today's My Utmost for His Highest</option><option value="daily-fathers">Today's Church Father</option></select>
     <div id="bFields"></div>
     <button id="bDel">Delete block</button>
   </div>
@@ -482,21 +486,58 @@ function biblePlan(){
   return DAYS.map((_,d)=>{const a=part(A,d),b=part(B,d),nt=b.filter(x=>x[0]!=="Psalms"),ps=b.filter(x=>x[0]==="Psalms");
     return [a.length&&"Old Testament: "+fmt(a),nt.length&&"New Testament: "+fmt(nt),ps.length&&"Psalms: "+fmt(ps)].filter(Boolean).join("\n")});
 }
+const UTMOST_URL="https://archive.org/download/my-utmost-for-his-highest-chambers/My%20Utmost%20for%20His%20Highest%20-%20Chambers_djvu.txt";
+const DAILY_NAMES={bible:"Bible in a year",utmost:"My Utmost for His Highest",fathers:"Church Father of the day"};
+function dailyText(kind,d,plan){
+  const {name}=DAYS[d];
+  if(kind==="bible")return `Bible in a year \u00B7 ${name}\n\n${plan[d]}`;
+  if(kind==="fathers"){const [fn,role,wiki]=FATHERS[d];return `${fn}\n${role}\n\nWikipedia:\nhttps://en.wikipedia.org/wiki/Special:Search?go=Go&search=${encodeURIComponent(wiki||fn)}`}
+  return `My Utmost for His Highest \u00B7 ${name}\n\nThis devotion hasn't been downloaded yet. It downloads by itself the next time the app is open with an internet connection.`;
+}
 function seedDaily(){
-  try{if(localStorage.getItem("seededDaily"))return}catch(e){return}
-  const g=q=>"https://www.google.com/search?q="+encodeURIComponent(q);
-  const folder=(name,daily,color)=>{const f={id:uid(),type:"folder",parent:null,name,daily,color};V.push(f);return f.id};
+  let ver=0;try{ver=+(localStorage.getItem("seededDaily")||0)}catch(e){return}
+  if(ver>=2)return;
   const plan=biblePlan();
-  const fb=folder("Bible in a year","bible","green"),fu=folder("My Utmost for His Highest","utmost","blue"),fc=folder("Church Father of the day","fathers","yellow");
-  DAYS.forEach(({name,day},d)=>{
-    V.push({id:uid(),type:"page",parent:fb,name,day,text:`Bible in a year \u00B7 ${name}\n\n${plan[d]}\n\nNotes:\n`});
-    V.push({id:uid(),type:"page",parent:fu,name,day,text:`My Utmost for His Highest \u00B7 ${name}\nOswald Chambers\n\nToday's reading, free from the publisher (opens the reading for the day you tap it):\nhttps://utmost.org/classic/today/\n\nFind the ${name} reading:\n${g(`"My Utmost for His Highest" "${name}" site:utmost.org/classic`)}\n\nNotes:\n`});
-    const [fn,role,wiki]=FATHERS[d];
-    V.push({id:uid(),type:"page",parent:fc,name,day,text:`${fn}\n${role}\n\nWikipedia:\nhttps://en.wikipedia.org/wiki/Special:Search?go=Go&search=${encodeURIComponent(wiki||fn)}\n\nChristianity Today:\n${g(fn+" site:christianitytoday.com")}\n\nChristian Classics Ethereal Library (their writings):\n${g(fn+" site:ccel.org")}\n\nNotes:\n`});
-  });
-  saveV();try{localStorage.setItem("seededDaily","1")}catch(e){}
+  const colors={bible:"green",utmost:"blue",fathers:"yellow"};
+  for(const kind of ["bible","utmost","fathers"]){
+    let f=V.find(x=>x.type==="folder"&&x.daily===kind);
+    if(!f){f={id:uid(),type:"folder",parent:null,name:DAILY_NAMES[kind],daily:kind,color:colors[kind]};V.push(f)}
+    DAYS.forEach(({name,day},d)=>{
+      const pg=V.find(x=>x.parent===f.id&&x.day===day);
+      if(!pg)V.push({id:uid(),type:"page",parent:f.id,name,day,text:dailyText(kind,d,plan)});
+      else if(/\nNotes:\n?$/.test(pg.text||""))pg.text=dailyText(kind,d,plan);   // untouched page from the first version
+    });
+  }
+  saveV();try{localStorage.setItem("seededDaily","2")}catch(e){}
 }
 seedDaily();
+// The devotions come from the archive.org text of the book (Oswald Chambers' original wording).
+function parseUtmost(txt){
+  const re=new RegExp("^[ \\t]*("+MONTHS.join("|")+")[ \\t]+(\\d{1,2})[ \\t]*$","gm"),heads=[],out={};let m;
+  while((m=re.exec(txt)))heads.push({mo:MONTHS.indexOf(m[1])+1,d:+m[2],i:m.index,e:re.lastIndex});
+  heads.forEach((h,k)=>{
+    const day=String(h.mo).padStart(2,"0")+"-"+String(h.d).padStart(2,"0");
+    if(out[day]||!DAYS.some(x=>x.day===day))return;
+    const body=txt.slice(h.e,k+1<heads.length?heads[k+1].i:txt.length).replace(/\r/g,"");
+    const paras=body.split(/\n[ \t]*\n/).map(p=>p.replace(/[ \t]*\n[ \t]*/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
+    if(paras.length)out[day]=paras.join("\n\n");
+  });
+  return out;
+}
+function fillUtmost(map){
+  const f=V.find(x=>x.type==="folder"&&x.daily==="utmost");if(!f)return 0;
+  let n=0;
+  for(const pg of V)if(pg.parent===f.id&&pg.day&&map[pg.day]&&(!pg.loaded||/hasn't been downloaded yet/.test(pg.text||""))){
+    pg.text=`${pg.name}\n\n${map[pg.day]}`;pg.loaded=true;n++;
+  }
+  saveV();try{localStorage.setItem("utmostLoaded","1")}catch(e){}
+  return n;
+}
+function tryUtmost(txt){const m=parseUtmost(txt);return Object.keys(m).length>=300?fillUtmost(m):-1}
+(async()=>{
+  try{if(localStorage.getItem("utmostLoaded"))return}catch(e){return}
+  try{const r=await fetch(UTMOST_URL);if(r.ok){tryUtmost(await r.text());if($("vault").classList.contains("open"))drawVault()}}catch(e){}
+})();
 const ICON={
   folder:c=>`<svg width="60" height="48" viewBox="0 0 60 48" aria-hidden="true"><path d="M2 7.5Q2 5 4.5 5H21l5 5h29.5Q58 10 58 12.5V43q0 2.5-2.5 2.5h-51Q2 45.5 2 43z" fill="${c}" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M2 15.5h56" stroke="#000" stroke-width="1.2"/></svg>`,
   page:()=>`<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M26 2v10h10M10 22h20M10 28h20M10 34h14" fill="none" stroke="#000" stroke-width="1.2"/></svg>`,
@@ -661,8 +702,11 @@ $("fileIn").addEventListener("change",async e=>{
   const files=[...e.target.files];e.target.value="";
   for(const f of files){
     const base=f.name.replace(/\.[^.]+$/,"")||f.name;
-    if((/^text\//.test(f.type)||/\.(txt|md|markdown)$/i.test(f.name))&&f.size<500000){
-      V.push({id:uid(),type:"page",parent:here,name:base,text:await f.text()});
+    if(/^text\//.test(f.type)||/\.(txt|md|markdown)$/i.test(f.name)){
+      const txt=await f.text();
+      if(/My Utmost/i.test(txt.slice(0,3000))){const n=tryUtmost(txt);if(n>=0){alert(`Added ${n} devotions to My Utmost for His Highest.`);continue}}
+      if(f.size>=500000){alert(f.name+" is too large to keep as a page.");continue}
+      V.push({id:uid(),type:"page",parent:here,name:base,text:txt});
     }else{
       const id=uid();
       try{await blobPut(id,f)}catch(err){alert("There isn't enough room on this device to keep "+f.name+".");continue}
@@ -754,10 +798,59 @@ function setTool(t){
       saveV();
     });
   }
-  else if(t==="comm")$("vpBody").innerHTML=`<p class="soon">Commentary will be added here.</p>`;
+  else if(t==="comm")showComm();
   else if(t==="card")$("vpBody").innerHTML=`<p class="soon">Tap twice to make a flash card of this verse.</p>`;
   $("vpBody").scrollTop=0;
 }
+// ---------- Commentary (Free Use Bible API, bible.helloao.org) ----------
+const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
+const BOOKID=Object.fromEntries([...OT,...NT].map(([n],i)=>[n,USFM[i]]));
+const COMMS=[["matthew-henry","Matthew Henry"],["jamieson-fausset-brown","Jamieson-Fausset-Brown"],["john-gill","John Gill"],["adam-clarke","Adam Clarke"],["john-calvin","John Calvin"],["keil-delitzsch","Keil and Delitzsch (Old Testament)"],["barnes","Barnes (New Testament)"],["tyndale","Tyndale Open Study Notes"]];
+let COMM="matthew-henry";try{COMM=localStorage.getItem("commentary")||COMM}catch(e){}
+if(!COMMS.some(([id])=>id===COMM))COMM="matthew-henry";
+const CD={};
+async function commChapter(id,b,c){
+  const k=`${id}/${BOOKID[b]}/${c}`;
+  if(!(k in CD)){
+    const r=await fetch(`https://bible.helloao.org/api/c/${k}.json`);
+    if(r.status===404)CD[k]=null;
+    else if(!r.ok)throw new Error("The commentary service answered with error "+r.status+".");
+    else CD[k]=await r.json();
+  }
+  return CD[k];
+}
+async function showComm(){
+  const {b,c,v,el}=sel,id=COMM,name=COMMS.find(x=>x[0]===id)[1];
+  const pick=`<select id="cPick" aria-label="Commentary">${COMMS.map(([i,n])=>`<option value="${i}"${i===id?" selected":""}>${esc(n)}</option>`).join("")}</select>`;
+  const stale=()=>!sel||sel.el!==el||tool!=="comm"||COMM!==id;
+  $("vpBody").innerHTML=pick+`<p class="w t">Loading\u2026</p>`;
+  let d;
+  try{d=await commChapter(id,b,c)}catch(e){
+    if(!stale())$("vpBody").innerHTML=pick+`<p class="w t">${esc(e instanceof TypeError?"Could not reach the commentary service. Check your internet connection.":e.message)}</p>`;
+    return;
+  }
+  if(stale())return;
+  const src=id==="tyndale"?"Tyndale Open Study Notes \u00A9 Tyndale House Publishers, CC BY-SA 4.0, via the Free Use Bible API (bible.helloao.org).":`${name}, public domain, via the Free Use Bible API (bible.helloao.org).`;
+  const txt=x=>(x.content||[]).map(s=>typeof s==="string"?s:(s&&(s.text||s.content))||"").join("\n").trim();
+  let html;
+  if(!d)html=`<p class="w t">${esc(name)} has nothing on ${esc(b)} ${c}.</p>`;
+  else{
+    const items=(d.chapter?.content||[]).filter(x=>x.type==="verse"&&txt(x)).sort((a,b)=>a.number-b.number);
+    let cur=null,next=null;for(const x of items){if(x.number<=+v)cur=x;else{next=x;break}}
+    if(cur){
+      const range=next?(next.number-1>cur.number?`verses ${cur.number}\u2013${next.number-1}`:`verse ${cur.number}`):`verse ${cur.number} to the end of the chapter`;
+      html=`<p class="chead">On ${esc(b)} ${c}, ${range}</p><div class="ctext">${esc(txt(cur))}</div>`;
+    }else if(d.chapter?.introduction)html=`<p class="chead">On ${esc(b)} ${c}</p><div class="ctext">${esc(d.chapter.introduction.trim())}</div>`;
+    else html=`<p class="w t">${esc(name)} has no comment on verse ${v}.</p>`;
+  }
+  $("vpBody").innerHTML=pick+html+`<p class="src">${esc(src)}</p>`;
+  $("vpBody").scrollTop=0;
+}
+$("vpBody").addEventListener("change",e=>{
+  if(e.target.id!=="cPick")return;
+  COMM=e.target.value;try{localStorage.setItem("commentary",COMM)}catch(err){}
+  showComm();
+});
 async function words(b,c){
   const k=b+" "+c;
   if(!WD[k]){
@@ -863,7 +956,8 @@ function streak(){
 const habitById=id=>HB.habits.find(h=>h.id===id);
 function findBlock(id){for(const h of HB.habits){const i=h.blocks.findIndex(b=>b.id===id);if(i>=0)return{h,i,b:h.blocks[i]}}return null}
 function passage(s){return `${s.book} ${s.chapter}${s.to>s.chapter?"\u2013"+s.to:""}`}
-function blockText(b){const s=b.show||{};return s.type==="text"?(s.text||"").split("\n")[0]:s.type==="scripture"?passage(s):""}
+function blockText(b){const s=b.show||{};return s.type==="text"?(s.text||"").split("\n")[0]:s.type==="scripture"?passage(s):s.type==="daily"?DAILY_NAMES[s.kind]||"":""}
+function todayPage(kind){const f=V.find(x=>x.type==="folder"&&x.daily===kind),d=todayMD();return f?V.find(x=>x.parent===f.id&&x.day===d):null}
 function openHabits(){$("habits").classList.add("open");document.body.style.overflow="hidden";drawHabits()}
 function closeHabits(){$("habits").classList.remove("open");document.body.style.overflow=""}
 function drawHabits(){
@@ -965,7 +1059,7 @@ $("bTimer").innerHTML=TIMERS.map(m=>`<option value="${m}">${m?m+" min":"No timer
 let curB=null,bArmed=false;
 function openBlock(id){
   const f=findBlock(id);if(!f)return;curB=f.b;bArmed=false;$("bDel").textContent="Delete block";
-  $("bTimer").value=String(curB.timer||0);$("bShow").value=curB.show?.type||"";drawFields();
+  $("bTimer").value=String(curB.timer||0);$("bShow").value=curB.show?.type==="daily"?"daily-"+curB.show.kind:curB.show?.type||"";drawFields();
   $("bSheet").classList.add("open");
 }
 function closeBlock(){$("bSheet").classList.remove("open");curB=null;drawHabits()}
@@ -977,12 +1071,13 @@ function drawFields(){
     <select id="bBook" aria-label="Book">${[...OT,...NT].map(([n])=>`<option${n===s.book?" selected":""}>${esc(n)}</option>`).join("")}</select>
     <select id="bFrom" aria-label="From chapter">${chapOpts(s.book,s.chapter)}</select><span>to</span>
     <select id="bTo" aria-label="To chapter">${chapOpts(s.book,s.to,s.chapter)}</select></div>`;
+  else if(s.type==="daily")$("bFields").innerHTML=`<p class="pnote">Shows the page for the day from the \u201C${esc(DAILY_NAMES[s.kind])}\u201D folder in the Vault.${s.kind==="bible"?" The day's chapters are shown in full.":""}</p>`;
   else $("bFields").innerHTML="";
 }
 $("bTimer").addEventListener("change",()=>{curB.timer=+$("bTimer").value;saveHB()});
 $("bShow").addEventListener("change",()=>{
   const t=$("bShow").value;
-  curB.show=t==="text"?{type:"text",text:""}:t==="scripture"?{type:"scripture",book,chapter:chap,to:chap}:{};
+  curB.show=t==="text"?{type:"text",text:""}:t==="scripture"?{type:"scripture",book,chapter:chap,to:chap}:t.startsWith("daily-")?{type:"daily",kind:t.slice(6)}:{};
   saveHB();drawFields();
 });
 $("bFields").addEventListener("input",e=>{if(e.target.id==="bText"){curB.show.text=e.target.value;saveHB()}});
@@ -1026,19 +1121,32 @@ async function showStep(){
   if(b.timer)tickOn();
   const body=$("rBody");body.scrollTop=0;
   if(s.type==="text")body.innerHTML=`<p class="rtext">${linkify(s.text||"")}</p>`;
-  else if(s.type==="scripture"){
-    body.innerHTML=`<p class="rblank">Loading ${esc(passage(s))}…</p>`;
-    let html="";
-    try{
-      for(let c=s.chapter;c<=(s.to||s.chapter);c++){
-        const v=await getChapter(s.book,c);
-        html+=`<h2>${esc(s.book)} ${c}</h2><p>${v.map((t,j)=>`<sup>${j+1}</sup>${esc(t)} `).join("")}</p>`;
-      }
-      html+=`<p class="src">Scripture quotations are from the ESV\u00AE Bible, \u00A9 2001 by Crossway. Used by permission.</p>`;
-    }catch(e){html=`<p class="rblank">${esc(passage(s))}</p><p class="pnote" style="text-align:center">${esc(e instanceof TypeError?"Could not reach the relay. Check the relay address in Settings.":e.message)}</p>`}
-    if(run&&run.h===h&&run.i===i)body.innerHTML=html;
+  else if(s.type==="scripture")renderPassages([{book:s.book,from:s.chapter,to:s.to||s.chapter}],"",h,i);
+  else if(s.type==="daily"){
+    const pg=todayPage(s.kind);
+    if(!pg)body.innerHTML=`<p class="rblank">There's no page for today in \u201C${esc(DAILY_NAMES[s.kind])}\u201D.</p>`;
+    else if(s.kind==="bible"){
+      const list=[...pg.text.matchAll(BOOKRE)].map(m=>{const b0=m[1].replace(/\s+/g," "),bk=b0==="Psalm"?"Psalms":b0;return{book:bk,from:+m[2],to:+(m[3]||m[2])}}).filter(x=>COUNT[x.book]);
+      renderPassages(list,`<p class="rblank" style="padding-top:6px">${esc(pg.name)}</p>`,h,i);
+    }
+    else body.innerHTML=`<div class="rpage">${linkify(pg.text)}</div>`;
   }
   else body.innerHTML="";
+}
+async function renderPassages(list,head,h,i){
+  const body=$("rBody");
+  body.innerHTML=`${head}<p class="rblank">Loading\u2026</p>`;
+  let html=head;
+  try{
+    for(const p of list)for(let c=p.from;c<=p.to;c++){
+      const v=await getChapter(p.book,c);
+      html+=`<h2>${esc(p.book)} ${c}</h2><p>${v.map((t,j)=>`<sup>${j+1}</sup>${esc(t)} `).join("")}</p>`;
+    }
+    html+=`<p class="src">Scripture quotations are from the ESV\u00AE Bible, \u00A9 2001 by Crossway. Used by permission.</p>`;
+  }catch(e){
+    html=head+`<p class="rblank">${list.map(p=>esc(passage({book:p.book,chapter:p.from,to:p.to}))).join("; ")}</p><p class="pnote" style="text-align:center">${esc(e instanceof TypeError?"Could not reach the relay. Check the relay address in Settings.":e.message)}</p>`;
+  }
+  if(run&&run.h===h&&run.i===i)body.innerHTML=html;
 }
 $("rPlay").addEventListener("click",()=>{if(run.tick){stopTick();$("rPlay").textContent="Resume"}else tickOn()});
 $("rNext").addEventListener("click",()=>{
