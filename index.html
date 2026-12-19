@@ -78,6 +78,24 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 #pop.open{display:flex}
 #pop button{min-height:44px;padding:0 16px;text-align:left;font-size:18px}
 #pop input{font:18px "Times New Roman",Times,serif;border:0;border-bottom:1px solid var(--ink);margin:8px 16px;padding:4px 0;outline:none;background:none;color:var(--ink);border-radius:0}
+.nrow{display:flex;align-items:center;gap:12px;border-bottom:1px solid #ddd;padding:8px 0}
+.nrow .nt{flex:1;text-align:left;min-height:44px;font-size:18px;line-height:1.3}
+.nrow .ns{display:block;font-size:14px;font-style:italic}
+.nrow .tg{min-height:44px;min-width:44px;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+.nrow.off .nt{color:#888}
+.nform label{display:block;margin:16px 0 4px;font-style:italic;font-size:15px}
+.nform input,.nform select{font:18px "Times New Roman",Times,serif;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);border-radius:0;-webkit-appearance:none;appearance:none;padding:5px 0;outline:none;width:100%;max-width:420px}
+.nform input[type=time]{width:auto}
+.ndays{display:flex;gap:6px;flex-wrap:wrap}
+.ndays button{width:40px;height:40px;border:1px solid var(--ink);border-radius:50%;font-size:16px}
+.ndays button.on{background:var(--ink);color:var(--bg)}
+.nrow2{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.nrow2 select{width:auto}
+.ntoggle{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-top:14px}
+.ntoggle button{min-height:44px;min-width:44px;font-size:17px;text-decoration:underline;text-underline-offset:4px}
+#nDel{min-height:44px;font-size:16px;margin-top:22px}
+.nperm{font-style:italic;font-size:15px;padding:4px 0 12px}
+.nperm button{font:inherit;text-decoration:underline}
 #hHint{text-align:center;font-style:italic;font-size:14px;padding-bottom:12px}
 .hab .none{font-style:italic;font-size:15px}
 .fcmodes{display:flex;justify-content:center;gap:30px;padding:4px 0 16px}
@@ -98,7 +116,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 #vAdd{display:none;justify-content:center;gap:28px;padding-bottom:6px}
 #vAdd.open{display:flex}
 #vAdd button{min-height:44px;font-size:18px}
-#vFind{padding:0 22px 2px}
+#vFind{padding:0 22px 10px}
 #vSearch{font:17px "Times New Roman",Times,serif;width:100%;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);padding:6px 0;outline:none;border-radius:0;-webkit-appearance:none;appearance:none}
 #vSearch::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 #vFilt{display:flex;gap:20px;justify-content:center;padding-top:4px}
@@ -247,7 +265,6 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <input id="fileIn" type="file" multiple hidden>
   <div id="vFind">
     <input id="vSearch" type="search" placeholder="Search" aria-label="Search the vault" autocomplete="off" spellcheck="false">
-    <div id="vFilt"><button data-f="" class="on">All</button><button data-f="folder">Folders</button><button data-f="page">Pages</button><button data-f="card">Cards</button><button data-f="note">Notes</button><button data-f="file">Files</button></div>
   </div>
   <div class="vbody"><div id="vList"></div><p id="vEmpty">Empty</p></div>
   <div class="foot"><span id="vColors"></span><button id="vDel">Delete folder</button></div>
@@ -297,10 +314,6 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <div class="vbody pf" style="display:block">
     <label for="pName">Name</label>
     <input id="pName" autocomplete="name">
-    <h3>Notifications</h3>
-    <div class="prow"><span>Daily reminder</span><button id="nOn"></button></div>
-    <div class="prow"><label for="nTime">Time</label><input id="nTime" type="time"></div>
-    <p id="nState" class="pnote"></p>
     <h3>Statistics</h3>
     <div id="pStats"></div>
   </div>
@@ -310,6 +323,10 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <div class="vhead"><button id="fcBack" aria-label="Back">&#8249;</button><span class="vt" id="fcTitle">Flash cards</span><button id="fcNew" aria-label="New card">+</button></div>
   <div class="vbody" id="fcBody" style="display:block"></div>
   <div class="rfoot" id="fcFoot" style="display:none"></div>
+</div>
+<div id="notif" class="view" role="dialog" aria-label="Notifications">
+  <div class="vhead"><button id="nBack" aria-label="Back">&#8249;</button><span class="vt" id="nTitle">Notifications</span><button id="nNew" aria-label="New notification">+</button></div>
+  <div class="vbody" id="nBody" style="display:block"></div>
 </div>
 <div id="pop" role="menu"></div>
 
@@ -332,8 +349,9 @@ const COUNT=Object.fromEntries([...OT,...NT]);
 const SAFE='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="3" width="17" height="14"/><circle cx="11" cy="10" r="3.2"/><path d="M11 6.8v1M11 12.2v1M7.8 10h1M13.2 10h1M5 17v2M17 17v2"/></svg>';
 const HABITS='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="13" width="5" height="5"/><rect x="8.5" y="13" width="5" height="5"/><rect x="14" y="13" width="5" height="5"/><rect x="8.5" y="7.5" width="5" height="5"/><rect x="14" y="7.5" width="5" height="5"/><rect x="14" y="2" width="5" height="5"/></svg>';
 const PROFILE='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="11" cy="7.5" r="4"/><path d="M3.5 20c0-4.2 3.4-6.5 7.5-6.5s7.5 2.3 7.5 6.5"/></svg>';
+const BELL='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V10a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M9 19.5a2 2 0 0 0 4 0"/></svg>';
 const CARDS='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="5" width="17" height="12"/></svg>';
-const MENU=[[SAFE,"Vault"],[CARDS,"Flash cards"],[HABITS,"Habits"],[PROFILE,"Profile"],["\u2261","Settings"]];
+const MENU=[[SAFE,"Vault"],[CARDS,"Flash cards"],[HABITS,"Habits"],[BELL,"Notifications"],[PROFILE,"Profile"],["\u2261","Settings"]];
 
 // ESV text goes here once connected: TEXT["Genesis"][1] = ["In the beginning…", …]
 const TEXT={};
@@ -457,6 +475,7 @@ $("menu").addEventListener("click",e=>{
   if(t&&t.title==="Habits"){toggleMenu(false);openHabits();return}
   if(t&&t.title==="Profile"){toggleMenu(false);openProfile();return}
   if(t&&t.title==="Flash cards"){toggleMenu(false);openCards();return}
+  if(t&&t.title==="Notifications"){toggleMenu(false);openNotif();return}
   if(!t||t.title!=="Settings")return;
   toggleMenu(false);$("keyIn").value=KEY;$("proxyIn").value=PROXY;$("keyMsg").textContent="";$("settings").classList.add("open");
 });
@@ -591,7 +610,6 @@ function drawVault(){
   $("vTitle").value=f?f.name:"Vault";$("vTitle").readOnly=!f;
   $("vAdd").classList.remove("open");
   const q=$("vSearch").value.trim().toLowerCase(),finding=!!(q||filt),tmd=todayMD();
-  document.querySelectorAll("#vFilt button").forEach(b=>b.classList.toggle("on",b.dataset.f===filt));
   const kids=V.filter(x=>finding?(!filt||x.type===filt)&&(!q||x.name.toLowerCase().includes(q)):x.parent===here).sort((a,b)=>ORDER[a.type]-ORDER[b.type]||(a.day&&b.day?a.day.localeCompare(b.day):a.name.localeCompare(b.name)));
   $("vList").innerHTML=kids.map(x=>`<button class="tile${x.day&&x.day===tmd?" today":""}" data-id="${x.id}" data-type="${x.type}"><span class="ic">${icon(x)}</span><span class="nm">${esc(x.name)}</span>${finding?`<span class="pth">${esc(byId(x.parent)?path(byId(x.parent)):"Vault")}</span>`:""}</button>`).join("");
   $("vEmpty").textContent=finding?"Nothing found":"Empty";
@@ -617,7 +635,6 @@ $("vAdd").addEventListener("click",e=>{
   if(t==="folder"){here=x.id;drawVault();$("vTitle").select()}else{drawVault();openEdit(x)}
 });
 $("vSearch").addEventListener("input",drawVault);
-$("vFilt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;drawVault()});
 $("vColors").addEventListener("click",e=>{
   const b=e.target.closest("button[data-color]"),f=byId(here);if(!b||!f)return;
   if(b.dataset.color)f.color=b.dataset.color;else delete f.color;saveV();drawVault();
@@ -665,6 +682,12 @@ function moveGhost(x,y){
 function endDrag(x,y,ok){
   if(!drag)return;
   clearTimeout(drag.timer);
+  if(!drag.on&&drag.held&&ok){
+    const it=drag.item,t=drag.t;drag=null;suppress=true;setTimeout(()=>suppress=false,400);
+    if(it.special)showPop(t,[["This file can't be deleted",()=>{}]]);
+    else showPop(t,[confirmItem(it.type==="folder"?"Delete folder and everything in it":"Delete",()=>deleteItem(it))]);
+    return;
+  }
   if(drag.on){
     const d=ok?dropAt(x,y):null;
     if(drag.over)drag.over.classList.remove("drop");
@@ -678,21 +701,27 @@ function endDrag(x,y,ok){
 $("vList").addEventListener("pointerdown",e=>{
   const t=e.target.closest(".tile");if(!t||e.button>0)return;
   const item=byId(t.dataset.id);if(!item)return;
-  drag={t,item,x:e.clientX,y:e.clientY,mouse:e.pointerType==="mouse",on:false};
-  if(!drag.mouse)drag.timer=setTimeout(startDrag,350);
+  drag={t,item,x:e.clientX,y:e.clientY,mouse:e.pointerType==="mouse",on:false,held:false};
+  drag.timer=setTimeout(()=>{if(drag&&!drag.on){drag.held=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}}},450);
 });
 addEventListener("pointermove",e=>{
   if(!drag)return;
   if(!drag.on){
     if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
-    if(drag.mouse){drag.x=e.clientX;drag.y=e.clientY;startDrag()}else{clearTimeout(drag.timer);drag=null}
+    if(drag.mouse||drag.held){clearTimeout(drag.timer);drag.x=e.clientX;drag.y=e.clientY;startDrag()}else{clearTimeout(drag.timer);drag=null}
     return;
   }
   moveGhost(e.clientX,e.clientY);
 });
 addEventListener("pointerup",e=>endDrag(e.clientX,e.clientY,true));
 addEventListener("pointercancel",e=>endDrag(0,0,false));
-document.addEventListener("touchmove",e=>{if(drag&&drag.on)e.preventDefault()},{passive:false});
+document.addEventListener("touchmove",e=>{if(drag&&(drag.on||drag.held))e.preventDefault()},{passive:false});
+function deleteItem(it){
+  const gone=new Set([it.id]);let grew=true;
+  while(grew){grew=false;for(const x of V)if(!gone.has(x.id)&&gone.has(x.parent)&&!x.special){gone.add(x.id);grew=true}}
+  V.filter(x=>gone.has(x.id)&&x.type==="file").forEach(x=>blobDel(x.id));
+  V=V.filter(x=>!gone.has(x.id));saveV();drawVault();
+}
 $("vList").addEventListener("contextmenu",e=>{if(e.target.closest(".tile"))e.preventDefault()});
 
 // ---------- Pages: read view with links, files from the device ----------
@@ -1334,34 +1363,113 @@ const canNotify=()=>"Notification" in window;
 function openProfile(){$("profile").classList.add("open");document.body.style.overflow="hidden";drawProfile()}
 function closeProfile(){$("profile").classList.remove("open");document.body.style.overflow=""}
 function drawProfile(){
-  $("pName").value=PF.name;$("nTime").value=PF.time;
-  $("nOn").textContent=PF.remind?"On":"Off";$("nOn").setAttribute("aria-pressed",PF.remind);
-  $("nTime").disabled=!PF.remind;
-  $("nState").textContent=!canNotify()?"This browser can't show notifications. On iPhone, add the app to your Home Screen first."
-    :Notification.permission==="denied"?"Notifications are blocked for this site in your browser settings."
-    :PF.remind?"The reminder appears at this time while the app is open.":"";
+  $("pName").value=PF.name;
   const daysDone=Object.keys(HB.done).filter(dayDone).length,n=streak();
   const rows=[["Chapters opened",Object.keys(READ).length],["Verses highlighted",Object.keys(H).length],["Verse notes",V.filter(x=>x.type==="note").length],["Flash cards",V.filter(x=>x.type==="card").length],["Habit streak",`${n} day${n===1?"":"s"}`],["Days all habits done",daysDone]];
   $("pStats").innerHTML=rows.map(([a,b])=>`<div class="prow"><span>${a}</span><span>${b}</span></div>`).join("");
 }
 $("pBack").addEventListener("click",closeProfile);
 $("pName").addEventListener("input",()=>{PF.name=$("pName").value;savePF()});
-$("nTime").addEventListener("change",()=>{PF.time=$("nTime").value||"07:00";PF.last="";savePF()});
-$("nOn").addEventListener("click",async()=>{
-  PF.remind=!PF.remind;
-  if(PF.remind&&canNotify()&&Notification.permission==="default"){try{await Notification.requestPermission()}catch(e){}}
-  savePF();drawProfile();
-});
-function checkReminder(){
-  if(!PF.remind||!canNotify()||Notification.permission!=="granted")return;
-  const now=new Date(),t=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),k=dayKey(now);
-  if(t>=PF.time&&PF.last!==k){
-    PF.last=k;savePF();
-    try{new Notification("Daily Bible study",{body:"Time for your daily study."})}catch(e){}
-  }
-}
-setInterval(checkReminder,30000);checkReminder();
 addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("habits").classList.contains("open"))closeHabits();if($("profile").classList.contains("open"))closeProfile()});
+
+// ---------- Notifications: reminders for your habits ----------
+// RM: [{id,on,title,body,habit,freq:"daily"|"days"|"hours",days:[0-6],time,every,until,onlyIfUndone,fired:[]}]
+const WEEK=["S","M","T","W","T","F","S"],WEEKN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+let RM=[];try{RM=JSON.parse(localStorage.getItem("reminders")||"[]")}catch(e){}
+const saveRM=()=>{try{localStorage.setItem("reminders",JSON.stringify(RM))}catch(e){}};
+if(PF.remind){RM.push({id:uid(),on:true,title:"Daily Bible study",body:"",habit:null,freq:"daily",days:[0,1,2,3,4,5,6],time:PF.time||"07:00",every:2,until:"21:00",onlyIfUndone:false,fired:[]});delete PF.remind;savePF();saveRM()}
+const newRem=()=>({id:uid(),on:true,title:"",body:"",habit:HB.habits[0]?.id||null,freq:"daily",days:[0,1,2,3,4,5,6],time:"07:00",every:2,until:"21:00",onlyIfUndone:true,fired:[]});
+const t12=t=>{const [h,m]=t.split(":").map(Number);return `${(h%12)||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`};
+const remName=r=>r.title||(habitById(r.habit)?.name)||"Reminder";
+function remWhen(r){
+  if(r.freq==="hours")return `Every ${r.every} hour${r.every==1?"":"s"}, ${t12(r.time)} to ${t12(r.until)}`;
+  if(r.freq==="days"){const d=[...r.days].sort();return (d.length?d.map(i=>WEEKN[i].slice(0,3)).join(", "):"No days")+" at "+t12(r.time)}
+  return "Every day at "+t12(r.time);
+}
+let nEdit=null;
+function openNotif(){nEdit=null;$("notif").classList.add("open");document.body.style.overflow="hidden";drawNotif()}
+function closeNotif(){$("notif").classList.remove("open");document.body.style.overflow=""}
+function permLine(){
+  if(!canNotify())return `<p class="nperm">This browser can't show notifications. On iPhone, add the app to your Home Screen first.</p>`;
+  if(Notification.permission==="denied")return `<p class="nperm">Notifications are blocked for this site in your browser settings.</p>`;
+  if(Notification.permission==="default")return `<p class="nperm">Notifications need your permission. <button data-act="perm">Allow notifications</button></p>`;
+  return `<p class="nperm">Reminders appear while the app is open.</p>`;
+}
+function drawNotif(){
+  $("nNew").style.visibility=nEdit?"hidden":"visible";
+  if(!nEdit){
+    $("nTitle").textContent="Notifications";
+    $("nBody").innerHTML=permLine()+(RM.length?RM.map(r=>`<div class="nrow${r.on?"":" off"}" data-id="${r.id}"><button class="nt" data-act="edit"><span>${esc(remName(r))}</span><span class="ns">${esc(remWhen(r))}</span></button><button class="tg" data-act="tog" aria-pressed="${r.on}">${r.on?"On":"Off"}</button></div>`).join(""):`<p class="fcmsg">No notifications yet. Tap + to make one for a habit.</p>`);
+    return;
+  }
+  const r=nEdit;$("nTitle").textContent=remName(r);
+  const freqF=r.freq==="days"?`<label>Days</label><div class="ndays">${WEEK.map((d,i)=>`<button data-day="${i}" class="${r.days.includes(i)?"on":""}" aria-label="${WEEKN[i]}" aria-pressed="${r.days.includes(i)}">${d}</button>`).join("")}</div>`:"";
+  const timeF=r.freq==="hours"
+    ?`<label>Times</label><div class="nrow2"><span>Every</span><select data-f="every" aria-label="Hours between">${[1,2,3,4,6,8].map(n=>`<option value="${n}"${n==r.every?" selected":""}>${n} hour${n==1?"":"s"}</option>`).join("")}</select><span>from</span><input type="time" data-f="time" value="${r.time}" aria-label="From"><span>to</span><input type="time" data-f="until" value="${r.until}" aria-label="Until"></div>`
+    :`<label>Time</label><input type="time" data-f="time" value="${r.time}" aria-label="Time">`;
+  $("nBody").innerHTML=`<div class="nform">
+    <label for="nf-title">Name</label><input id="nf-title" data-f="title" value="${esc(r.title)}" placeholder="${esc(habitById(r.habit)?.name||"Reminder")}">
+    <label for="nf-habit">Habit</label><select id="nf-habit" data-f="habit"><option value="">No habit</option>${HB.habits.map(h=>`<option value="${h.id}"${h.id===r.habit?" selected":""}>${esc(h.name||"Untitled habit")}</option>`).join("")}</select>
+    <label for="nf-body">Message</label><input id="nf-body" data-f="body" value="${esc(r.body)}" placeholder="${esc(defaultBody(r))}">
+    <label for="nf-freq">How often</label><select id="nf-freq" data-f="freq"><option value="daily"${r.freq==="daily"?" selected":""}>Every day</option><option value="days"${r.freq==="days"?" selected":""}>Certain days of the week</option><option value="hours"${r.freq==="hours"?" selected":""}>Every few hours</option></select>
+    ${freqF}${timeF}
+    ${r.habit?`<div class="ntoggle"><span>Only if the habit isn't finished today</span><button data-act="undone" aria-pressed="${r.onlyIfUndone}">${r.onlyIfUndone?"On":"Off"}</button></div>`:""}
+    <div class="ntoggle"><span>Notification</span><button data-act="on" aria-pressed="${r.on}">${r.on?"On":"Off"}</button></div>
+    <button id="nDel" data-act="del">Delete notification</button>
+  </div>`;
+}
+const defaultBody=r=>{const h=habitById(r.habit);return h?`Time for ${h.name||"your habit"}.`:"Time for your Bible study."};
+$("nBody").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const act=b.dataset.act,row=b.closest(".nrow"),r=row?RM.find(x=>x.id===row.dataset.id):nEdit;
+  if(act==="perm"){try{await Notification.requestPermission()}catch(err){}drawNotif();return}
+  if(b.dataset.day!==undefined){const i=+b.dataset.day;r.days=r.days.includes(i)?r.days.filter(x=>x!==i):[...r.days,i];saveRM();drawNotif();return}
+  if(!r)return;
+  if(act==="edit"){nEdit=r;drawNotif();$("nBody").scrollTop=0}
+  else if(act==="tog"||act==="on"){r.on=!r.on;if(r.on&&canNotify()&&Notification.permission==="default"){try{await Notification.requestPermission()}catch(err){}}saveRM();drawNotif()}
+  else if(act==="undone"){r.onlyIfUndone=!r.onlyIfUndone;saveRM();drawNotif()}
+  else if(act==="del"){if(b.dataset.armed){RM=RM.filter(x=>x!==r);saveRM();nEdit=null;drawNotif()}else{b.dataset.armed="1";b.textContent="Tap again to delete"}}
+});
+$("nBody").addEventListener("input",e=>{
+  const f=e.target.dataset.f;if(!nEdit||!f||e.target.tagName==="SELECT")return;
+  if(f==="title"||f==="body"){nEdit[f]=e.target.value;saveRM();if(f==="title")$("nTitle").textContent=remName(nEdit)}
+});
+$("nBody").addEventListener("change",e=>{
+  const f=e.target.dataset.f;if(!nEdit||!f)return;
+  const v=e.target.value;
+  if(f==="habit"){nEdit.habit=v||null;if(!v)nEdit.onlyIfUndone=false}
+  else if(f==="freq")nEdit.freq=v;
+  else if(f==="every")nEdit.every=+v;
+  else if(f==="time"||f==="until"){if(!v)return;nEdit[f]=v}
+  else return;
+  nEdit.fired=[];saveRM();drawNotif();
+});
+$("nNew").addEventListener("click",()=>{const r=newRem();RM.push(r);saveRM();nEdit=r;drawNotif()});
+$("nBack").addEventListener("click",()=>{if(nEdit){nEdit=null;drawNotif()}else closeNotif()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("notif").classList.contains("open"))$("nBack").click()});
+const toMin=t=>{const [h,m]=String(t||"0:0").split(":").map(Number);return h*60+(m||0)};
+function remTimes(r,d){
+  if(r.freq==="days"&&!r.days.includes(d.getDay()))return[];
+  if(r.freq==="hours"){const out=[],end=toMin(r.until);for(let m=toMin(r.time);m<=end;m+=Math.max(1,r.every)*60)out.push(m);return out}
+  return[toMin(r.time)];
+}
+function checkReminders(){
+  if(!canNotify()||Notification.permission!=="granted")return;
+  const now=new Date(),k=dayKey(now),nowM=now.getHours()*60+now.getMinutes();let ch=false;
+  for(const r of RM){
+    if(!r.on)continue;
+    r.fired=(r.fired||[]).filter(x=>x.startsWith(k));
+    const due=remTimes(r,now).filter(m=>m<=nowM&&!r.fired.includes(k+"/"+m));
+    if(!due.length)continue;
+    due.forEach(m=>r.fired.push(k+"/"+m));ch=true;
+    const latest=Math.max(...due);
+    if(nowM-latest>60)continue;                       // too late; skip instead of sending old reminders
+    if(r.habit&&r.onlyIfUndone&&(HB.done[k]?.ids||[]).includes(r.habit))continue;
+    try{const n=new Notification(remName(r),{body:r.body||defaultBody(r),tag:r.id});n.onclick=()=>{try{focus()}catch(e){}n.close();if(r.habit)openHabits()}}catch(e){}
+  }
+  if(ch)saveRM();
+}
+setInterval(checkReminders,30000);checkReminders();
 
 try{history.scrollRestoration="manual"}catch(e){}
 render(LASTBOOK,lastOf(LASTBOOK));
