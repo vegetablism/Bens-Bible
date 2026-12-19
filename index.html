@@ -47,8 +47,16 @@ sup{font-size:12px;margin-right:3px}
 #picker.open{display:flex}
 #pickHead{display:flex;justify-content:space-between;align-items:center;padding:8px 12px}
 #pickHead button{min-height:44px;min-width:44px;font-size:18px}
-#pickBody{overflow-y:auto;padding:4px 22px 40px;flex:1}
-.books button{display:block;width:100%;text-align:left;padding:3px 0;font-size:19px;line-height:1.25}
+#pickBody{overflow-y:auto;padding:4px 14px 40px;flex:1}
+.books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+.books button{display:block;width:100%;text-align:left;padding:6px 0;min-height:56px;font-size:20px;line-height:1.2;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#intro{z-index:7}
+.isum{font-style:italic;font-size:16px;line-height:1.5;padding:4px 0 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.isum div{padding:2px 0}
+.ih{font-size:21px;padding:16px 0 4px}
+#iBody .ctext p{margin-bottom:12px}
+#iBody .ctext{font-size:var(--fs);line-height:1.6;white-space:normal}
+.tsh{font-size:26px;text-align:center;padding:14px 0 6px}
 </style>
 <style>
 #settings{position:fixed;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column;padding:8px 22px}
@@ -56,7 +64,7 @@ sup{font-size:12px;margin-right:3px}
 #settings .row{display:flex;justify-content:flex-end}
 #settings .row button{min-height:44px;min-width:44px;font-size:18px}
 #settings label{display:block;margin:18px 0 6px}
-#keyIn,#proxyIn{font:16px "Times New Roman",Times,serif;width:100%;max-width:420px;padding:8px 0;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);border-radius:0;outline:none}
+#keyIn,#proxyIn,#pushIn{font:16px "Times New Roman",Times,serif;width:100%;max-width:420px;padding:8px 0;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);border-radius:0;outline:none}
 #saveKey{margin-top:14px;min-height:44px;font-size:18px;text-decoration:underline}
 #keyMsg{margin-top:8px;font-style:italic}
 footer{text-align:center;font-size:14px;padding:30px 0 0}
@@ -67,6 +75,8 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <input id="keyIn" type="password" autocomplete="off" spellcheck="false">
   <label for="proxyIn">Relay address</label>
   <input id="proxyIn" type="url" autocomplete="off" spellcheck="false" placeholder="https://esv-relay.yourname.workers.dev">
+  <label for="pushIn">Push key</label>
+  <input id="pushIn" autocomplete="off" spellcheck="false">
   <div><button id="saveKey">Save</button></div>
   <p id="keyMsg"></p>
 </div>
@@ -201,6 +211,9 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 #bFields .row2{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 #bDel{min-height:44px;font-size:16px;margin-top:18px}
 #run{z-index:7}
+#run .rfoot{position:absolute;left:0;right:0;bottom:0;background:var(--bg);transform:translateY(110%);transition:transform .25s ease}
+#run .rfoot.show{transform:none}
+#run .rbody{padding-bottom:90px}
 .rbody{flex:1;overflow-y:auto;padding:10px 22px 24px}
 .rtext{font-size:22px;line-height:1.5;text-align:center;white-space:pre-wrap;padding-top:20px}
 .rblank{font-style:italic;text-align:center;padding-top:30px}
@@ -260,7 +273,8 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 .soon{font-style:italic;text-align:center;padding:16px 0}
 #cPick{font:16px "Times New Roman",Times,serif;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);border-radius:0;-webkit-appearance:none;appearance:none;padding:6px 0;margin:6px 0 4px;outline:none;max-width:100%}
 .chead{font-style:italic;padding-top:8px}
-.ctext{white-space:pre-line;font-size:17px;line-height:1.55;padding-top:6px}
+.cs{border-radius:2px;cursor:pointer;-webkit-touch-callout:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ctext{-webkit-user-select:none;user-select:none;white-space:pre-line;font-size:17px;line-height:1.55;padding-top:6px}
 .w{padding:10px 0}
 .w .o{font-size:26px;line-height:1.3}
 .w .t{font-style:italic}
@@ -285,12 +299,12 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
     <input id="vTitle" aria-label="Folder name">
     <button id="vPlus" aria-label="Add">+</button>
   </div>
-  <div id="vAdd"><button data-t="page">Page</button><button data-t="folder">Folder</button><button data-t="card">Card</button><button data-t="set">Set</button><button data-t="import">Import</button></div>
+  <div id="vAdd"><button data-t="page">Page</button><button data-t="folder">Folder</button><button data-t="card">Card</button><button data-t="set">Set</button><button data-t="import">Import</button><button data-t="library">Library</button></div>
   <input id="fileIn" type="file" multiple hidden>
   <div id="vFind">
     <input id="vSearch" type="search" placeholder="Search" aria-label="Search the vault" autocomplete="off" spellcheck="false">
   </div>
-  <div class="vbody"><div id="vSetBar"></div><div id="vOut" class="outzone">Drop here to move it out</div><div id="vList"></div><p id="vEmpty">Empty</p></div>
+  <div class="vbody"><div id="vSetBar"></div><div id="vOut" class="outzone">Move out</div><div id="vList"></div><p id="vEmpty">Empty</p></div>
   <div class="foot"><span id="vColors"></span><button id="vDel">Delete folder</button></div>
 </div>
 <div id="edit" class="view" role="dialog" aria-label="Edit">
@@ -319,16 +333,16 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
     <span class="vt">Habits</span>
     <button id="hNew" aria-label="New habit">+</button>
   </div>
-  <div class="vbody" style="display:block"><p id="hDate"></p><p id="hHint">Tap a name to rename it. Hold a name or a block for more.</p><div id="hList"></div><p id="hEmpty">No habits yet. Tap + to start one.</p><p id="hStreak"></p></div>
+  <div class="vbody" style="display:block"><p id="hDate"></p><div id="hList"></div><p id="hEmpty">No habits yet.</p><p id="hStreak"></p></div>
 </div>
 <div id="bShade"></div>
 <div id="bSheet" role="dialog" aria-label="Block">
-  <div class="sh"><span>Block</span><span class="pnote">Tap outside to close</span></div>
+  <div class="sh"><span>Block</span></div>
   <div class="sb">
     <label for="bTimer">Timer</label>
     <select id="bTimer"></select>
     <label for="bShow">Shows when active</label>
-    <select id="bShow"><option value="">Nothing</option><option value="text">Text</option><option value="scripture">Scripture passage</option><option value="daily-bible">Today's Bible in a year reading</option><option value="daily-utmost">Today's My Utmost for His Highest</option><option value="daily-fathers">Today's Church Father</option><option value="flash">Daily flash card study</option></select>
+    <select id="bShow"><option value="">Nothing</option><option value="text">Text</option><option value="scripture">Scripture passage</option><option value="daily-bible">Today's Bible in a year reading</option><option value="daily-utmost">Today's My Utmost for His Highest</option><option value="daily-fathers">Today's Church Father</option><option value="daily-prayer">Today's prayer</option><option value="flash">Daily flash card study</option></select>
     <div id="bFields"></div>
   </div>
 </div>
@@ -361,6 +375,10 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <div class="vhead"><button id="nBack" aria-label="Back">&#8249;</button><span class="vt" id="nTitle">Notifications</span><button id="nNew" aria-label="New notification">+</button></div>
   <div class="vbody" id="nBody" style="display:block"></div>
 </div>
+<div id="intro" class="view" role="dialog" aria-label="About this book">
+  <div class="vhead"><button id="iBack" aria-label="Back">&#8249;</button><span class="vt" id="iTitle"></span><span style="min-width:44px"></span></div>
+  <div class="vbody" id="iBody" style="display:block"></div>
+</div>
 <div id="pop" role="menu"></div>
 
 <div id="picker" role="dialog" aria-label="Choose a book">
@@ -379,7 +397,7 @@ const NT=[["Matthew",28],["Mark",16],["Luke",24],["John",21],["Acts",28],["Roman
 const COUNT=Object.fromEntries([...OT,...NT]);
 
 // Menu items. Icons are plain type characters; features come later.
-const SAFE='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="3" width="17" height="14"/><circle cx="11" cy="10" r="3.2"/><path d="M11 6.8v1M11 12.2v1M7.8 10h1M13.2 10h1M5 17v2M17 17v2"/></svg>';
+const SAFE='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="4" width="16" height="14"/><circle cx="11" cy="11" r="3"/></svg>';
 const HABITS='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="13" width="5" height="5"/><rect x="8.5" y="13" width="5" height="5"/><rect x="14" y="13" width="5" height="5"/><rect x="8.5" y="7.5" width="5" height="5"/><rect x="14" y="7.5" width="5" height="5"/><rect x="14" y="2" width="5" height="5"/></svg>';
 const PROFILE='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="11" cy="7.5" r="4"/><path d="M3.5 20c0-4.2 3.4-6.5 7.5-6.5s7.5 2.3 7.5 6.5"/></svg>';
 const BELL='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V10a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M9 19.5a2 2 0 0 0 4 0"/></svg>';
@@ -389,7 +407,7 @@ const MENU=[[SAFE,"Vault"],[CARDS,"Flash cards"],[HABITS,"Habits"],[BELL,"Notifi
 // ESV text goes here once connected: TEXT["Genesis"][1] = ["In the beginning…", …]
 const TEXT={};
 const verses=(b,c)=>TEXT[b]?.[c]||null;
-let KEY="",PROXY="";try{KEY=localStorage.getItem("esvKey")||"";PROXY=localStorage.getItem("esvProxy")||""}catch(e){}
+let KEY="",PROXY="",PUSHKEY="";try{KEY=localStorage.getItem("esvKey")||"";PROXY=localStorage.getItem("esvProxy")||"";PUSHKEY=localStorage.getItem("pushKey")||""}catch(e){}
 const loading=new Set();
 // Offline cache, kept within Crossway's limit: at most 500 verses in all,
 // and never more than half of any one book. Least recently read goes first.
@@ -511,12 +529,12 @@ $("menu").addEventListener("click",e=>{
   if(t&&t.title==="Flash cards"){toggleMenu(false);openCards();return}
   if(t&&t.title==="Notifications"){toggleMenu(false);openNotif();return}
   if(!t||t.title!=="Settings")return;
-  toggleMenu(false);$("keyIn").value=KEY;$("proxyIn").value=PROXY;$("keyMsg").textContent="";$("settings").classList.add("open");
+  toggleMenu(false);$("keyIn").value=KEY;$("proxyIn").value=PROXY;$("pushIn").value=PUSHKEY;$("keyMsg").textContent="";$("settings").classList.add("open");
 });
 $("closeSet").addEventListener("click",()=>$("settings").classList.remove("open"));
 $("saveKey").addEventListener("click",()=>{
-  KEY=$("keyIn").value.trim();PROXY=$("proxyIn").value.trim();
-  try{localStorage.setItem("esvKey",KEY);localStorage.setItem("esvProxy",PROXY)}catch(e){}
+  KEY=$("keyIn").value.trim();PROXY=$("proxyIn").value.trim();PUSHKEY=$("pushIn").value.trim();
+  try{localStorage.setItem("esvKey",KEY);localStorage.setItem("esvProxy",PROXY);localStorage.setItem("pushKey",PUSHKEY)}catch(e){}
   $("keyMsg").textContent="Saved on this device.";
   for(const k in TEXT)delete TEXT[k];
   render(book,chap);
@@ -526,14 +544,25 @@ document.addEventListener("click",e=>{if(!$("menu").contains(e.target))toggleMen
 
 // Picker
 function showBooks(){
-  $("pickBody").innerHTML=`<div class="books">${[...OT,...NT].map(([b])=>`<button data-b="${esc(b)}">${esc(b)}</button>`).join("")}</div>`;
+  const list=l=>`<div class="books">${l.map(([b])=>`<button data-b="${esc(b)}">${esc(b)}</button>`).join("")}</div>`;
+  $("pickBody").innerHTML=`<h2 class="tsh">Old Testament</h2>${list(OT)}<h2 class="tsh">New Testament</h2>${list(NT)}`;
   $("pickBody").scrollTop=0;
 }
 function openPicker(){toggleMenu(false);closeVerse();showBooks();$("picker").classList.add("open");document.body.style.overflow="hidden"}
 function closePicker(){$("picker").classList.remove("open");document.body.style.overflow=""}
 $("placeBtn").addEventListener("click",openPicker);
+onHold($("placeBtn"),()=>openIntro(book));
+let pbHold=null;
+$("pickBody").addEventListener("pointerdown",e=>{
+  const t=e.target.closest("button[data-b]");if(!t||e.button>0)return;
+  pbHold={t,x:e.clientX,y:e.clientY,held:false,timer:setTimeout(()=>{pbHold.held=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}openIntro(t.dataset.b)},500)};
+});
+$("pickBody").addEventListener("pointermove",e=>{if(pbHold&&!pbHold.held&&Math.hypot(e.clientX-pbHold.x,e.clientY-pbHold.y)>8){clearTimeout(pbHold.timer);pbHold=null}});
+$("pickBody").addEventListener("pointerup",()=>{if(pbHold&&!pbHold.held){clearTimeout(pbHold.timer);pbHold=null}});
+$("pickBody").addEventListener("contextmenu",e=>{if(e.target.closest("button[data-b]"))e.preventDefault()});
 $("closeBtn").addEventListener("click",closePicker);
 $("pickBody").addEventListener("click",e=>{
+  if(pbHold&&pbHold.held){pbHold=null;return}
   const t=e.target.closest("button");if(!t)return;
   const b=t.dataset.b;if(!b)return;
   closePicker();if(b===book)go(chap);else render(b,lastOf(b));
@@ -573,30 +602,35 @@ function biblePlan(){
     return [a.length&&"Old Testament: "+fmt(a),nt.length&&"New Testament: "+fmt(nt),ps.length&&"Psalms: "+fmt(ps)].filter(Boolean).join("\n")});
 }
 const UTMOST_URL="https://archive.org/download/my-utmost-for-his-highest-chambers/My%20Utmost%20for%20His%20Highest%20-%20Chambers_djvu.txt";
-const DAILY_NAMES={bible:"Bible in a year",utmost:"My Utmost for His Highest",fathers:"Church Father of the day"};
+const DAILY_NAMES={bible:"Bible in a year",utmost:"My Utmost for His Highest",fathers:"Church Father of the day",prayer:"Prayer of the day"};
 function dailyText(kind,d,plan){
   const {name}=DAYS[d];
   if(kind==="bible")return `Bible in a year \u00B7 ${name}\n\n${plan[d]}`;
   if(kind==="fathers"){const [fn,role,wiki]=FATHERS[d];return `${fn}\n${role}\n\nWikipedia:\nhttps://en.wikipedia.org/wiki/Special:Search?go=Go&search=${encodeURIComponent(wiki||fn)}`}
+  if(kind==="prayer")return `Prayer of the day \u00B7 ${name}\n\nThis prayer hasn't been downloaded yet. It downloads by itself the next time the app is open with an internet connection.`;
   return `My Utmost for His Highest \u00B7 ${name}\n\nThis devotion hasn't been downloaded yet. It downloads by itself the next time the app is open with an internet connection.`;
+}
+function addDaily(kind){
+  const plan=kind==="bible"?biblePlan():null,colors={bible:"green",utmost:"blue",fathers:"yellow",prayer:"purple"};
+  let f=V.find(x=>x.type==="folder"&&x.daily===kind);
+  if(!f){f={id:uid(),type:"folder",parent:null,name:DAILY_NAMES[kind],daily:kind,color:colors[kind]};V.push(f)}
+  DAYS.forEach(({name,day},d)=>{
+    const pg=V.find(x=>x.parent===f.id&&x.day===day);
+    if(!pg)V.push({id:uid(),type:"page",parent:f.id,name,day,text:dailyText(kind,d,plan)});
+    else if(/\nNotes:\n?$/.test(pg.text||""))pg.text=dailyText(kind,d,plan);
+  });
+  saveV();
+  if(kind==="utmost"){try{localStorage.removeItem("utmostLoaded")}catch(e){}loadUtmost()}
+  if(kind==="prayer"){try{localStorage.removeItem("prayerLoaded")}catch(e){}loadPrayer()}
+  return f;
 }
 function seedDaily(){
   let ver=0;try{ver=+(localStorage.getItem("seededDaily")||0)}catch(e){return}
-  if(ver>=2)return;
-  const plan=biblePlan();
-  const colors={bible:"green",utmost:"blue",fathers:"yellow"};
-  for(const kind of ["bible","utmost","fathers"]){
-    let f=V.find(x=>x.type==="folder"&&x.daily===kind);
-    if(!f){f={id:uid(),type:"folder",parent:null,name:DAILY_NAMES[kind],daily:kind,color:colors[kind]};V.push(f)}
-    DAYS.forEach(({name,day},d)=>{
-      const pg=V.find(x=>x.parent===f.id&&x.day===day);
-      if(!pg)V.push({id:uid(),type:"page",parent:f.id,name,day,text:dailyText(kind,d,plan)});
-      else if(/\nNotes:\n?$/.test(pg.text||""))pg.text=dailyText(kind,d,plan);   // untouched page from the first version
-    });
-  }
-  saveV();try{localStorage.setItem("seededDaily","2")}catch(e){}
+  if(ver<2)["bible","utmost","fathers"].forEach(addDaily);
+  else if(ver<3&&!V.some(x=>x.type==="folder"&&x.daily==="utmost"))addDaily("utmost");
+  if(ver<4&&!V.some(x=>x.type==="folder"&&x.daily==="prayer"))addDaily("prayer");
+  try{localStorage.setItem("seededDaily","4")}catch(e){}
 }
-seedDaily();
 // The devotions come from the archive.org text of the book (Oswald Chambers' original wording).
 function parseUtmost(txt){
   const re=new RegExp("^[ \\t]*("+MONTHS.join("|")+")[ \\t]+(\\d{1,2})[ \\t]*$","gm"),heads=[],out={};let m;
@@ -620,10 +654,65 @@ function fillUtmost(map){
   return n;
 }
 function tryUtmost(txt){const m=parseUtmost(txt);return Object.keys(m).length>=300?fillUtmost(m):-1}
-(async()=>{
-  try{if(localStorage.getItem("utmostLoaded"))return}catch(e){return}
+let utmostBusy=false;
+async function loadUtmost(){
+  try{if(localStorage.getItem("utmostLoaded")||utmostBusy)return}catch(e){return}
+  utmostBusy=true;setTimeout(()=>utmostBusy=false,15000);
   try{const r=await fetch(UTMOST_URL);if(r.ok){tryUtmost(await r.text());if($("vault").classList.contains("open"))drawVault()}}catch(e){}
-})();
+}
+// Prayer of the day: Matthew Henry, A Method for Prayer (1710), from the 1834 Glasgow edition scanned at archive.org,
+// cleaned of page headers and footnotes and divided into 366 daily portions.
+const PRAYER_URL="https://archive.org/download/a587258300henruoft/a587258300henruoft_djvu.txt";
+function parsePrayer(txt){
+  let t=txt.replace(/\r/g,"");
+  let a=t.search(/CHAP\.?\s*I\.?\s+Of the first Part/i);if(a<0)a=t.search(/Our spirits being composed/i);if(a<0)return null;
+  t=t.slice(a);
+  let b=t.search(/\n\s*HYMNS\.?\s*\n/);const b2=t.search(/DIRECTIONS\s+FOR\s+DAILY\s+COMMUNION/i);
+  if(b<0||(b2>0&&b2<b))b=b2;if(b>0)t=t.slice(0,b);
+  const lines=t.split("\n").map(l=>l.trim());
+  const freq={};for(const l of lines)if(l&&l.length<45)freq[l]=(freq[l]||0)+1;
+  const keep=lines.map(l=>{
+    if(!l)return "";
+    const letters=(l.match(/[A-Za-z]/g)||[]).length;
+    if(letters<l.length*0.5&&l.length>2)return null;               // ornaments, page furniture
+    if(/^\d+$/.test(l))return null;                                 // page numbers
+    if(l.length<45&&freq[l]>=4&&!/^CHAP/i.test(l))return null;       // repeated running heads
+    if(/^(\d+\s+)?(A METHOD|FOR PRAYER)\b/.test(l)&&l.length<70)return null;
+    if(/^CHAP\.?\s*[IVXL]+\.?\s*(FOR PRAYER|A METHOD)?\.?$/i.test(l))return l.replace(/\s*(FOR PRAYER|A METHOD)\.?$/i,"");
+    if(/^[a-z]{1,2}\s+(\d\s+)?[A-Z][a-z]{1,8}[.,]?\s/.test(l)&&(l.match(/\d/g)||[]).length>=2&&l.length<140)return null; // footnotes
+    return l;
+  }).filter(l=>l!==null);
+  const paras=[];let cur=[];
+  const flush=()=>{if(cur.length){let p=cur.join("\n").replace(/-\n(?=[a-z])/g,"").replace(/\n/g," ");
+    p=p.replace(/\s([a-z]{1,2})(?=[;:,.](\s|$))/g,"").replace(/[\^%*\u00AB\u00BB\u2022\\|~<>{}\[\]]+/g,"").replace(/\s{2,}/g," ").trim();
+    if(p.length>2)paras.push(p);cur=[]}};
+  for(const l of keep){if(!l)flush();else cur.push(l)}flush();
+  // join "CHAP. II." with its title paragraph
+  const out=[];for(let i=0;i<paras.length;i++){const p=paras[i];if(/^CHAP\.?\s*[IVXL]+\.?$/i.test(p)&&paras[i+1]){out.push({h:true,t:p+" "+paras[++i]})}else out.push({h:/^CHAP\.?\s*[IVXL]+\.?\s+Of\s/i.test(p)||/^Of the \w+ part of prayer/i.test(p),t:p})}
+  const total=out.reduce((n,x)=>n+x.t.length,0);if(total<50000)return null;
+  const days={};let i=0,acc=0,chapter="";
+  DAYS.forEach(({day},d)=>{
+    const goal=total*(d+1)/DAYS.length,parts=[];let head=chapter;
+    while(i<out.length&&(acc<goal||!parts.length)){const x=out[i++];acc+=x.t.length;if(x.h){chapter=x.t;if(!parts.length)head="";}parts.push(x.t)}
+    days[day]=(head?head+"\n\n":"")+parts.join("\n\n");
+  });
+  return days;
+}
+function fillPrayer(map){
+  const f=V.find(x=>x.type==="folder"&&x.daily==="prayer");if(!f)return 0;let n=0;
+  for(const pg of V)if(pg.parent===f.id&&pg.day&&map[pg.day]&&(!pg.loaded||/hasn't been downloaded yet/.test(pg.text||""))){
+    pg.text=`${pg.name}\nMatthew Henry, A Method for Prayer\n\n${map[pg.day]}`;pg.loaded=true;n++}
+  saveV();try{localStorage.setItem("prayerLoaded","1")}catch(e){}return n;
+}
+function tryPrayer(txt){const m=parsePrayer(txt);return m?fillPrayer(m):-1}
+let prayerBusy=false;
+async function loadPrayer(){
+  try{if(localStorage.getItem("prayerLoaded")||prayerBusy)return}catch(e){return}
+  if(!V.some(x=>x.type==="folder"&&x.daily==="prayer"))return;
+  prayerBusy=true;setTimeout(()=>prayerBusy=false,15000);
+  try{const r=await fetch(PRAYER_URL);if(r.ok){tryPrayer(await r.text());if($("vault").classList.contains("open"))drawVault()}}catch(e){}
+}
+seedDaily();loadUtmost();loadPrayer();
 const ICON={
   folder:c=>`<svg width="60" height="48" viewBox="0 0 60 48" aria-hidden="true"><path d="M2 7.5Q2 5 4.5 5H21l5 5h29.5Q58 10 58 12.5V43q0 2.5-2.5 2.5h-51Q2 45.5 2 43z" style="fill:${c}" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2 15.5h56" stroke="currentColor" stroke-width="1.2"/></svg>`,
   page:()=>`<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" style="fill:var(--bg)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M26 2v10h10M10 22h20M10 28h20M10 34h14" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>`,
@@ -667,6 +756,13 @@ $("vPlus").addEventListener("click",()=>$("vAdd").classList.toggle("open"));
 $("vAdd").addEventListener("click",e=>{
   const t=e.target.closest("button")?.dataset.t;if(!t)return;
   if(t==="import"){$("fileIn").click();return}
+  if(t==="library"){
+    showPop(e.target.closest("button"),Object.entries(DAILY_NAMES).map(([k,n])=>{
+      const have=V.find(x=>x.type==="folder"&&x.daily===k);
+      return[have?n+" \u2713":n,()=>{const f=have||addDaily(k);$("vAdd").classList.remove("open");here=f.id;$("vSearch").value="";drawVault()}];
+    }));
+    return;
+  }
   const x={id:uid(),type:t,parent:here,name:{folder:"Untitled folder",set:"Untitled set",page:"Untitled page",card:"Untitled card"}[t]};
   if(t==="page")x.text="";if(t==="card"){x.front="";x.back=""}
   V.push(x);saveV();
@@ -715,7 +811,7 @@ function startDrag(){
   const g=document.createElement("div");g.className="ghost";g.style.width=r.width+"px";g.innerHTML=drag.t.innerHTML;
   document.body.appendChild(g);drag.g=g;drag.w=r.width;drag.h=r.height;
   drag.t.classList.add("dragging");
-  if(here){$("vOut").textContent=byId(here)?.type==="set"?"Drop here to take it out of this set":"Drop here to move it out of this folder";$("vOut").classList.add("show")}
+  if(here){$("vOut").textContent=byId(here)?.type==="set"?"Take out of set":"Move out of folder";$("vOut").classList.add("show")}
   moveGhost(drag.x,drag.y);
   try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
 }
@@ -791,7 +887,7 @@ function linkify(t){
 let pEditing=false;
 function pageMode(on){
   pEditing=on;$("pText").style.display=on?"block":"none";$("pView").style.display=on?"none":"block";
-  if(!on){const t=$("pText").value;$("pView").innerHTML=t.trim()?linkify(t):`<span class="hint">Hold here to write.</span>`}
+  if(!on){const t=$("pText").value;$("pView").innerHTML=t.trim()?linkify(t):""}
   else $("pText").focus();
 }
 // Press and hold an element to call fn (used to start editing).
@@ -843,6 +939,7 @@ $("fileIn").addEventListener("change",async e=>{
     if(/^text\//.test(f.type)||/\.(txt|md|markdown)$/i.test(f.name)){
       const txt=await f.text();
       if(/My Utmost/i.test(txt.slice(0,3000))){const n=tryUtmost(txt);if(n>=0){alert(`Added ${n} devotions to My Utmost for His Highest.`);continue}}
+      if(/METHOD\s+FOR\s+PRAYER/i.test(txt.slice(0,20000))){if(!V.some(x=>x.daily==="prayer"))addDaily("prayer");const n=tryPrayer(txt);if(n>=0){alert(`Added ${n} prayers to Prayer of the day.`);continue}}
       if(f.size>=500000){alert(f.name+" is too large to keep as a page.");continue}
       V.push({id:uid(),type:"page",parent:here,name:base,text:txt});
     }else{
@@ -871,7 +968,7 @@ function openEdit(x){
   $("edit").classList.add("open");
   if(editing)$("cText").focus();else if(pEditing&&(x.type==="page"||x.type==="note"))$("pText").focus();
 }
-function showSide(){$("card").classList.toggle("back",side==="back");$("cText").value=draft[side]||"";$("cText").placeholder=editing?(side==="front"?"A verse like Romans 12:1\u20132, or any text":""):"Hold to write";drawProf()}
+function showSide(){$("card").classList.toggle("back",side==="back");$("cText").value=draft[side]||"";$("cText").placeholder=editing?(side==="front"?"A verse like Romans 12:1\u20132, or any text":""):"";drawProf()}
 function drawProf(){
   if(!item||item.type!=="card")return;
   const m=item.manual&&item.manual.at>=(item.last||0)?item.manual.v:null;
@@ -892,7 +989,7 @@ $("cMan").addEventListener("click",e=>{
   saveV();drawProf();
 });
 function setEditing(on){
-  editing=on;$("card").classList.toggle("editing",on);$("cText").readOnly=!on;$("cText").placeholder=on?"":"Hold to write";
+  editing=on;$("card").classList.toggle("editing",on);$("cText").readOnly=!on;$("cText").placeholder=on?"":"";
   if(on)$("cText").focus();else{draft[side]=$("cText").value;if(item&&side==="front"&&parseRef(draft.front)&&!(draft.back||"").trim())fillBack()}
   showSide();
 }
@@ -949,7 +1046,6 @@ function setTool(t){
   else if(t==="hl")$("vpBody").innerHTML=`<div class="swatches">${Object.entries(PASTEL).map(([k,c])=>`<button data-h="${k}" aria-label="${k}" style="background:${c}"></button>`).join("")}<button data-h="" aria-label="No highlight" style="background:linear-gradient(135deg,#fff 47%,#000 47%,#000 53%,#fff 53%)"></button></div>`;
   else if(t==="note"){
     $("vpBody").innerHTML=`<textarea id="vNote" aria-label="Note on this verse" placeholder="Write a note"></textarea>`;
-    $("vpBody").insertAdjacentHTML("beforeend",`<p class="src">Saved automatically in Notes in the Vault.</p>`);
     const k=sel.key;let pg=V.find(x=>x.type==="note"&&x.ref===k);$("vNote").value=pg?.text||"";
     $("vNote").addEventListener("input",e=>{
       const s=e.target.value;
@@ -959,7 +1055,7 @@ function setTool(t){
     });
   }
   else if(t==="comm")showComm();
-  else if(t==="card")$("vpBody").innerHTML=`<p class="soon">Tap twice to make a flash card of this verse.</p>`;
+  else if(t==="card")$("vpBody").innerHTML="";
   $("vpBody").scrollTop=0;
 }
 // ---------- Commentary (Free Use Bible API, bible.helloao.org) ----------
@@ -978,6 +1074,36 @@ async function commChapter(id,b,c){
     else CD[k]=await r.json();
   }
   return CD[k];
+}
+// Book introductions (Tyndale Open Study Notes, CC BY-SA 4.0, via the Free Use Bible API)
+let TINTRO=null;
+async function openIntro(b){
+  $("iTitle").textContent=b;$("iBody").innerHTML=`<p class="w t">Loading\u2026</p>`;$("intro").classList.add("open");
+  try{
+    if(!TINTRO){const r=await fetch("https://bible.helloao.org/api/c/tyndale/books.json");if(!r.ok)throw new Error("The book introductions couldn't be loaded (error "+r.status+").");TINTRO=(await r.json()).books||[]}
+    if($("iTitle").textContent!==b)return;
+    const x=TINTRO.find(y=>y.id===BOOKID[b]);
+    if(!x||!x.introduction){$("iBody").innerHTML=`<p class="w t">There's no introduction for ${esc(b)}.</p>`;return}
+    const key=`tyndale-intro|${BOOKID[b]}`,m=CHL[key]||{};
+    const paras=x.introduction.trim().split(/\n\s*\n/);
+    const html=paras.map((para,pi)=>{
+      const p=para.trim();
+      if(p.length<60&&!/[.!?:]$/.test(p))return `<p class="ih">${esc(p)}</p>`;
+      return `<p>${p.replace(/([.!?]["\u201D\u2019)]?)\s+/g,"$1\u0000").split("\u0000").map((sn,si)=>{const c=PASTEL[m[pi+"."+si]];return `<span class="cs" data-k="${pi}.${si}"${c?` style="background:${c}"`:""}>${esc(sn)}</span>`}).join(" ")}</p>`;
+    }).join("");
+    $("iBody").innerHTML=(x.introductionSummary?`<div class="isum">${(()=>{const it=x.introductionSummary.replace(/^The Book of [^\n]+\n+/,"").trim().split(/\n\s*\n/);let o=[];for(let i=0;i<it.length;i+=2)o.push(it[i+1]?`<div><b style="font-weight:normal;font-style:normal">${esc(it[i])}</b> \u00B7 ${esc(it[i+1])}</div>`:`<div>${esc(it[i])}</div>`);return o.join("")})()}</div>`:"")+`<div class="ctext" data-key="${key}">${html}</div><p class="src">Tyndale Open Study Notes \u00A9 Tyndale House Publishers, CC BY-SA 4.0, via the Free Use Bible API (bible.helloao.org).</p>`;
+    $("iBody").scrollTop=0;
+  }catch(e){$("iBody").innerHTML=`<p class="w t">${esc(e instanceof TypeError?"Could not reach the book introductions. Check your internet connection.":e.message)}</p>`}
+}
+$("iBack").addEventListener("click",()=>$("intro").classList.remove("open"));
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("intro").classList.contains("open"))$("intro").classList.remove("open")});
+// Commentary highlights: CHL["matthew-henry|JHN|3|1"] = {"0.2":"yellow"}  (paragraph.sentence -> colour)
+let CHL={};try{CHL=JSON.parse(localStorage.getItem("commHL")||"{}")}catch(e){}
+const saveCHL=()=>{try{localStorage.setItem("commHL",JSON.stringify(CHL))}catch(e){}};
+let lastHL="yellow";
+function hlText(text,key){
+  const m=CHL[key]||{};
+  return text.split("\n").map((para,pi)=>para.replace(/([.!?]["\u201D\u2019)]?)\s+/g,"$1\u0000").split("\u0000").map((sn,si)=>{const c=PASTEL[m[pi+"."+si]];return `<span class="cs" data-k="${pi}.${si}"${c?` style="background:${c}"`:""}>${esc(sn)}</span>`}).join(" ")).join("\n");
 }
 async function showComm(){
   const {b,c,v,el}=sel,id=COMM,name=COMMS.find(x=>x[0]===id)[1];
@@ -999,13 +1125,41 @@ async function showComm(){
     let cur=null,next=null;for(const x of items){if(x.number<=+v)cur=x;else{next=x;break}}
     if(cur){
       const range=next?(next.number-1>cur.number?`verses ${cur.number}\u2013${next.number-1}`:`verse ${cur.number}`):`verse ${cur.number} to the end of the chapter`;
-      html=`<p class="chead">On ${esc(b)} ${c}, ${range}</p><div class="ctext">${esc(txt(cur))}</div>`;
-    }else if(d.chapter?.introduction)html=`<p class="chead">On ${esc(b)} ${c}</p><div class="ctext">${esc(d.chapter.introduction.trim())}</div>`;
+      const key=`${id}|${BOOKID[b]}|${c}|${cur.number}`;
+      html=`<p class="chead">On ${esc(b)} ${c}, ${range}</p><div class="ctext" data-key="${key}">${hlText(txt(cur),key)}</div>`;
+    }else if(d.chapter?.introduction){const key=`${id}|${BOOKID[b]}|${c}|intro`;html=`<p class="chead">On ${esc(b)} ${c}</p><div class="ctext" data-key="${key}">${hlText(d.chapter.introduction.trim(),key)}</div>`}
     else html=`<p class="w t">${esc(name)} has no comment on verse ${v}.</p>`;
   }
   $("vpBody").innerHTML=pick+html+`<p class="src">${esc(src)}</p>`;
   $("vpBody").scrollTop=0;
 }
+function setCHL(span,color){
+  const key=span.closest(".ctext").dataset.key,k=span.dataset.k;
+  CHL[key]=CHL[key]||{};
+  if(color){CHL[key][k]=color;lastHL=color}else{delete CHL[key][k];if(!Object.keys(CHL[key]).length)delete CHL[key]}
+  saveCHL();span.style.background=PASTEL[color]||"";
+}
+let csHold=null;
+function bindHL(box){
+  box.addEventListener("pointerdown",e=>{
+    const sp=e.target.closest(".cs");if(!sp||e.button>0)return;
+    csHold={sp,x:e.clientX,y:e.clientY,held:false,t:setTimeout(()=>{
+      csHold.held=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}
+      showPop(sp,[...Object.keys(PASTEL).map(c=>[c[0].toUpperCase()+c.slice(1),()=>setCHL(sp,c)]),["Remove highlight",()=>setCHL(sp,null)]]);
+    },450)};
+  });
+  box.addEventListener("pointermove",e=>{if(csHold&&!csHold.held&&Math.hypot(e.clientX-csHold.x,e.clientY-csHold.y)>8){clearTimeout(csHold.t);csHold=null}});
+  box.addEventListener("pointerup",()=>{if(csHold&&!csHold.held){clearTimeout(csHold.t)}});
+  box.addEventListener("click",e=>{
+    const sp=e.target.closest(".cs");if(!sp)return;
+    if(csHold&&csHold.held){csHold=null;return}
+    csHold=null;
+    const key=sp.closest(".ctext").dataset.key,cur=(CHL[key]||{})[sp.dataset.k];
+    setCHL(sp,cur?null:lastHL);
+  });
+  box.addEventListener("contextmenu",e=>{if(e.target.closest(".cs"))e.preventDefault()});
+}
+bindHL($("vpBody"));bindHL($("iBody"));
 $("vpBody").addEventListener("change",e=>{
   if(e.target.id!=="cPick")return;
   COMM=e.target.value;try{localStorage.setItem("commentary",COMM)}catch(err){}
@@ -1085,7 +1239,7 @@ $("vpTools").addEventListener("click",e=>{
     const now=Date.now();
     if(lastCardTap<0&&now+lastCardTap<450)return;
     if(lastCardTap>0&&now-lastCardTap<450){lastCardTap=-now;clearTimeout(cardHint);$("vpRef").textContent=sel.key;setTool("card");makeCard()}
-    else{lastCardTap=now;clearTimeout(cardHint);$("vpRef").textContent="Tap twice to make a flash card";cardHint=setTimeout(()=>{if(sel)$("vpRef").textContent=sel.key},1600)}
+    else{lastCardTap=now}
     return;
   }
   setTool(tool===t?null:t);
@@ -1108,7 +1262,7 @@ try{
     if(o.blocks.length)HB.habits=[{id:uid(),name:"Daily study",blocks:o.blocks.map(b=>({id:b.id,timer:0,show:b.type==="scripture"?{type:"scripture",book:b.book,chapter:b.chapter,to:b.chapter}:{type:"text",text:b.text||(b.type==="prayer"?"Pray":"")}}))}];
   }
 }catch(e){}
-const saveHB=()=>{try{localStorage.setItem("habits",JSON.stringify(HB))}catch(e){}};
+const saveHB=()=>{try{localStorage.setItem("habits",JSON.stringify(HB))}catch(e){}if(typeof pushSync==="function")pushSync()};
 const dayKey=d=>{const x=d||new Date();return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
 function dayDone(k){const r=HB.done[k];return !!(r&&r.total>0&&r.ids.length>=r.total)}
 function streak(){
@@ -1127,7 +1281,7 @@ function drawHabits(){
   const doneIds=HB.done[dayKey()]?.ids||[];
   $("hList").innerHTML=HB.habits.map(h=>`<div class="hab" data-h="${h.id}">
     <div class="hh"><input class="hn" value="${esc(h.name||"")}" placeholder="Habit name" aria-label="Habit name">${h.blocks.length?`<button class="hs" data-act="start">Start</button>`:""}</div>
-    <div class="bl">${h.blocks.length?h.blocks.map(b=>`<button class="blk2" data-b="${b.id}" aria-label="Block${blockText(b)?": "+esc(blockText(b)):""}"><span>${esc(blockText(b))}</span><span class="b2">${b.timer?b.timer+" min":""}</span></button>`).join(""):`<p class="none">Hold the name to add a block.</p>`}</div>
+    <div class="bl">${h.blocks.length?h.blocks.map(b=>`<button class="blk2" data-b="${b.id}" aria-label="Block${blockText(b)?": "+esc(blockText(b)):""}"><span>${esc(blockText(b))}</span><span class="b2">${b.timer?b.timer+" min":""}</span></button>`).join(""):""}</div>
   </div>`).join("");
   $("hEmpty").style.display=HB.habits.length?"none":"block";
   const n=streak();$("hStreak").textContent=n?`Streak: ${n} day${n===1?"":"s"}`:"";
@@ -1274,8 +1428,7 @@ function drawFields(){
     <select id="bBook" aria-label="Book">${[...OT,...NT].map(([n])=>`<option${n===s.book?" selected":""}>${esc(n)}</option>`).join("")}</select>
     <select id="bFrom" aria-label="From chapter">${chapOpts(s.book,s.chapter)}</select><span>to</span>
     <select id="bTo" aria-label="To chapter">${chapOpts(s.book,s.to,s.chapter)}</select></div>`;
-  else if(s.type==="flash")$("bFields").innerHTML=`<label for="bSet">Cards</label><select id="bSet"><option value="">All cards</option>${V.filter(x=>x.type==="set").map(x=>`<option value="${x.id}"${x.id===s.set?" selected":""}>${esc(x.name)}</option>`).join("")}</select><p class="pnote">Uses your daily study settings from Profile.</p>`;
-  else if(s.type==="daily")$("bFields").innerHTML=`<p class="pnote">Shows the page for the day from the \u201C${esc(DAILY_NAMES[s.kind])}\u201D folder in the Vault.${s.kind==="bible"?" The day's chapters are shown in full.":""}</p>`;
+  else if(s.type==="flash")$("bFields").innerHTML=`<label for="bSet">Cards</label><select id="bSet"><option value="">All cards</option>${V.filter(x=>x.type==="set").map(x=>`<option value="${x.id}"${x.id===s.set?" selected":""}>${esc(x.name)}</option>`).join("")}</select>`;
   else $("bFields").innerHTML="";
 }
 $("bTimer").addEventListener("change",()=>{curB.timer=+$("bTimer").value;saveHB()});
@@ -1299,16 +1452,19 @@ $("bShade").addEventListener("click",closeBlock);
 // Running a habit: one block at a time, with its timer.
 let run=null;
 const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+let footT=null;
+function peekFoot(){const f=$("run").querySelector(".rfoot");f.classList.add("show");clearTimeout(footT);footT=setTimeout(()=>f.classList.remove("show"),3000)}
+$("run").addEventListener("click",peekFoot,true);
 function startHabit(h){
   if(!h.blocks.length)return;
   run={h,i:0,left:0,tick:null};
-  $("run").classList.add("open");showStep();
+  $("run").classList.add("open");showStep();peekFoot();
 }
 function stopTick(){if(run&&run.tick){clearInterval(run.tick);run.tick=null}}
 function tickOn(){
   stopTick();run.tick=setInterval(()=>{
     run.left--;$("rTime").textContent=mmss(Math.max(run.left,0));
-    if(run.left<=0){stopTick();$("rPlay").style.visibility="hidden";$("rTime").textContent="0:00";try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+    if(run.left<=0){stopTick();peekFoot();$("rPlay").style.visibility="hidden";$("rTime").textContent="0:00";try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
   },1000);
   $("rPlay").textContent="Pause";
 }
@@ -1433,12 +1589,12 @@ function drawCards(){
     $("fcTitle").textContent="Flash cards";
     $("fcBody").innerHTML=(cards.length?modesHTML(cards):"")+
       (sets.length?`<p class="fclabel">Sets</p><div class="fcgrid">${sets.map(tileHTML).join("")}</div>`:"")+
-      (cards.length?`<p class="fclabel">All cards</p><div class="fcgrid">${cards.map(tileHTML).join("")}</div>`:`<p class="fcmsg">No flash cards yet. Tap + to make a card or a set, or tap a verse and double-tap the card icon.</p>`)+
-      (cards.length?`<p class="fccount">Hold a card to memorize it. Drag a card onto a set to add it.</p>`:"");
+      (cards.length?`<p class="fclabel">All cards</p><div class="fcgrid">${cards.map(tileHTML).join("")}</div>`:`<p class="fcmsg">No flash cards yet.</p>`)+
+      "";
   }else if(fcMode==="set"){
     const f=byId(fcSet),cards=scopeCards();
     $("fcTitle").textContent=f.name;
-    $("fcBody").innerHTML=`<div id="fcOut" class="outzone">Drop here to take it out of this set</div>`+(cards.length?modesHTML(cards)+`<div class="fcgrid">${cards.map(tileHTML).join("")}</div><p class="fccount">Tap the set's name to rename it. Hold a card to memorize it.</p>`:`<p class="fcmsg">This set is empty. Tap + to add a card, or drag cards onto it in the Vault.</p>`);
+    $("fcBody").innerHTML=`<div id="fcOut" class="outzone">Take out of set</div>`+(cards.length?modesHTML(cards)+`<div class="fcgrid">${cards.map(tileHTML).join("")}</div>`:`<p class="fcmsg">This set is empty.</p>`);
   }else if(fcMode==="pick"){
     $("fcTitle").textContent="Choose a card to memorize";
     $("fcBody").innerHTML=`<div class="fcgrid">${scopeCards().map(tileHTML).join("")}</div>`;
@@ -1649,7 +1805,7 @@ addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("habits").classLi
 // RM: [{id,on,title,body,habit,freq:"daily"|"days"|"hours",days:[0-6],time,every,until,onlyIfUndone,fired:[]}]
 const WEEK=["S","M","T","W","T","F","S"],WEEKN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 let RM=[];try{RM=JSON.parse(localStorage.getItem("reminders")||"[]")}catch(e){}
-const saveRM=()=>{try{localStorage.setItem("reminders",JSON.stringify(RM))}catch(e){}};
+const saveRM=()=>{try{localStorage.setItem("reminders",JSON.stringify(RM))}catch(e){}pushSync()};
 if(PF.remind){RM.push({id:uid(),on:true,title:"Daily Bible study",body:"",habit:null,freq:"daily",days:[0,1,2,3,4,5,6],time:PF.time||"07:00",every:2,until:"21:00",onlyIfUndone:false,fired:[]});delete PF.remind;savePF();saveRM()}
 const newRem=()=>({id:uid(),on:true,title:"",body:"",habit:HB.habits[0]?.id||null,freq:"daily",days:[0,1,2,3,4,5,6],time:"07:00",times:["08:00","20:00"],every:2,until:"21:00",onlyIfUndone:true,fired:[]});
 const remTimesList=r=>(r.times&&r.times.length?r.times:["08:00","20:00"]);
@@ -1658,6 +1814,7 @@ const remName=r=>r.title||(habitById(r.habit)?.name)||"Reminder";
 function remWhen(r){
   if(r.freq==="twice"||r.freq==="times"){const t=[...remTimesList(r)].sort().map(t12);return "Every day at "+(t.length>1?t.slice(0,-1).join(", ")+" and "+t[t.length-1]:t[0])}
   if(r.freq==="hourly")return `Every hour, ${t12(r.time)} to ${t12(r.until)}`;
+  if(r.freq==="nag")return `From ${t12(r.time)}, every ${r.nagEvery||10} minutes until you open the app`;
   if(r.freq==="hours")return `Every ${r.every} hour${r.every==1?"":"s"}, ${t12(r.time)} to ${t12(r.until)}`;
   if(r.freq==="days"){const d=[...r.days].sort();return (d.length?d.map(i=>WEEKN[i].slice(0,3)).join(", "):"No days")+" at "+t12(r.time)}
   return "Every day at "+t12(r.time);
@@ -1669,19 +1826,26 @@ function permLine(){
   if(!canNotify())return `<p class="nperm">This browser can't show notifications. On iPhone, add the app to your Home Screen first.</p>`;
   if(Notification.permission==="denied")return `<p class="nperm">Notifications are blocked for this site in your browser settings.</p>`;
   if(Notification.permission==="default")return `<p class="nperm">Notifications need your permission. <button data-act="perm">Allow notifications</button></p>`;
-  return `<p class="nperm">Reminders appear while the app is open.</p>`;
+  return PF.push?"":`<p class="nperm">Reminders appear while the app is open.</p>`;
+}
+function pushRow(){
+  if(PF.push)return `<div class="ntoggle"><span>Phone notifications</span><button data-act="push" aria-pressed="true">On</button></div><p class="nperm" id="pushMsg"></p>`;
+  if(!PUSHKEY||!PROXY)return "";
+  return `<div class="ntoggle"><span>Phone notifications</span><button data-act="push" aria-pressed="false">Off</button></div><p class="nperm" id="pushMsg"></p>`;
 }
 function drawNotif(){
   $("nNew").style.visibility=nEdit?"hidden":"visible";
   if(!nEdit){
     $("nTitle").textContent="Notifications";
-    $("nBody").innerHTML=permLine()+(RM.length?RM.map(r=>`<div class="nrow${r.on?"":" off"}" data-id="${r.id}"><button class="nt" data-act="edit"><span>${esc(remName(r))}</span><span class="ns">${esc(remWhen(r))}</span></button><button class="tg" data-act="tog" aria-pressed="${r.on}">${r.on?"On":"Off"}</button></div>`).join(""):`<p class="fcmsg">No notifications yet. Tap + to make one for a habit.</p>`);
+    $("nBody").innerHTML=pushRow()+permLine()+(RM.length?RM.map(r=>`<div class="nrow${r.on?"":" off"}" data-id="${r.id}"><button class="nt" data-act="edit"><span>${esc(remName(r))}</span><span class="ns">${esc(remWhen(r))}</span></button><button class="tg" data-act="tog" aria-pressed="${r.on}">${r.on?"On":"Off"}</button></div>`).join(""):`<p class="fcmsg">No notifications yet.</p>`);
     return;
   }
   const r=nEdit;$("nTitle").textContent=remName(r);
   const freqF=r.freq==="days"?`<label>Days</label><div class="ndays">${WEEK.map((d,i)=>`<button data-day="${i}" class="${r.days.includes(i)?"on":""}" aria-label="${WEEKN[i]}" aria-pressed="${r.days.includes(i)}">${d}</button>`).join("")}</div>`:"";
   const tlist=remTimesList(r);
-  const timeF=r.freq==="twice"||r.freq==="times"
+  const timeF=r.freq==="nag"
+    ?`<label>Starting at</label><input type="time" data-f="time" value="${r.time}" aria-label="Starting at"><label>Repeat every</label><select data-f="nagEvery" aria-label="Repeat every">${[5,10,15,20,30,60].map(n=>`<option value="${n}"${n==(r.nagEvery||10)?" selected":""}>${n} minutes</option>`).join("")}</select>${PF.push?"":`<p class="pnote">Works once phone notifications are on.</p>`}`
+    :r.freq==="twice"||r.freq==="times"
     ?`<label>Times</label>${tlist.map((t,i)=>`<div class="nrow2"><input type="time" data-f="tm" data-i="${i}" value="${t}" aria-label="Time ${i+1}">${r.freq==="times"&&tlist.length>1?`<button data-act="delt" data-i="${i}" aria-label="Remove this time">&#215;</button>`:""}</div>`).join("")}${r.freq==="times"?`<button class="lnk" data-act="addt">Add a time</button>`:""}`
     :r.freq==="hourly"?`<label>Between</label><div class="nrow2"><input type="time" data-f="time" value="${r.time}" aria-label="From"><span>and</span><input type="time" data-f="until" value="${r.until}" aria-label="Until"></div>`
     :r.freq==="hours"
@@ -1691,7 +1855,7 @@ function drawNotif(){
     <label for="nf-title">Name</label><input id="nf-title" data-f="title" value="${esc(r.title)}" placeholder="${esc(habitById(r.habit)?.name||"Reminder")}">
     <label for="nf-habit">Habit</label><select id="nf-habit" data-f="habit"><option value="">No habit</option>${HB.habits.map(h=>`<option value="${h.id}"${h.id===r.habit?" selected":""}>${esc(h.name||"Untitled habit")}</option>`).join("")}</select>
     <label for="nf-body">Message</label><input id="nf-body" data-f="body" value="${esc(r.body)}" placeholder="${esc(defaultBody(r))}">
-    <label for="nf-freq">How often</label><select id="nf-freq" data-f="freq">${[["daily","Once a day"],["twice","Twice a day"],["times","At set times"],["days","Certain days of the week"],["hourly","Every hour"],["hours","Every few hours"]].map(([v,l])=>`<option value="${v}"${r.freq===v?" selected":""}>${l}</option>`).join("")}</select>
+    <label for="nf-freq">How often</label><select id="nf-freq" data-f="freq">${[["daily","Once a day"],["twice","Twice a day"],["times","At set times"],["days","Certain days of the week"],["hourly","Every hour"],["hours","Every few hours"],["nag","Until I open the app"]].map(([v,l])=>`<option value="${v}"${r.freq===v?" selected":""}>${l}</option>`).join("")}</select>
     ${freqF}${timeF}
     ${r.habit?`<div class="ntoggle"><span>Only if the habit isn't finished today</span><button data-act="undone" aria-pressed="${r.onlyIfUndone}">${r.onlyIfUndone?"On":"Off"}</button></div>`:""}
     <div class="ntoggle"><span>Notification</span><button data-act="on" aria-pressed="${r.on}">${r.on?"On":"Off"}</button></div>
@@ -1703,6 +1867,12 @@ $("nBody").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   const act=b.dataset.act,row=b.closest(".nrow"),r=row?RM.find(x=>x.id===row.dataset.id):nEdit;
   if(act==="perm"){try{await Notification.requestPermission()}catch(err){}drawNotif();return}
+  if(act==="push"){
+    if(PF.push){PF.push=false;savePF();try{const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager.getSubscription();await sub?.unsubscribe()}catch(err){}drawNotif();return}
+    b.textContent="\u2026";
+    try{await pushEnable();drawNotif()}catch(err){drawNotif();if($("pushMsg"))$("pushMsg").textContent=err.message}
+    return;
+  }
   if(b.dataset.day!==undefined){const i=+b.dataset.day;r.days=r.days.includes(i)?r.days.filter(x=>x!==i):[...r.days,i];saveRM();drawNotif();return}
   if(!r)return;
   if(act==="edit"){nEdit=r;drawNotif();$("nBody").scrollTop=0}
@@ -1723,6 +1893,7 @@ $("nBody").addEventListener("change",e=>{
   else if(f==="freq"){nEdit.freq=v;const t=remTimesList(nEdit);nEdit.times=v==="twice"?[t[0]||"08:00",t[1]||"20:00"]:t}
   else if(f==="tm"){if(!v)return;nEdit.times=remTimesList(nEdit).slice();nEdit.times[+e.target.dataset.i]=v}
   else if(f==="every")nEdit.every=+v;
+  else if(f==="nagEvery")nEdit.nagEvery=+v;
   else if(f==="time"||f==="until"){if(!v)return;nEdit[f]=v}
   else return;
   nEdit.fired=[];saveRM();drawNotif();
@@ -1733,12 +1904,13 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&$("notif").classList.contain
 const toMin=t=>{const [h,m]=String(t||"0:0").split(":").map(Number);return h*60+(m||0)};
 function remTimes(r,d){
   if(r.freq==="days"&&!r.days.includes(d.getDay()))return[];
+  if(r.freq==="nag")return[];
   if(r.freq==="twice"||r.freq==="times")return remTimesList(r).map(toMin);
   if(r.freq==="hours"||r.freq==="hourly"){const out=[],end=toMin(r.until),step=r.freq==="hourly"?1:Math.max(1,r.every);for(let m=toMin(r.time);m<=end;m+=step*60)out.push(m);return out}
   return[toMin(r.time)];
 }
 function checkReminders(){
-  if(!canNotify()||Notification.permission!=="granted")return;
+  if(PF.push||!canNotify()||Notification.permission!=="granted")return;
   const now=new Date(),k=dayKey(now),nowM=now.getHours()*60+now.getMinutes();let ch=false;
   for(const r of RM){
     if(!r.on)continue;
@@ -1754,6 +1926,47 @@ function checkReminders(){
   if(ch)saveRM();
 }
 setInterval(checkReminders,30000);checkReminders();
+
+// ---------- Push notifications through your Cloudflare Worker (see worker.js and sw.js) ----------
+const relayURL=p=>PROXY.replace(/\/+$/,"")+p;
+function b64uToU8(s){s=s.replace(/-/g,"+").replace(/_/g,"/");s+="=".repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function pushEnable(){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("This browser can't receive push notifications. On iPhone, add the app to your Home Screen first.");
+  if(!PROXY||!PUSHKEY)throw new Error("Add your relay address and push key in Settings.");
+  if(Notification.permission!=="granted"&&await Notification.requestPermission()!=="granted")throw new Error("Notifications aren't allowed for this site.");
+  const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToU8(PUSHKEY)});
+  PF.pushId=PF.pushId||uid();
+  const c=await caches.open("bible-cfg");await c.put("cfg",new Response(JSON.stringify({relay:PROXY,id:PF.pushId})));
+  const ok=await pushSync(true);
+  if(!ok)throw new Error("The relay didn't accept the subscription. Check that the push part of your worker is set up.");
+  PF.push=true;savePF();
+}
+let pushT=null;
+function pushSync(now){
+  clearTimeout(pushT);
+  const go=async()=>{
+    if(!PROXY||!PF.pushId||(!PF.push&&!now))return false;
+    try{
+      const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager.getSubscription();if(!sub)return false;
+      const today=dayKey();
+      const r=await fetch(relayURL("/push/subscribe"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+        id:PF.pushId,sub:sub.toJSON(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone,
+        reminders:RM.map(r=>({id:r.id,on:r.on,title:remName(r),body:r.body||defaultBody(r),habit:r.habit,onlyIfUndone:r.onlyIfUndone,freq:r.freq,days:r.days,time:r.time,times:remTimesList(r),every:r.every,until:r.until,nagEvery:r.nagEvery||10})),
+        done:{[today]:HB.done[today]?.ids||[]}
+      })});
+      return r.ok;
+    }catch(e){return false}
+  };
+  if(now)return go();pushT=setTimeout(go,1500);
+}
+function pushOpened(){
+  if(!PF.push||!PROXY||!PF.pushId)return;
+  try{fetch(relayURL("/push/opened"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:PF.pushId,day:dayKey()}),keepalive:true})}catch(e){}
+}
+pushOpened();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pushOpened()});
 
 try{history.scrollRestoration="manual"}catch(e){}
 render(LASTBOOK,lastOf(LASTBOOK));
