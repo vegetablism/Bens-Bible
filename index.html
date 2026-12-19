@@ -26,7 +26,7 @@ header{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;justify
 </style>
 <header>
   <button id="menuBtn" aria-label="Menu" aria-expanded="false">&#8801;</button>
-  <button id="placeBtn" aria-label="Choose book and chapter">Genesis 1</button>
+  <button id="placeBtn" aria-label="Choose a book">Genesis 1</button>
 </header>
 <nav id="menu" aria-label="Menu"></nav>
 
@@ -45,11 +45,8 @@ sup{font-size:12px;margin-right:3px}
 #picker.open{display:flex}
 #pickHead{display:flex;justify-content:space-between;align-items:center;padding:8px 12px}
 #pickHead button{min-height:44px;min-width:44px;font-size:18px}
-#pickTitle{font-size:19px}
 #pickBody{overflow-y:auto;padding:4px 22px 40px;flex:1}
 .books button{display:block;width:100%;text-align:left;padding:3px 0;font-size:19px;line-height:1.25}
-.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px;padding-top:12px}
-.chaps button{min-height:48px;font-size:19px}
 </style>
 <style>
 #settings{position:fixed;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column;padding:8px 22px}
@@ -95,13 +92,23 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 </style>
 <style>
 .v{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.v.sel{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.v{border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.v.sel{background:#e6e6e6!important}
 #vp{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--ink);max-height:58vh;display:none;flex-direction:column}
 #vp.open{display:flex}
 #vpHead{display:flex;justify-content:space-between;align-items:center;padding:4px 12px 4px 22px}
 #vpHead button{min-width:44px;min-height:44px;font-size:20px}
 #vpRef{font-size:19px}
 #vpBody{overflow-y:auto;padding:0 22px 24px}
+#vpBody:empty{padding:0 0 8px}
+#vpTools{display:flex;justify-content:space-around;align-items:center;padding:0 12px 6px}
+#vpTools button{min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid transparent}
+#vpTools button.on{border-bottom-color:var(--ink)}
+#vpTools .heb{font-size:26px;line-height:1}
+.swatches{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:12px 0 6px}
+.swatches button{width:40px;height:40px;border-radius:50%;border:1px solid var(--ink)}
+#vNote{width:100%;min-height:150px;border:0;border-bottom:1px solid var(--ink);resize:vertical;font:18px/1.6 "Times New Roman",Times,serif;outline:none;background:none;color:var(--ink);padding:8px 0;border-radius:0}
+.soon{font-style:italic;text-align:center;padding:16px 0}
 .w{padding:10px 0}
 .w .o{font-size:26px;line-height:1.3}
 .w .t{font-style:italic}
@@ -110,6 +117,12 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 </style>
 <div id="vp" role="dialog" aria-label="Verse">
   <div id="vpHead"><span id="vpRef"></span><button id="vpClose" aria-label="Close">&#215;</button></div>
+  <div id="vpTools">
+    <button data-tool="words" aria-label="Hebrew and Greek dictionary" title="Hebrew and Greek dictionary"><span class="heb" lang="he">&#1488;</span></button>
+    <button data-tool="hl" aria-label="Highlight" title="Highlight"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#fff" stroke="currentColor" stroke-width="1.3"/></svg></button>
+    <button data-tool="note" aria-label="Note" title="Note"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 11h8M8 14.5h8M8 18h5"/></svg></button>
+    <button data-tool="comm" aria-label="Commentary" title="Commentary"><svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M13 6c-2.5-2-6-2.5-10-2v15c4-.5 7.5 0 10 2 2.5-2 6-2.5 10-2V4c-4-.5-7.5 0-10 2z"/><path d="M13 6v15"/></svg></button>
+  </div>
   <div id="vpBody"></div>
 </div>
 
@@ -139,10 +152,9 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <div class="foot"><select id="eFolder" aria-label="Folder"></select><button id="eDel">Delete</button></div>
 </div>
 
-<div id="picker" role="dialog" aria-label="Choose a passage">
+<div id="picker" role="dialog" aria-label="Choose a book">
   <div id="pickHead">
-    <button id="backBtn" aria-label="Back">&#8249;</button>
-    <span id="pickTitle"></span>
+    <span></span>
     <button id="closeBtn" aria-label="Close">&#215;</button>
   </div>
   <div id="pickBody"></div>
@@ -157,7 +169,10 @@ const COUNT=Object.fromEntries([...OT,...NT]);
 
 // Menu items. Icons are plain type characters; features come later.
 const SAFE='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="3" width="17" height="14"/><circle cx="11" cy="10" r="3.2"/><path d="M11 6.8v1M11 12.2v1M7.8 10h1M13.2 10h1M5 17v2M17 17v2"/></svg>';
-const MENU=[[SAFE,"Vault"],["\u2315","Search"],["\u2606","Bookmarks"],["\u270E\uFE0E","Notes"],["\u00B6","Reading plans"],["\u2020","Devotions"],["\u2261","Settings"]];
+const CARDS='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="5" width="17" height="12"/></svg>';
+const HABITS='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="13" width="5" height="5"/><rect x="8.5" y="13" width="5" height="5"/><rect x="14" y="13" width="5" height="5"/><rect x="8.5" y="7.5" width="5" height="5"/><rect x="14" y="7.5" width="5" height="5"/><rect x="14" y="2" width="5" height="5"/></svg>';
+const PROFILE='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="11" cy="7.5" r="4"/><path d="M3.5 20c0-4.2 3.4-6.5 7.5-6.5s7.5 2.3 7.5 6.5"/></svg>';
+const MENU=[[SAFE,"Vault"],["\u2315","Search"],["\u2606","Bookmarks"],["\u270E\uFE0E","Notes"],["\u00B6","Reading plans"],["\u2020","Devotions"],[CARDS,"Flash cards"],[HABITS,"Habits"],[PROFILE,"Profile"],["\u2261","Settings"]];
 
 // ESV text goes here once connected: TEXT["Genesis"][1] = ["In the beginning…", …]
 const TEXT={};
@@ -207,21 +222,33 @@ async function load(b,c){
 function fill(c){
   const sec=$("c"+c),v=verses(book,c);if(!sec||!v)return;
   const above=sec.getBoundingClientRect().top<0,before=document.documentElement.scrollHeight;
-  sec.innerHTML=`<h2>${c}</h2><p>${v.map((t,j)=>`<span class="v" data-v="${j+1}"><sup>${j+1}</sup>${esc(t)}</span> `).join("")}</p>`;
+  sec.innerHTML=`<h2>${c}</h2><p>${verseHTML(book,c,v)}</p>`;
   if(above)scrollBy(0,document.documentElement.scrollHeight-before);
 }
 let lazy=null;
+// Highlights: H["Genesis 1:1"]="yellow"
+const PASTEL={yellow:"#fff2a8",green:"#d3efcf",blue:"#d2e4f7",pink:"#f8d6e1",purple:"#e3d8f4",orange:"#fde1c4"};
+let H={};try{H=JSON.parse(localStorage.getItem("highlights")||"{}")}catch(e){}
+const saveH=()=>{try{localStorage.setItem("highlights",JSON.stringify(H))}catch(e){}};
+let N={};try{N=JSON.parse(localStorage.getItem("verseNotes")||"{}")}catch(e){}
+const saveN=()=>{try{localStorage.setItem("verseNotes",JSON.stringify(N))}catch(e){}};
+function verseHTML(b,c,v){
+  return v.map((t,j)=>{const h=PASTEL[H[`${b} ${c}:${j+1}`]];return `<span class="v" data-v="${j+1}"${h?` style="background:${h}"`:""}><sup>${j+1}</sup>${esc(t)}</span> `}).join("");
+}
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 let book="Genesis",chap=1;
+let LAST={},LASTBOOK="Genesis";try{LAST=JSON.parse(localStorage.getItem("lastChap")||"{}");LASTBOOK=localStorage.getItem("lastBook")||"Genesis"}catch(e){}
+if(!COUNT[LASTBOOK])LASTBOOK="Genesis";
+const lastOf=b=>Math.min(Math.max(+LAST[b]||1,1),COUNT[b]);
 
 function render(b,c){
   closeVerse();book=b;
   const n=COUNT[b];
   $("reader").innerHTML=Array.from({length:n},(_,i)=>{
     const ch=i+1,v=verses(b,ch);
-    const body=v?v.map((t,j)=>`<span class="v" data-v="${j+1}"><sup>${j+1}</sup>${esc(t)}</span> `).join(""):`<p class="wait">${KEY&&PROXY||C.some(x=>x.b===b&&x.c===ch)?"Loading…":"Add your ESV API key and relay address under Settings in the menu."}</p>`;
+    const body=v?verseHTML(b,ch,v):`<p class="wait">${KEY&&PROXY||C.some(x=>x.b===b&&x.c===ch)?"Loading…":"Add your ESV API key and relay address under Settings in the menu."}</p>`;
     return `<section id="c${ch}" data-c="${ch}"><h2>${ch}</h2>${v?`<p>${body}</p>`:body}</section>`;
   }).join("")+`<footer>Scripture quotations are from the ESV&reg; Bible (The Holy Bible, English Standard Version&reg;), &copy; 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</footer>`;
   if(lazy)lazy.disconnect();
@@ -230,7 +257,10 @@ function render(b,c){
   watch();
   go(c);
 }
-function setPlace(c){chap=c;$("placeBtn").textContent=`${book} ${c}`}
+function setPlace(c){
+  chap=c;$("placeBtn").textContent=`${book} ${c}`;
+  LAST[book]=c;try{localStorage.setItem("lastChap",JSON.stringify(LAST));localStorage.setItem("lastBook",book)}catch(e){}
+}
 function go(c){
   setPlace(c);
   const el=$("c"+c);
@@ -268,26 +298,18 @@ $("menuBtn").addEventListener("click",e=>{e.stopPropagation();toggleMenu(!$("men
 document.addEventListener("click",e=>{if(!$("menu").contains(e.target))toggleMenu(false)});
 
 // Picker
-let pickBook=null;
 function showBooks(){
-  pickBook=null;$("pickTitle").textContent="";$("backBtn").style.visibility="hidden";
   $("pickBody").innerHTML=`<div class="books">${[...OT,...NT].map(([b])=>`<button data-b="${esc(b)}">${esc(b)}</button>`).join("")}</div>`;
-  $("pickBody").scrollTop=0;
-}
-function showChaps(b){
-  pickBook=b;$("pickTitle").textContent=b;$("backBtn").style.visibility="visible";
-  $("pickBody").innerHTML=`<div class="chaps">${Array.from({length:COUNT[b]},(_,i)=>`<button data-c="${i+1}">${i+1}</button>`).join("")}</div>`;
   $("pickBody").scrollTop=0;
 }
 function openPicker(){toggleMenu(false);showBooks();$("picker").classList.add("open");document.body.style.overflow="hidden"}
 function closePicker(){$("picker").classList.remove("open");document.body.style.overflow=""}
 $("placeBtn").addEventListener("click",openPicker);
 $("closeBtn").addEventListener("click",closePicker);
-$("backBtn").addEventListener("click",showBooks);
 $("pickBody").addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
-  if(t.dataset.b)showChaps(t.dataset.b);
-  else if(t.dataset.c){const b=pickBook,c=+t.dataset.c;closePicker();if(b===book)go(c);else render(b,c)}
+  const b=t.dataset.b;if(!b)return;
+  closePicker();if(b===book)go(chap);else render(b,lastOf(b));
 });
 addEventListener("keydown",e=>{if(e.key==="Escape"){closeVerse();if($("edit").classList.contains("open"))closeEdit();else if($("vault").classList.contains("open"))$("vBack").click();closePicker();$("settings").classList.remove("open");toggleMenu(false)}});
 
@@ -375,7 +397,22 @@ $("eDel").addEventListener("click",()=>{
 const WD={};
 const slugB=b=>b.toLowerCase().replace(/ /g,"-");
 let selEl=null;
-function closeVerse(){if(selEl)selEl.classList.remove("sel");selEl=null;$("vp").classList.remove("open")}
+let sel=null,tool=null;
+function closeVerse(){if(selEl)selEl.classList.remove("sel");selEl=null;sel=null;setTool(null);$("vp").classList.remove("open")}
+function setTool(t){
+  tool=t;
+  document.querySelectorAll("#vpTools button").forEach(x=>x.classList.toggle("on",x.dataset.tool===t));
+  if(!t||!sel){$("vpBody").innerHTML="";return}
+  if(t==="words")showWords();
+  else if(t==="hl")$("vpBody").innerHTML=`<div class="swatches">${Object.entries(PASTEL).map(([k,c])=>`<button data-h="${k}" aria-label="${k}" style="background:${c}"></button>`).join("")}<button data-h="" aria-label="No highlight" style="background:linear-gradient(135deg,#fff 47%,#000 47%,#000 53%,#fff 53%)"></button></div>`;
+  else if(t==="note"){
+    $("vpBody").innerHTML=`<textarea id="vNote" aria-label="Note on this verse" placeholder="Write a note"></textarea>`;
+    const k=sel.key;$("vNote").value=N[k]||"";
+    $("vNote").addEventListener("input",e=>{const s=e.target.value;if(s.trim())N[k]=s;else delete N[k];saveN()});
+  }
+  else if(t==="comm")$("vpBody").innerHTML=`<p class="soon">Commentary will be added here.</p>`;
+  $("vpBody").scrollTop=0;
+}
 async function words(b,c){
   const k=b+" "+c;
   if(!WD[k]){
@@ -385,20 +422,25 @@ async function words(b,c){
   }
   return WD[k];
 }
-async function openVerse(el){
+function openVerse(el){
   if(selEl===el)return closeVerse();
   if(selEl)selEl.classList.remove("sel");
   selEl=el;el.classList.add("sel");
   const c=+el.closest("section").dataset.c,v=el.dataset.v,b=book;
-  $("vpRef").textContent=`${b} ${c}:${v}`;
-  $("vpBody").innerHTML=`<p class="w t">Loading…</p>`;
+  sel={b,c,v,el,key:`${b} ${c}:${v}`};
+  $("vpRef").textContent=sel.key;
   $("vp").classList.add("open");
+  setTool(null);
+}
+async function showWords(){
+  const {b,c,v,el}=sel;
+  $("vpBody").innerHTML=`<p class="w t">Loading…</p>`;
   let d;
   try{d=await words(b,c)}catch(e){
-    if(selEl===el)$("vpBody").innerHTML=`<p class="w t">The Hebrew and Greek data isn't set up yet. Run the Build word data action in your GitHub repository.</p>`;
+    if(selEl===el&&tool==="words")$("vpBody").innerHTML=`<p class="w t">The Hebrew and Greek data isn't set up yet. Run the Build word data action in your GitHub repository.</p>`;
     return;
   }
-  if(selEl!==el)return;
+  if(selEl!==el||tool!=="words")return;
   const ws=d.v?.[v]||[],heb=OT.some(([n])=>n===b);
   const src=heb?"TAHOT (Translators Amalgamated Hebrew OT) and TBESH (Translators Brief lexicon of Extended Strongs for Hebrew)":"TAGNT (Translators Amalgamated Greek NT) and TBESG (Translators Brief lexicon of Extended Strongs for Greek)";
   $("vpBody").innerHTML=(ws.length?ws.map(([o,t,en,k])=>{
@@ -413,8 +455,16 @@ async function openVerse(el){
 }
 $("reader").addEventListener("click",e=>{const el=e.target.closest(".v");if(el)openVerse(el)});
 $("vpClose").addEventListener("click",closeVerse);
+$("vpTools").addEventListener("click",e=>{const t=e.target.closest("button")?.dataset.tool;if(t)setTool(tool===t?null:t)});
+$("vpBody").addEventListener("click",e=>{
+  const t=e.target.closest("button[data-h]");if(!t||!sel)return;
+  const h=t.dataset.h;if(h)H[sel.key]=h;else delete H[sel.key];saveH();
+  sel.el.style.background=PASTEL[h]||"";
+  closeVerse();
+});
 
-render("Genesis",1);
+try{history.scrollRestoration="manual"}catch(e){}
+render(LASTBOOK,lastOf(LASTBOOK));
 }
 </script>
 </body>
