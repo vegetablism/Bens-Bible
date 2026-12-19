@@ -57,7 +57,7 @@ sup{font-size:12px;margin-right:3px}
 #settings .row{display:flex;justify-content:flex-end}
 #settings .row button{min-height:44px;min-width:44px;font-size:18px}
 #settings label{display:block;margin:18px 0 6px}
-#keyIn{font:16px "Times New Roman",Times,serif;width:100%;max-width:420px;padding:8px 0;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);border-radius:0;outline:none}
+#keyIn,#proxyIn{font:16px "Times New Roman",Times,serif;width:100%;max-width:420px;padding:8px 0;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);border-radius:0;outline:none}
 #saveKey{margin-top:14px;min-height:44px;font-size:18px;text-decoration:underline}
 #keyMsg{margin-top:8px;font-style:italic}
 footer{text-align:center;font-size:14px;padding:30px 0 0}
@@ -66,6 +66,8 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <div class="row"><button id="closeSet" aria-label="Close">&#215;</button></div>
   <label for="keyIn">ESV API key</label>
   <input id="keyIn" type="password" autocomplete="off" spellcheck="false">
+  <label for="proxyIn">Relay address</label>
+  <input id="proxyIn" type="url" autocomplete="off" spellcheck="false" placeholder="https://esv-relay.yourname.workers.dev">
   <div><button id="saveKey">Save</button></div>
   <p id="keyMsg"></p>
 </div>
@@ -92,15 +94,15 @@ const MENU=[["\u2315","Search"],["\u2606","Bookmarks"],["\u270E\uFE0E","Notes"],
 // ESV text goes here once connected: TEXT["Genesis"][1] = ["In the beginning…", …]
 const TEXT={};
 const verses=(b,c)=>TEXT[b]?.[c]||null;
-let KEY="";try{KEY=localStorage.getItem("esvKey")||""}catch(e){}
+let KEY="",PROXY="";try{KEY=localStorage.getItem("esvKey")||"";PROXY=localStorage.getItem("esvProxy")||""}catch(e){}
 const loading=new Set();
 async function load(b,c){
   const id=b+" "+c;
-  if(!KEY||verses(b,c)||loading.has(id))return;
+  if(!KEY||!PROXY||verses(b,c)||loading.has(id))return;
   loading.add(id);
   try{
     const q=new URLSearchParams({q:id,"include-passage-references":"false","include-verse-numbers":"true","include-first-verse-numbers":"true","include-footnotes":"false","include-headings":"false","include-short-copyright":"false","include-passage-horizontal-lines":"false","include-heading-horizontal-lines":"false","indent-paragraphs":"0","indent-poetry":"false"});
-    const r=await fetch("https://api.esv.org/v3/passage/text/?"+q,{headers:{Authorization:"Token "+KEY}});
+    const r=await fetch(PROXY.replace(/\/+$/,"")+"/?"+q,{headers:{Authorization:"Token "+KEY}});
     if(!r.ok)throw new Error(r.status===401||r.status===403?"The API key was not accepted.":"The ESV service answered with error "+r.status+".");
     const d=await r.json();
     const parts=(d.passages?.[0]||"").split(/\[(\d+)\]/).slice(1);
@@ -109,7 +111,7 @@ async function load(b,c){
     if(b===book)fill(c);
   }catch(e){
     const el=document.querySelector(`#c${c} .wait`);
-    if(el&&b===book)el.textContent=e.message||"Could not reach the ESV service.";
+    if(el&&b===book)el.textContent=e instanceof TypeError?"Could not reach the relay. Check the relay address in Settings.":e.message;
   }finally{loading.delete(id)}
 }
 function fill(c){
@@ -129,7 +131,7 @@ function render(b,c){
   const n=COUNT[b];
   $("reader").innerHTML=Array.from({length:n},(_,i)=>{
     const ch=i+1,v=verses(b,ch);
-    const body=v?v.map((t,j)=>`<sup>${j+1}</sup>${esc(t)} `).join(""):`<p class="wait">${KEY?"Loading…":"Add your ESV API key under Settings in the menu."}</p>`;
+    const body=v?v.map((t,j)=>`<sup>${j+1}</sup>${esc(t)} `).join(""):`<p class="wait">${KEY&&PROXY?"Loading…":"Add your ESV API key and relay address under Settings in the menu."}</p>`;
     return `<section id="c${ch}" data-c="${ch}"><h2>${ch}</h2>${v?`<p>${body}</p>`:body}</section>`;
   }).join("")+`<footer>Scripture quotations are from the ESV&reg; Bible (The Holy Bible, English Standard Version&reg;), &copy; 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</footer>`;
   if(lazy)lazy.disconnect();
@@ -161,13 +163,13 @@ $("menu").innerHTML=MENU.map(([i,t])=>`<button aria-label="${t}" title="${t}">${
 function toggleMenu(open){$("menu").classList.toggle("open",open);$("menuBtn").setAttribute("aria-expanded",open)}
 $("menu").addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t||t.title!=="Settings")return;
-  toggleMenu(false);$("keyIn").value=KEY;$("keyMsg").textContent="";$("settings").classList.add("open");
+  toggleMenu(false);$("keyIn").value=KEY;$("proxyIn").value=PROXY;$("keyMsg").textContent="";$("settings").classList.add("open");
 });
 $("closeSet").addEventListener("click",()=>$("settings").classList.remove("open"));
 $("saveKey").addEventListener("click",()=>{
-  KEY=$("keyIn").value.trim();
-  try{KEY?localStorage.setItem("esvKey",KEY):localStorage.removeItem("esvKey")}catch(e){}
-  $("keyMsg").textContent=KEY?"Saved on this device.":"Key removed.";
+  KEY=$("keyIn").value.trim();PROXY=$("proxyIn").value.trim();
+  try{localStorage.setItem("esvKey",KEY);localStorage.setItem("esvProxy",PROXY)}catch(e){}
+  $("keyMsg").textContent="Saved on this device.";
   for(const k in TEXT)delete TEXT[k];
   render(book,chap);
 });
