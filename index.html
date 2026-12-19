@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bible study</title>
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#000}
+:root{color-scheme:light;--bg:#fff;--ink:#000;--sel:var(--sel);--sel2:var(--sel2);--soft:var(--soft);--mute:#666;--line:var(--line);--fs:18px}
+html.dark{color-scheme:dark;--bg:#141414;--ink:#e8e6e1;--sel:#333;--sel2:#4d4d4d;--soft:#262626;--mute:#9a9a9a;--line:#3a3a3a}
+main,.rbody{font-size:var(--fs)}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html{scroll-padding-top:64px}
 body{background:var(--bg);color:var(--ink);font:18px/1.6 "Times New Roman",Times,serif;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -72,17 +74,17 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 <style>
 .view{position:fixed;inset:0;z-index:6;background:var(--bg);display:none;flex-direction:column}
 #edit{z-index:7}
-.hint{font-style:italic;color:#666}
+.hint{font-style:italic;color:var(--mute)}
 #pView,#card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pop{position:fixed;z-index:10;background:var(--bg);border:1px solid var(--ink);display:none;flex-direction:column;min-width:190px;padding:4px 0}
 #pop.open{display:flex}
 #pop button{min-height:44px;padding:0 16px;text-align:left;font-size:18px}
 #pop input{font:18px "Times New Roman",Times,serif;border:0;border-bottom:1px solid var(--ink);margin:8px 16px;padding:4px 0;outline:none;background:none;color:var(--ink);border-radius:0}
-.nrow{display:flex;align-items:center;gap:12px;border-bottom:1px solid #ddd;padding:8px 0}
+.nrow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:8px 0}
 .nrow .nt{flex:1;text-align:left;min-height:44px;font-size:18px;line-height:1.3}
 .nrow .ns{display:block;font-size:14px;font-style:italic}
 .nrow .tg{min-height:44px;min-width:44px;font-size:16px;text-decoration:underline;text-underline-offset:4px}
-.nrow.off .nt{color:#888}
+.nrow.off .nt{color:var(--mute)}
 .nform label{display:block;margin:16px 0 4px;font-style:italic;font-size:15px}
 .nform input,.nform select{font:18px "Times New Roman",Times,serif;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);border-radius:0;-webkit-appearance:none;appearance:none;padding:5px 0;outline:none;width:100%;max-width:420px}
 .nform input[type=time]{width:auto}
@@ -100,9 +102,13 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 .hab .none{font-style:italic;font-size:15px}
 .fcmodes{display:flex;justify-content:center;gap:30px;padding:4px 0 16px}
 .fcmodes button{min-height:44px;font-size:18px;text-decoration:underline;text-underline-offset:4px}
+.fclabel{font-style:italic;font-size:15px;padding:10px 0 4px}
+.fccount{text-align:center;font-style:italic;font-size:15px;padding-top:10px}
+.legend{font-size:13px;font-style:italic;text-align:center;padding-top:22px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+.legend .dot{width:12px;height:12px}
 .fcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 6px}
-.scard{border:1px solid var(--ink);width:100%;max-width:520px;aspect-ratio:5/3;margin:16px auto 0;display:flex;align-items:center;justify-content:center;padding:14px 18px;text-align:center;font-size:21px;line-height:1.5;background:#fff;cursor:pointer;overflow:auto;white-space:pre-wrap;-webkit-user-select:none;user-select:none}
-.scard.back{background:#f0f0f0}
+.scard{border:1px solid var(--ink);width:100%;max-width:520px;aspect-ratio:5/3;margin:16px auto 0;display:flex;align-items:center;justify-content:center;padding:14px 18px;text-align:center;font-size:21px;line-height:1.5;background:var(--bg);cursor:pointer;overflow:auto;white-space:pre-wrap;-webkit-user-select:none;user-select:none}
+.scard.back{background:var(--soft)}
 .fcmsg{font-style:italic;text-align:center;padding:30px 0 10px}
 .mref{text-align:center;font-style:italic;padding:16px 0 10px}
 .mtext{font-size:21px;line-height:2;text-align:center}
@@ -124,7 +130,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 #vFilt button.on{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .tile .pth{font-size:12px;font-style:italic;text-align:center;overflow-wrap:anywhere}
 .wd{border-radius:2px}
-.wd.on{background:#c8c8c8}
+.wd.on{background:var(--sel2)}
 #vpTools button{touch-action:manipulation}
 .vt{flex:1;text-align:center;font-size:19px}
 #hAdd{display:none;justify-content:center;gap:28px;padding-bottom:6px}
@@ -133,8 +139,8 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 #hDate{text-align:center;font-style:italic;padding:4px 0 14px}
 #hEmpty{font-style:italic;text-align:center;padding-top:20px}
 #hStreak{text-align:center;padding-top:14px}
-.blk{border:1px solid var(--ink);display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;margin-bottom:8px;min-height:60px;background:#fff}
-.blk.done{background:#e6e6e6}
+.blk{border:1px solid var(--ink);display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;margin-bottom:8px;min-height:60px;background:var(--bg)}
+.blk.done{background:var(--sel)}
 .blk .bt{flex:1;text-align:left;font-size:19px;line-height:1.3;min-height:40px}
 .blk .bk{font-size:13px;font-style:italic;display:block}
 .blk .ck{min-width:20px;text-align:center}
@@ -165,7 +171,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 .hs{min-height:44px;font-size:18px;text-decoration:underline;text-underline-offset:4px}
 .bl{display:flex;flex-direction:column;gap:8px;min-height:8px}
 .bl.drop-end{box-shadow:0 3px 0 var(--ink)}
-.blk2{border:1px solid var(--ink);min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;text-align:left;width:100%;background:#fff;font-size:18px;line-height:1.3;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.blk2{border:1px solid var(--ink);min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;text-align:left;width:100%;background:var(--bg);font-size:18px;line-height:1.3;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .blk2 .b2{font-size:15px;font-style:italic;white-space:nowrap}
 .blk2.dragging{opacity:.3}
 .blk2.ins-before{box-shadow:0 -3px 0 var(--ink)}
@@ -174,7 +180,10 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 .hf{display:flex;justify-content:space-between;align-items:center;padding-top:4px}
 .hf button{min-height:44px;min-width:44px;font-size:16px}
 .hf button[data-act=add]{font-size:28px;line-height:1}
-#bSheet{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--ink);max-height:75vh;display:none;flex-direction:column}
+#bShade{position:fixed;inset:0;z-index:8;display:none;background:rgba(0,0,0,.08)}
+#bShade.open{display:block}
+#bSheet .sh{min-height:48px}
+#bSheet{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--bg);border-top:1px solid var(--ink);max-height:75vh;display:none;flex-direction:column}
 #bSheet.open{display:flex}
 #bSheet .sh{display:flex;justify-content:space-between;align-items:center;padding:4px 12px 4px 22px;font-size:19px}
 #bSheet .sh button{min-width:44px;min-height:44px;font-size:20px}
@@ -197,7 +206,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 .tile .ic{height:50px;display:flex;align-items:flex-end}
 .tile .nm{font-size:15px;line-height:1.25;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile.dragging{opacity:.3}
-.tile.drop,#vBack.drop{background:#e6e6e6}
+.tile.drop,#vBack.drop{background:var(--sel)}
 .ghost{position:fixed;z-index:9;pointer-events:none;opacity:.85;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;text-align:center}
 #vColors{display:flex;gap:10px;align-items:center}
 #vColors button{width:26px;height:26px;min-height:0;border-radius:50%;border:1px solid var(--ink)}
@@ -207,10 +216,16 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 .foot button,.foot select{font:16px "Times New Roman",Times,serif;min-height:44px;background:none;border:0;color:var(--ink);-webkit-appearance:none;appearance:none;border-radius:0}
 #pText{flex:1;width:100%;border:0;resize:none;font:18px/1.6 "Times New Roman",Times,serif;outline:none;background:none;color:var(--ink);padding:8px 0}
 #cWrap{display:none;flex-direction:column;align-items:center;padding-top:18px}
-#card{border:1px solid var(--ink);width:100%;max-width:520px;aspect-ratio:5/3;display:flex;flex-direction:column;padding:12px 16px;background:#fff;cursor:pointer;-webkit-user-select:none;user-select:none}
-#card.back{background:#f0f0f0}
+#card{border:1px solid var(--ink);width:100%;max-width:520px;aspect-ratio:5/3;display:flex;flex-direction:column;padding:12px 16px;background:var(--bg);cursor:pointer;-webkit-user-select:none;user-select:none}
+#card.back{background:var(--soft)}
 #cText{flex:1;border:0;resize:none;font:20px/1.5 "Times New Roman",Times,serif;text-align:center;outline:none;background:none;color:var(--ink);pointer-events:none}
-#cText::placeholder{font-style:italic;color:#888}
+.lnk{min-height:40px;font-size:16px;text-decoration:underline;text-underline-offset:4px;margin-top:8px}
+.cprof{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;max-width:520px;margin-top:10px;font-size:15px;font-style:italic}
+.seg{display:flex;gap:2px;font-style:normal}
+.seg button{min-height:40px;min-width:40px;padding:0 8px;font-size:16px;display:flex;align-items:center;justify-content:center}
+.seg button.on{text-decoration:underline;text-underline-offset:4px;outline:1px solid var(--ink)}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%}
+#cText::placeholder{font-style:italic;color:var(--mute)}
 #card.editing{cursor:auto}
 #card.editing #cText{pointer-events:auto}
 #cEdit{min-height:44px;min-width:44px;font-size:22px;margin-top:10px}
@@ -218,7 +233,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 <style>
 .v{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .v{border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.v.sel{background:#e6e6e6!important}
+.v.sel{background:var(--sel)!important}
 #vp{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--ink);max-height:58vh;display:none;flex-direction:column}
 #vp.open{display:flex}
 #vpHead{display:flex;justify-content:space-between;align-items:center;padding:4px 12px 4px 22px}
@@ -261,12 +276,12 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
     <input id="vTitle" aria-label="Folder name">
     <button id="vPlus" aria-label="Add">+</button>
   </div>
-  <div id="vAdd"><button data-t="page">Page</button><button data-t="folder">Folder</button><button data-t="card">Card</button><button data-t="import">Import</button></div>
+  <div id="vAdd"><button data-t="page">Page</button><button data-t="folder">Folder</button><button data-t="card">Card</button><button data-t="set">Set</button><button data-t="import">Import</button></div>
   <input id="fileIn" type="file" multiple hidden>
   <div id="vFind">
     <input id="vSearch" type="search" placeholder="Search" aria-label="Search the vault" autocomplete="off" spellcheck="false">
   </div>
-  <div class="vbody"><div id="vList"></div><p id="vEmpty">Empty</p></div>
+  <div class="vbody"><div id="vSetBar"></div><div id="vList"></div><p id="vEmpty">Empty</p></div>
   <div class="foot"><span id="vColors"></span><button id="vDel">Delete folder</button></div>
 </div>
 <div id="edit" class="view" role="dialog" aria-label="Edit">
@@ -281,6 +296,9 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
     <div id="fWrap"></div>
     <div id="cWrap">
       <div id="card" role="button" tabindex="0" aria-label="Flash card. Tap to turn over."><textarea id="cText" aria-label="Card text" readonly></textarea></div>
+      <button id="cFill" class="lnk">Fill in the verses</button>
+      <p id="cMsg" class="pnote"></p>
+      <div class="cprof"><span id="cScore"></span><div class="seg" id="cMan"><button data-m="auto">Auto</button><button data-m="0.15" aria-label="Mark as still learning"><i class="dot" style="background:hsl(0,70%,60%)"></i></button><button data-m="0.5" aria-label="Mark as getting there"><i class="dot" style="background:hsl(55,80%,55%)"></i></button><button data-m="0.9" aria-label="Mark as known well"><i class="dot" style="background:hsl(120,50%,50%)"></i></button></div></div>
     </div>
   </div>
   <div class="foot"><select id="eFolder" aria-label="Folder"></select><button id="eDel">Delete</button></div>
@@ -294,8 +312,9 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   </div>
   <div class="vbody" style="display:block"><p id="hDate"></p><p id="hHint">Tap a name to rename it. Hold a name or a block for more.</p><div id="hList"></div><p id="hEmpty">No habits yet. Tap + to start one.</p><p id="hStreak"></p></div>
 </div>
+<div id="bShade"></div>
 <div id="bSheet" role="dialog" aria-label="Block">
-  <div class="sh"><span>Block</span><button id="bClose" aria-label="Done">&#10003;</button></div>
+  <div class="sh"><span>Block</span><span class="pnote">Tap outside to close</span></div>
   <div class="sb">
     <label for="bTimer">Timer</label>
     <select id="bTimer"></select>
@@ -312,9 +331,9 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 <div id="profile" class="view" role="dialog" aria-label="Profile">
   <div class="vhead"><button id="pBack" aria-label="Back">&#8249;</button><span class="vt">Profile</span><span style="min-width:44px"></span></div>
   <div class="vbody pf" style="display:block">
-    <label for="pName">Name</label>
-    <input id="pName" autocomplete="name">
-    <h3>Statistics</h3>
+    <h3 style="margin-top:6px">Appearance</h3>
+    <div class="prow"><span>Theme</span><div class="seg" data-k="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="auto">Device</button></div></div>
+    <div class="prow"><span>Reading text</span><div class="seg" data-k="size"><button data-v="s" style="font-size:14px" aria-label="Small">A</button><button data-v="m" style="font-size:17px" aria-label="Medium">A</button><button data-v="l" style="font-size:20px" aria-label="Large">A</button><button data-v="xl" style="font-size:24px" aria-label="Extra large">A</button></div></div>
     <div id="pStats"></div>
   </div>
 </div>
@@ -416,6 +435,7 @@ function fill(c){
 let lazy=null;
 // Highlights: H["Genesis 1:1"]="yellow"
 const PASTEL={yellow:"#fff2a8",green:"#d3efcf",blue:"#d2e4f7",pink:"#f8d6e1",purple:"#e3d8f4",orange:"#fde1c4"};
+const PASTEL_L={...PASTEL},PASTEL_D={yellow:"#5a5220",green:"#2e4a32",blue:"#2b435c",pink:"#5a3342",purple:"#45395c",orange:"#5c4026"};
 let H={};try{H=JSON.parse(localStorage.getItem("highlights")||"{}")}catch(e){}
 const saveH=()=>{try{localStorage.setItem("highlights",JSON.stringify(H))}catch(e){}};
 const wordsHTML=t=>String(t).split(/\s+/).filter(Boolean).map(w=>`<span class="wd">${esc(w)}</span>`).join(" ");
@@ -591,16 +611,18 @@ function tryUtmost(txt){const m=parseUtmost(txt);return Object.keys(m).length>=3
   try{const r=await fetch(UTMOST_URL);if(r.ok){tryUtmost(await r.text());if($("vault").classList.contains("open"))drawVault()}}catch(e){}
 })();
 const ICON={
-  folder:c=>`<svg width="60" height="48" viewBox="0 0 60 48" aria-hidden="true"><path d="M2 7.5Q2 5 4.5 5H21l5 5h29.5Q58 10 58 12.5V43q0 2.5-2.5 2.5h-51Q2 45.5 2 43z" fill="${c}" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M2 15.5h56" stroke="#000" stroke-width="1.2"/></svg>`,
-  page:()=>`<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M26 2v10h10M10 22h20M10 28h20M10 34h14" fill="none" stroke="#000" stroke-width="1.2"/></svg>`,
-  card:()=>`<svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><rect x="2" y="4" width="52" height="32" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>`,
-  file:e=>`<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M26 2v10h10" fill="none" stroke="#000" stroke-width="1.2"/><text x="20" y="36" text-anchor="middle" font-family="Times New Roman,serif" font-size="10">${esc(e)}</text></svg>`
+  folder:c=>`<svg width="60" height="48" viewBox="0 0 60 48" aria-hidden="true"><path d="M2 7.5Q2 5 4.5 5H21l5 5h29.5Q58 10 58 12.5V43q0 2.5-2.5 2.5h-51Q2 45.5 2 43z" style="fill:${c}" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2 15.5h56" stroke="currentColor" stroke-width="1.2"/></svg>`,
+  page:()=>`<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" style="fill:var(--bg)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M26 2v10h10M10 22h20M10 28h20M10 34h14" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>`,
+  card:()=>`<svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><rect x="2" y="4" width="52" height="32" style="fill:var(--bg)" stroke="currentColor" stroke-width="1.2"/></svg>`,
+  file:e=>`<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" style="fill:var(--bg)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M26 2v10h10" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="20" y="36" text-anchor="middle" font-family="Times New Roman,serif" font-size="10">${esc(e)}</text></svg>`
 };
 const extOf=n=>((/\.([a-z0-9]{1,5})$/i.exec(n)||[])[1]||"").toUpperCase();
-ICON.pencil=c=>`<svg width="60" height="48" viewBox="0 0 60 48" aria-hidden="true"><g transform="rotate(-35 30 24)" stroke="#000" stroke-width="1.2" stroke-linejoin="round"><rect x="6" y="18" width="38" height="12" fill="${c}"/><path d="M44 18l12 6-12 6z" fill="#fff"/><path d="M52 22v4l4-2z" fill="#000"/><path d="M12 18v12" fill="none"/></g></svg>`;
-ICON.note=()=>`<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M26 2v10h10" fill="none" stroke="#000" stroke-width="1.2"/><path d="M11 38l1-4 12-12 3 3-12 12z" fill="none" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
-const icon=x=>x.type==="file"?ICON.file(extOf(x.name)):x.special==="notes"?ICON.pencil(PASTEL[x.color]||"#fff"):ICON[x.type](PASTEL[x.color]||"#fff");
-const ORDER={folder:0,note:1,page:1,card:2,file:3};
+ICON.pencil=c=>`<svg width="60" height="48" viewBox="0 0 60 48" aria-hidden="true"><g transform="rotate(-35 30 24)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><rect x="6" y="18" width="38" height="12" style="fill:${c}"/><path d="M44 18l12 6-12 6z" style="fill:var(--bg)"/><path d="M52 22v4l4-2z" fill="currentColor"/><path d="M12 18v12" fill="none"/></g></svg>`;
+ICON.note=()=>`<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" style="fill:var(--bg)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M26 2v10h10" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M11 38l1-4 12-12 3 3-12 12z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+ICON.card=c=>`<svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><rect x="2" y="4" width="52" height="32" style="fill:${c||"var(--bg)"}" stroke="currentColor" stroke-width="1.2"/></svg>`;
+ICON.set=()=>`<svg width="60" height="48" viewBox="0 0 60 48" aria-hidden="true" stroke="currentColor" stroke-width="1.2"><rect x="12" y="4" width="44" height="28" style="fill:var(--bg)"/><rect x="8" y="10" width="44" height="28" style="fill:var(--bg)"/><rect x="4" y="16" width="44" height="28" style="fill:var(--bg)"/></svg>`;
+const icon=x=>x.type==="file"?ICON.file(extOf(x.name)):x.type==="card"?ICON.card(cardColor(x)):x.special==="notes"?ICON.pencil(PASTEL[x.color]||"var(--bg)"):ICON[x.type](PASTEL[x.color]||"var(--bg)");
+const ORDER={folder:0,set:1,note:2,page:2,card:3,file:4};
 const todayMD=()=>{const d=new Date();return String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let here=null,item=null,draft=null,side="front",armed=null,editing=false;
 
@@ -614,11 +636,13 @@ function drawVault(){
   $("vList").innerHTML=kids.map(x=>`<button class="tile${x.day&&x.day===tmd?" today":""}" data-id="${x.id}" data-type="${x.type}"><span class="ic">${icon(x)}</span><span class="nm">${esc(x.name)}</span>${finding?`<span class="pth">${esc(byId(x.parent)?path(byId(x.parent)):"Vault")}</span>`:""}</button>`).join("");
   $("vEmpty").textContent=finding?"Nothing found":"Empty";
   if(!finding){const t=$("vList").querySelector(".tile.today");if(t)setTimeout(()=>t.scrollIntoView({block:"center"}),0)}
-  $("vColors").innerHTML=f?[["",""],...Object.entries(PASTEL)].map(([k,c])=>`<button data-color="${k}" class="${(f.color||"")===k?"on":""}" aria-label="${k||"white"} folder" style="background:${c||"#fff"}"></button>`).join(""):"";
+  $("vSetBar").innerHTML=f&&f.type==="set"&&!finding?`<div class="fcmodes"><button data-s="study">Study this set</button><button data-s="memo">Memorize</button></div>`:"";
+  document.querySelectorAll("#vAdd button").forEach(b=>b.style.display=f&&f.type==="set"&&b.dataset.t!=="card"?"none":"");
+  $("vColors").innerHTML=f&&f.type==="folder"?[["",""],...Object.entries(PASTEL)].map(([k,c])=>`<button data-color="${k}" class="${(f.color||"")===k?"on":""}" aria-label="${k||"white"} folder" style="background:${c||"#fff"}"></button>`).join(""):"";
   $("vEmpty").style.display=kids.length?"none":"block";
   $("vDel").style.visibility=f&&!f.special?"visible":"hidden";disarm();
 }
-function disarm(){armed=null;$("vDel").textContent="Delete folder";$("eDel").textContent="Delete"}
+function disarm(){armed=null;$("vDel").textContent=byId(here)?.type==="set"?"Delete set":"Delete folder";$("eDel").textContent="Delete"}
 function arm(btn,key,label){if(armed===key)return true;armed=key;btn.textContent=label;return false}
 $("vBack").addEventListener("click",()=>{
   if(here){here=byId(here)?.parent??null;drawVault()}
@@ -629,12 +653,13 @@ $("vPlus").addEventListener("click",()=>$("vAdd").classList.toggle("open"));
 $("vAdd").addEventListener("click",e=>{
   const t=e.target.closest("button")?.dataset.t;if(!t)return;
   if(t==="import"){$("fileIn").click();return}
-  const x={id:uid(),type:t,parent:here,name:{folder:"Untitled folder",page:"Untitled page",card:"Untitled card"}[t]};
+  const x={id:uid(),type:t,parent:here,name:{folder:"Untitled folder",set:"Untitled set",page:"Untitled page",card:"Untitled card"}[t]};
   if(t==="page")x.text="";if(t==="card"){x.front="";x.back=""}
   V.push(x);saveV();
-  if(t==="folder"){here=x.id;drawVault();$("vTitle").select()}else{drawVault();openEdit(x)}
+  if(t==="folder"||t==="set"){here=x.id;drawVault();$("vTitle").select()}else{drawVault();openEdit(x)}
 });
 $("vSearch").addEventListener("input",drawVault);
+$("vSetBar").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b||!here)return;const id=here;openCards();fcSet=id;if(b.dataset.s==="study")startStudy(false);else{fcMode="pick";drawCards()}});
 $("vColors").addEventListener("click",e=>{
   const b=e.target.closest("button[data-color]"),f=byId(here);if(!b||!f)return;
   if(b.dataset.color)f.color=b.dataset.color;else delete f.color;saveV();drawVault();
@@ -642,7 +667,7 @@ $("vColors").addEventListener("click",e=>{
 $("vList").addEventListener("click",e=>{
   if(suppress){suppress=false;return}
   const x=byId(e.target.closest("button")?.dataset.id);if(!x)return;
-  if(x.type==="folder"){$("vSearch").value="";filt="";here=x.id;drawVault()}else openEdit(x);
+  if(x.type==="folder"||x.type==="set"){$("vSearch").value="";filt="";here=x.id;drawVault()}else openEdit(x);
 });
 $("vDel").addEventListener("click",()=>{
   if(!arm($("vDel"),"f","Tap again to delete folder and everything in it"))return;
@@ -658,8 +683,8 @@ let drag=null,suppress=false;
 function inside(fid,id){for(let f=byId(fid);f;f=byId(f.parent))if(f.id===id)return true;return false}
 function dropAt(x,y){
   const el=document.elementFromPoint(x,y);
-  const t=el?.closest(".tile[data-type=folder]");
-  if(t&&!inside(t.dataset.id,drag.item.id))return{el:t,parent:t.dataset.id};
+  const t=el?.closest(".tile[data-type=folder],.tile[data-type=set]");
+  if(t&&!inside(t.dataset.id,drag.item.id)&&(t.dataset.type==="folder"||drag.item.type==="card"))return{el:t,parent:t.dataset.id};
   if(here&&el?.closest("#vBack"))return{el:$("vBack"),parent:byId(here)?.parent??null};
   return null;
 }
@@ -682,12 +707,7 @@ function moveGhost(x,y){
 function endDrag(x,y,ok){
   if(!drag)return;
   clearTimeout(drag.timer);
-  if(!drag.on&&drag.held&&ok){
-    const it=drag.item,t=drag.t;drag=null;suppress=true;setTimeout(()=>suppress=false,400);
-    if(it.special)showPop(t,[["This file can't be deleted",()=>{}]]);
-    else showPop(t,[confirmItem(it.type==="folder"?"Delete folder and everything in it":"Delete",()=>deleteItem(it))]);
-    return;
-  }
+  if(!drag.on&&drag.held){drag=null;suppress=true;setTimeout(()=>suppress=false,400);return}
   if(drag.on){
     const d=ok?dropAt(x,y):null;
     if(drag.over)drag.over.classList.remove("drop");
@@ -702,13 +722,18 @@ $("vList").addEventListener("pointerdown",e=>{
   const t=e.target.closest(".tile");if(!t||e.button>0)return;
   const item=byId(t.dataset.id);if(!item)return;
   drag={t,item,x:e.clientX,y:e.clientY,mouse:e.pointerType==="mouse",on:false,held:false};
-  drag.timer=setTimeout(()=>{if(drag&&!drag.on){drag.held=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}}},450);
+  drag.timer=setTimeout(()=>{
+    if(!drag||drag.on)return;drag.held=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}
+    const it=drag.item;
+    if(it.special)showPop(drag.t,[["This file can't be deleted",()=>{}]]);
+    else showPop(drag.t,[confirmItem(it.type==="folder"?"Delete folder and everything in it":it.type==="set"?"Delete set and its cards":"Delete",()=>deleteItem(it))]);
+  },450);
 });
 addEventListener("pointermove",e=>{
   if(!drag)return;
   if(!drag.on){
-    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
-    if(drag.mouse||drag.held){clearTimeout(drag.timer);drag.x=e.clientX;drag.y=e.clientY;startDrag()}else{clearTimeout(drag.timer);drag=null}
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<(drag.held?14:7))return;
+    if(drag.mouse||drag.held){clearTimeout(drag.timer);closePop();drag.x=e.clientX;drag.y=e.clientY;startDrag()}else{clearTimeout(drag.timer);drag=null}
     return;
   }
   moveGhost(e.clientX,e.clientY);
@@ -747,11 +772,13 @@ function onHold(el,fn,ms=500){
   el.addEventListener("contextmenu",e=>e.preventDefault());
   el.addEventListener("click",e=>{if(el._held){el._held=false;e.preventDefault();e.stopImmediatePropagation()}},true);
 }
-const autosave=()=>{if(!item)return;grab();Object.assign(item,draft);saveV()};
+const autosave=()=>{if(!item)return;grab();
+  if(item.type==="card"&&(draft.name==="Untitled card"||draft.autoName)&&parseRef(draft.front)){draft.name=draft.front.trim();draft.autoName=true;$("eName").value=draft.name}
+  Object.assign(item,draft);saveV()};
 onHold($("pView"),()=>pageMode(true));
 $("pText").addEventListener("input",autosave);
 $("pText").addEventListener("blur",()=>{autosave();if(pEditing)pageMode(false)});
-$("eName").addEventListener("input",autosave);
+$("eName").addEventListener("input",()=>{if(draft)draft.autoName=false;autosave()});
 $("eFolder").addEventListener("change",autosave);
 $("pView").addEventListener("click",e=>{
   const a=e.target.closest("a[data-b]");if(!a)return;e.preventDefault();
@@ -802,21 +829,43 @@ function openEdit(x){
   const isCard=x.type==="card";
   const isPage=x.type==="page"||x.type==="note",isFile=x.type==="file";
   $("cWrap").style.display=isCard?"flex":"none";$("fWrap").style.display=isFile?"block":"none";
-  if(isCard){showSide();setEditing(false);if(!x.front&&!x.back)setEditing(true)}
+  $("cMsg").textContent="";
+  if(isCard){editing=false;showSide();setEditing(false);if(!x.front&&!x.back)setEditing(true)}
   if(isPage){$("pText").value=x.text||"";pageMode(!(x.text||"").trim())}else{$("pText").style.display="none";$("pView").style.display="none"}
   if(isFile)showFile(x);
-  $("eFolder").innerHTML=`<option value="">Vault</option>`+V.filter(f=>f.type==="folder").map(f=>`<option value="${f.id}">${esc(path(f))}</option>`).join("");
+  $("eFolder").innerHTML=`<option value="">Vault</option>`+V.filter(f=>f.type==="folder"||(f.type==="set"&&x.type==="card")).map(f=>`<option value="${f.id}">${f.type==="set"?"Set: ":""}${esc(path(f))}</option>`).join("");
   $("eFolder").value=x.parent||"";
   disarm();
   $("edit").classList.add("open");
+  if(editing)$("cText").focus();else if(pEditing&&(x.type==="page"||x.type==="note"))$("pText").focus();
 }
-function showSide(){$("card").classList.toggle("back",side==="back");$("cText").value=draft[side]||"";$("cText").placeholder=editing?"":"Hold to write"}
+function showSide(){$("card").classList.toggle("back",side==="back");$("cText").value=draft[side]||"";$("cText").placeholder=editing?(side==="front"?"A verse like Romans 12:1\u20132, or any text":""):"Hold to write";drawProf()}
+function drawProf(){
+  if(!item||item.type!=="card")return;
+  const m=item.manual&&item.manual.at>=(item.last||0)?item.manual.v:null;
+  $("cScore").textContent=(m!=null?"Set by you: ":"Automatic: ")+profLabel(cardScore(item));
+  document.querySelectorAll("#cMan button").forEach(b=>b.classList.toggle("on",m==null?b.dataset.m==="auto":+b.dataset.m===m));
+  $("cFill").style.display=parseRef(side==="front"&&editing?$("cText").value:draft.front)?"":"none";
+}
+async function fillBack(){
+  const r=parseRef(draft.front);if(!r)return;
+  $("cMsg").textContent="Filling in the verses\u2026";
+  try{const t=await refText(r);draft.back=t;item.back=t;saveV();$("cMsg").textContent="";if(side==="back")showSide()}
+  catch(e){$("cMsg").textContent=e instanceof TypeError?"Could not reach the relay. Check the relay address in Settings.":e.message}
+}
+$("cFill").addEventListener("click",()=>{if(editing){setEditing(false);autosave()}fillBack()});
+$("cMan").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-m]");if(!b||!item)return;
+  if(b.dataset.m==="auto"){delete item.manual;delete draft.manual}else{item.manual=draft.manual={v:+b.dataset.m,at:Date.now()}}
+  saveV();drawProf();
+});
 function setEditing(on){
   editing=on;$("card").classList.toggle("editing",on);$("cText").readOnly=!on;$("cText").placeholder=on?"":"Hold to write";
-  if(on)$("cText").focus();else draft[side]=$("cText").value;
+  if(on)$("cText").focus();else{draft[side]=$("cText").value;if(item&&side==="front"&&parseRef(draft.front)&&!(draft.back||"").trim())fillBack()}
+  showSide();
 }
 onHold($("card"),()=>setEditing(true));
-$("cText").addEventListener("input",autosave);
+$("cText").addEventListener("input",()=>{autosave();drawProf()});
 $("cText").addEventListener("blur",()=>{if(editing){setEditing(false);autosave()}});
 function grab(){
   draft.name=$("eName").value.trim()||item.name;
@@ -1070,14 +1119,14 @@ function popInput(value,placeholder,onInput){
   const pop=$("pop");pop.innerHTML=`<input id="popIn" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}">`;
   const i=$("popIn");i.value=value;i.focus();i.select();
   i.addEventListener("input",()=>onInput(i.value));
-  i.addEventListener("keydown",e=>{if(e.key==="Enter"){closePop();drawHabits()}});
+  i.addEventListener("keydown",e=>{if(e.key==="Enter"){closePop();if($("habits").classList.contains("open"))drawHabits()}});
 }
 $("pop").addEventListener("click",e=>{
   const b=e.target.closest("button[data-i]");if(!b)return;
   const keep=$("pop")._items[+b.dataset.i][1](b);
   if(!keep)closePop();
 });
-document.addEventListener("pointerdown",e=>{if($("pop").classList.contains("open")&&!$("pop").contains(e.target)){const wasInput=!!$("popIn");closePop();if(wasInput)drawHabits()}},true);
+document.addEventListener("pointerdown",e=>{if($("pop").classList.contains("open")&&!$("pop").contains(e.target)){const wasInput=!!$("popIn");closePop();if(wasInput&&$("habits").classList.contains("open"))drawHabits()}},true);
 function confirmItem(label,fn){let armed=false;return[label,btn=>{if(!armed){armed=true;btn.textContent="Tap again to delete";return true}fn()}]}
 function habitMenu(h,anchor){
   showPop(anchor,[
@@ -1138,7 +1187,7 @@ function bStart(){
 function bMove(x,y){bdrag.g.style.left=(x-bdrag.dx)+"px";bdrag.g.style.top=(y-bdrag.dy)+"px";bdrag.t=bTarget(x,y);bMark(bdrag.t)}
 function bEnd(ok){
   if(!bdrag)return;clearTimeout(bdrag.timer);
-  if(!bdrag.on&&bdrag.held&&ok){const id=bdrag.id,el=bdrag.el;bdrag=null;bsuppress=true;setTimeout(()=>bsuppress=false,400);blockMenu(id,el);return}
+  if(!bdrag.on&&bdrag.held){bdrag=null;bsuppress=true;setTimeout(()=>bsuppress=false,400);return}
   if(bdrag.on){
     const t=ok?bdrag.t:null;bMark(null);bdrag.g.remove();bdrag.el.classList.remove("dragging");
     bsuppress=true;setTimeout(()=>bsuppress=false,400);
@@ -1158,13 +1207,13 @@ function bEnd(ok){
 $("hList").addEventListener("pointerdown",e=>{
   const el=e.target.closest(".blk2");if(!el||e.button>0)return;
   bdrag={el,id:el.dataset.b,x:e.clientX,y:e.clientY,mouse:e.pointerType==="mouse",on:false,held:false};
-  bdrag.timer=setTimeout(()=>{if(bdrag&&!bdrag.on){bdrag.held=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}}},450);
+  bdrag.timer=setTimeout(()=>{if(bdrag&&!bdrag.on){bdrag.held=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}blockMenu(bdrag.id,bdrag.el)}},450);
 });
 addEventListener("pointermove",e=>{
   if(!bdrag)return;
   if(!bdrag.on){
-    if(Math.hypot(e.clientX-bdrag.x,e.clientY-bdrag.y)<7)return;
-    if(bdrag.mouse||bdrag.held)bStart();else{clearTimeout(bdrag.timer);bdrag=null}
+    if(Math.hypot(e.clientX-bdrag.x,e.clientY-bdrag.y)<(bdrag.held?14:7))return;
+    if(bdrag.mouse||bdrag.held){closePop();bStart()}else{clearTimeout(bdrag.timer);bdrag=null}
     return;
   }
   bMove(e.clientX,e.clientY);
@@ -1181,9 +1230,9 @@ let curB=null,bArmed=false;
 function openBlock(id){
   const f=findBlock(id);if(!f)return;curB=f.b;
   $("bTimer").value=String(curB.timer||0);$("bShow").value=curB.show?.type==="daily"?"daily-"+curB.show.kind:curB.show?.type||"";drawFields();
-  $("bSheet").classList.add("open");
+  $("bSheet").classList.add("open");$("bShade").classList.add("open");
 }
-function closeBlock(){$("bSheet").classList.remove("open");curB=null;drawHabits()}
+function closeBlock(){$("bSheet").classList.remove("open");$("bShade").classList.remove("open");curB=null;drawHabits()}
 const chapOpts=(b,sel,min)=>Array.from({length:COUNT[b]},(_,j)=>j+1).filter(n=>n>=(min||1)).map(n=>`<option${n===sel?" selected":""}>${n}</option>`).join("");
 function drawFields(){
   const s=curB.show||{};
@@ -1210,7 +1259,7 @@ $("bFields").addEventListener("change",e=>{
   else return;
   saveHB();drawFields();
 });
-$("bClose").addEventListener("click",closeBlock);
+$("bShade").addEventListener("click",closeBlock);
 
 // Running a habit: one block at a time, with its timer.
 let run=null;
@@ -1278,44 +1327,105 @@ function closeRun(){stopTick();closeVerse();run=null;$("run").classList.remove("
 $("rClose").addEventListener("click",closeRun);
 addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("bSheet").classList.contains("open"))closeBlock();else if(run)closeRun()});
 
-// ---------- Flash cards: study and memorize ----------
-let fcMode="list",fcQueue=[],fcCur=null,fcSide="front",fcLevel=0;
+// ---------- Flash cards: proficiency, sets, study and memorize ----------
+const DAY=864e5,INTV=[1,1,2,4,8,16,32];
+// How well a card is known (0 to 1). Built from study results, then fades the longer it goes unstudied.
+function cardScore(c){
+  const last=c.last||0;let base,from;
+  if(c.manual&&c.manual.at>=last){base=c.manual.v;from=c.manual.at}
+  else if(c.seen){base=Math.min(1,(c.box||0)/5)*0.7+((c.right||0)/c.seen)*0.3;from=last}
+  else return 0;
+  const I=INTV[Math.min(c.box||0,6)],over=Math.max(0,(Date.now()-from)/DAY-I);
+  return Math.max(0,Math.min(1,base*Math.exp(-over/(I+4))));
+}
+const profLabel=v=>v>=0.67?"Know well":v>=0.34?"Getting there":"Still learning";
+const isDark=()=>document.documentElement.classList.contains("dark");
+const cardColor=c=>{const h=Math.round(cardScore(c)*120);return isDark()?`hsl(${h},40%,30%)`:`hsl(${h},75%,85%)`};
+// Verse references on the front: "Romans 12:1-2", "John 3:16", "Psalm 23:1-6", "John 3:36-4:2"
+const BOOKS=[...OT,...NT].map(([n])=>n);
+function parseRef(s){
+  const m=/^((?:[123]\s?)?[A-Za-z][A-Za-z ]*?)\s+(\d+):(\d+)(?:\s*[-\u2013]\s*(?:(\d+):)?(\d+))?\s*$/.exec(String(s||"").trim());if(!m)return null;
+  let b=m[1].replace(/\s+/g," ").replace(/^([123])(?=[A-Za-z])/,"$1 ").toLowerCase();if(b==="psalm")b="psalms";
+  const book=BOOKS.find(n=>n.toLowerCase()===b)||(b.length>=3?BOOKS.find(n=>n.toLowerCase().startsWith(b)):null);if(!book)return null;
+  const c1=+m[2],v1=+m[3],c2=m[4]?+m[4]:c1,v2=m[5]?+m[5]:v1;
+  if(c1<1||c2>COUNT[book]||c2<c1||(c2===c1&&v2<v1)||v1<1)return null;
+  return{book,c1,v1,c2,v2};
+}
+async function refText(r){
+  const parts=[];
+  for(let c=r.c1;c<=r.c2;c++){
+    const v=await getChapter(r.book,c),a=c===r.c1?r.v1:1,z=c===r.c2?Math.min(r.v2,v.length):v.length;
+    if(a>v.length)throw new Error(`${r.book} ${c} has only ${v.length} verses.`);
+    for(let i=a;i<=z;i++)parts.push({c,i,t:v[i-1]});
+  }
+  return parts.length>1?parts.map(p=>`${r.c2>r.c1?p.c+":":""}${p.i} ${p.t}`).join(" "):parts[0].t;
+}
+let ST={reviews:0,right:0,sessions:0};try{ST=Object.assign(ST,JSON.parse(localStorage.getItem("studyStats")||"{}"))}catch(e){}
+const saveST=()=>{try{localStorage.setItem("studyStats",JSON.stringify(ST))}catch(e){}};
+let fcMode="list",fcSet=null,fcQueue=[],fcCur=null,fcSide="front",fcLevel=0,fcSess=null,fcShuffle=false;
+try{fcShuffle=localStorage.getItem("fcShuffle")==="1"}catch(e){}
 const allCards=()=>V.filter(x=>x.type==="card").sort((a,b)=>a.name.localeCompare(b.name));
+const scopeCards=()=>fcSet?allCards().filter(c=>c.parent===fcSet):allCards();
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dayKey(d)};
-function openCards(){fcMode="list";$("cards").classList.add("open");document.body.style.overflow="hidden";drawCards()}
+function openCards(){fcMode="list";fcSet=null;$("cards").classList.add("open");document.body.style.overflow="hidden";drawCards()}
 function closeCards(){$("cards").classList.remove("open");document.body.style.overflow=""}
-function cardTiles(list){return `<div class="fcgrid">${list.map(x=>`<button class="tile" data-id="${x.id}" data-type="card"><span class="ic">${ICON.card()}</span><span class="nm">${esc(x.name)}</span></button>`).join("")}</div>`}
+const tileHTML=x=>`<button class="tile" data-id="${x.id}" data-type="${x.type}"><span class="ic">${icon(x)}</span><span class="nm">${esc(x.name)}</span></button>`;
+function modesHTML(cards){
+  const due=cards.filter(c=>(c.due||"")<=dayKey()).length;
+  return `<div class="fcmodes"><button data-m="study">Study${due?` (${due} due)`:""}</button><button data-m="studyall">Study all</button><button data-m="pick">Memorize</button></div>
+  <div class="fcmodes" style="padding-top:0"><button data-m="shuffle" aria-pressed="${fcShuffle}">Shuffle: ${fcShuffle?"On":"Off"}</button></div>`;
+}
 function drawCards(){
-  const cards=allCards(),due=cards.filter(c=>(c.due||"")<=dayKey()).length;
-  $("fcFoot").style.display="none";$("fcNew").style.visibility=fcMode==="list"?"visible":"hidden";
+  $("fcFoot").style.display="none";$("fcNew").style.visibility=fcMode==="list"||fcMode==="set"?"visible":"hidden";
+  if(fcSet&&!byId(fcSet)){fcSet=null;if(fcMode==="set")fcMode="list"}
   if(fcMode==="list"){
+    const sets=V.filter(x=>x.type==="set").sort((a,b)=>a.name.localeCompare(b.name)),cards=allCards();
     $("fcTitle").textContent="Flash cards";
-    $("fcBody").innerHTML=cards.length?`<div class="fcmodes"><button data-m="study">Study${due?` (${due})`:""}</button><button data-m="pick">Memorize</button></div>`+cardTiles(cards):`<p class="fcmsg">No flash cards yet. Tap + to make one, or tap a verse and double-tap the card icon.</p>`;
+    $("fcBody").innerHTML=(cards.length?modesHTML(cards):"")+
+      (sets.length?`<p class="fclabel">Sets</p><div class="fcgrid">${sets.map(tileHTML).join("")}</div>`:"")+
+      (cards.length?`<p class="fclabel">All cards</p><div class="fcgrid">${cards.map(tileHTML).join("")}</div>`:`<p class="fcmsg">No flash cards yet. Tap + to make a card or a set, or tap a verse and double-tap the card icon.</p>`)+legendHTML();
+  }else if(fcMode==="set"){
+    const f=byId(fcSet),cards=scopeCards();
+    $("fcTitle").textContent=f.name;
+    $("fcBody").innerHTML=(cards.length?modesHTML(cards)+`<div class="fcgrid">${cards.map(tileHTML).join("")}</div>`:`<p class="fcmsg">This set is empty. Tap + to add a card.</p>`)+legendHTML();
   }else if(fcMode==="pick"){
     $("fcTitle").textContent="Choose a card to memorize";
-    $("fcBody").innerHTML=cardTiles(cards);
+    $("fcBody").innerHTML=`<div class="fcgrid">${scopeCards().map(tileHTML).join("")}</div>`;
   }else if(fcMode==="study")drawStudy();
   else if(fcMode==="memo")drawMemo();
 }
+const legendHTML=()=>`<p class="legend"><i class="dot" style="background:${isDark()?"hsl(0,40%,30%)":"hsl(0,75%,85%)"}"></i> Still learning <i class="dot" style="background:${isDark()?"hsl(60,40%,30%)":"hsl(60,75%,85%)"}"></i> Getting there <i class="dot" style="background:${isDark()?"hsl(120,40%,30%)":"hsl(120,75%,85%)"}"></i> Know well</p>`;
 function startStudy(all){
   const today=dayKey();
-  fcQueue=allCards().filter(c=>all||(c.due||"")<=today).sort((a,b)=>(a.box||0)-(b.box||0));
+  fcQueue=scopeCards().filter(c=>all||(c.due||"")<=today);
+  if(fcShuffle){for(let i=fcQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fcQueue[i],fcQueue[j]]=[fcQueue[j],fcQueue[i]]}}
+  else fcQueue.sort((a,b)=>cardScore(a)-cardScore(b));
+  fcSess={total:fcQueue.length,studied:0,right:0,again:0};
+  if(fcQueue.length){ST.sessions++;saveST()}
   fcMode="study";fcSide="front";drawCards();
 }
 function drawStudy(){
   const c=fcQueue[0];
   if(!c){
     $("fcTitle").textContent="Study";
-    $("fcBody").innerHTML=`<p class="fcmsg">You're done for today.</p><div class="fcmodes"><button data-m="studyall">Study all cards anyway</button></div>`;
+    $("fcBody").innerHTML=fcSess&&fcSess.studied?`<p class="fcmsg">Done. You studied ${fcSess.studied} card${fcSess.studied===1?"":"s"}: ${fcSess.right} right and ${fcSess.again} to go over again.</p><div class="fcmodes"><button data-m="studyall">Study all again</button></div>`
+      :`<p class="fcmsg">Nothing is due today.</p><div class="fcmodes"><button data-m="studyall">Study all anyway</button></div>`;
     return;
   }
-  $("fcTitle").textContent=`${fcQueue.length} left`;
-  $("fcBody").innerHTML=`<div class="scard${fcSide==="back"?" back":""}" id="sCard" role="button" tabindex="0" aria-label="Flash card. Tap to turn over.">${esc((fcSide==="front"?c.front:c.back)||"")}</div>`;
+  $("fcTitle").textContent=`${Math.min(fcSess.studied+1,fcSess.total)} of ${fcSess.total}${fcQueue.length>fcSess.total-fcSess.studied?" +":""}`;
+  $("fcBody").innerHTML=`<div class="scard${fcSide==="back"?" back":""}" id="sCard" role="button" tabindex="0" aria-label="Flash card. Tap to turn over." style="border-top:6px solid ${cardColor(c)}">${esc((fcSide==="front"?c.front:c.back)||"")}</div><p class="fccount">Studied ${fcSess.studied} \u00B7 ${profLabel(cardScore(c))}</p>`;
   $("fcFoot").style.display="flex";
-  $("fcFoot").innerHTML=`<button data-g="again">Again</button><button data-g="got">Got it</button>`;
+  $("fcFoot").innerHTML=`<button data-g="again">Again</button><button data-g="hard">Hard</button><button data-g="got">Got it</button>`;
+}
+function gradeCard(c,g){
+  c.seen=(c.seen||0)+1;c.last=Date.now();
+  if(g==="got"){c.right=(c.right||0)+1;c.box=Math.min((c.box||0)+1,6);c.due=addDays(INTV[c.box])}
+  else if(g==="hard"){c.right=(c.right||0)+0.5;c.box=Math.max(1,c.box||0);c.due=addDays(1)}
+  else{c.box=0;c.due=dayKey()}
+  ST.reviews++;if(g!=="again")ST.right+=g==="got"?1:0.5;saveST();saveV();
 }
 function drawMemo(){
-  const c=fcCur;if(!c){fcMode="list";return drawCards()}
+  const c=fcCur;if(!c){fcMode=fcSet?"set":"list";return drawCards()}
   $("fcTitle").textContent="Memorize";
   const words=String(c.back||"").split(/\s+/).filter(Boolean);
   const html=words.map((w,i)=>{
@@ -1323,37 +1433,59 @@ function drawMemo(){
     if(fcLevel===3)return `<span class="mw" data-i="${i}">${esc(w[0])}<span class="h2">${esc(w.slice(1))}</span></span>`;
     return hide?`<span class="mw h1" data-i="${i}">${esc(w)}</span>`:`<span class="mw">${esc(w)}</span>`;
   }).join(" ");
-  $("fcBody").innerHTML=`<p class="mref">${esc(c.front||c.name)}</p><p class="mtext">${html||`<span class="hint">This card has nothing on its back yet.</span>`}</p>`;
+  $("fcBody").innerHTML=`<p class="mref">${esc(c.front||c.name)}</p><p class="mtext">${html||`<span class="hint">This card has nothing on its back yet.</span>`}</p>`+
+    (words.length?`<div class="fcmodes" style="padding-top:20px"><button data-m="said">I said it from memory</button><button data-m="missed">I missed some</button></div>`:"");
   $("fcFoot").style.display="flex";
   $("fcFoot").innerHTML=`<button data-l="-1"${fcLevel?"":" disabled"}>Show more</button><span>${fcLevel+1} / 5</span><button data-l="1"${fcLevel<4?"":" disabled"}>Hide more</button>`;
 }
+function flipStudy(){
+  const card=$("sCard"),swap=()=>{fcSide=fcSide==="front"?"back":"front";drawStudy()};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||!card.animate)return swap();
+  card.animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}],{duration:140,easing:"ease-in"}).onfinish=()=>{swap();$("sCard").animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:140,easing:"ease-out"})};
+}
 $("fcBody").addEventListener("click",e=>{
   const m=e.target.closest("button[data-m]");
-  if(m){const k=m.dataset.m;if(k==="study")startStudy(false);else if(k==="studyall")startStudy(true);else{fcMode="pick";drawCards()}return}
-  const t=e.target.closest(".tile");
-  if(t){const x=byId(t.dataset.id);if(!x)return;if(fcMode==="pick"){fcCur=x;fcLevel=0;fcMode="memo";drawCards()}else openEdit(x);return}
-  if(e.target.closest("#sCard")){
-    const card=$("sCard"),swap=()=>{fcSide=fcSide==="front"?"back":"front";drawStudy()};
-    if(matchMedia("(prefers-reduced-motion: reduce)").matches||!card.animate)return swap();
-    card.animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}],{duration:140,easing:"ease-in"}).onfinish=()=>{swap();$("sCard").animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:140,easing:"ease-out"})};
+  if(m){
+    const k=m.dataset.m;
+    if(k==="study")startStudy(false);else if(k==="studyall")startStudy(true);
+    else if(k==="pick"){fcMode="pick";drawCards()}
+    else if(k==="shuffle"){fcShuffle=!fcShuffle;try{localStorage.setItem("fcShuffle",fcShuffle?"1":"0")}catch(err){}drawCards()}
+    else if(k==="said"||k==="missed"){gradeCard(fcCur,k==="said"?(fcLevel>=3?"got":"hard"):"again");$("fcBody").insertAdjacentHTML("beforeend",`<p class="fccount">Saved. ${profLabel(cardScore(fcCur))}.</p>`);m.parentElement.remove()}
     return;
   }
+  const t=e.target.closest(".tile");
+  if(t){
+    const x=byId(t.dataset.id);if(!x)return;
+    if(x.type==="set"){fcSet=x.id;fcMode="set";drawCards();return}
+    if(fcMode==="pick"){fcCur=x;fcLevel=0;fcMode="memo";drawCards()}else openEdit(x);
+    return;
+  }
+  if(e.target.closest("#sCard"))return flipStudy();
   const w=e.target.closest(".mw[data-i]");if(w)w.classList.toggle("rev");
 });
-$("fcBody").addEventListener("keydown",e=>{if(e.target.id==="sCard"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.target.click()}});
+$("fcBody").addEventListener("keydown",e=>{if(e.target.id==="sCard"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();flipStudy()}});
 $("fcFoot").addEventListener("click",e=>{
   const g=e.target.closest("button[data-g]");
   if(g&&fcQueue[0]){
-    const c=fcQueue.shift();
-    if(g.dataset.g==="got"){c.box=Math.min((c.box||0)+1,6);c.due=addDays([1,2,4,8,16,32][c.box-1])}
-    else{c.box=0;c.due=dayKey();fcQueue.push(c)}
-    saveV();fcSide="front";drawStudy();return;
+    const c=fcQueue.shift(),k=g.dataset.g;gradeCard(c,k);
+    fcSess.studied++;if(k==="again"){fcSess.again++;fcQueue.push(c)}else fcSess.right++;
+    fcSide="front";drawStudy();return;
   }
   const l=e.target.closest("button[data-l]");
   if(l&&!l.disabled){fcLevel=Math.max(0,Math.min(4,fcLevel+ +l.dataset.l));drawMemo()}
 });
-$("fcBack").addEventListener("click",()=>{if(fcMode==="list")closeCards();else{fcMode=fcMode==="memo"?"pick":"list";drawCards()}});
-$("fcNew").addEventListener("click",()=>{const x={id:uid(),type:"card",parent:null,name:"Untitled card",front:"",back:""};V.push(x);saveV();drawCards();openEdit(x)});
+$("fcBack").addEventListener("click",()=>{
+  if(fcMode==="list")closeCards();
+  else if(fcMode==="set"){fcSet=null;fcMode="list";drawCards()}
+  else{fcMode=fcMode==="memo"?"pick":fcSet?"set":"list";drawCards()}
+});
+$("fcNew").addEventListener("click",e=>{
+  const newCard=()=>{const x={id:uid(),type:"card",parent:fcSet,name:"Untitled card",front:"",back:""};V.push(x);saveV();drawCards();openEdit(x)};
+  if(fcMode==="set")return newCard();
+  showPop($("fcNew"),[["New card",newCard],["New set",()=>{const x={id:uid(),type:"set",parent:null,name:"Untitled set"};V.push(x);saveV();fcSet=x.id;fcMode="set";drawCards();
+    popInput("","Name this set",v=>{x.name=v.trim()||"Untitled set";saveV();$("fcTitle").textContent=x.name});return true}]]);
+});
+// The card's name follows a verse reference typed on the front.
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("cards").classList.contains("open")&&!$("edit").classList.contains("open"))$("fcBack").click()});
 
 // ---------- Profile ----------
@@ -1362,14 +1494,41 @@ const savePF=()=>{try{localStorage.setItem("profile",JSON.stringify(PF))}catch(e
 const canNotify=()=>"Notification" in window;
 function openProfile(){$("profile").classList.add("open");document.body.style.overflow="hidden";drawProfile()}
 function closeProfile(){$("profile").classList.remove("open");document.body.style.overflow=""}
+function longestStreak(){
+  const days=Object.keys(HB.done).filter(dayDone).sort();let best=0,run=0,prev=null;
+  for(const k of days){const d=new Date(k+"T12:00:00");run=prev&&Math.round((d-prev)/DAY)===1?run+1:1;best=Math.max(best,run);prev=d}
+  return best;
+}
 function drawProfile(){
-  $("pName").value=PF.name;
-  const daysDone=Object.keys(HB.done).filter(dayDone).length,n=streak();
-  const rows=[["Chapters opened",Object.keys(READ).length],["Verses highlighted",Object.keys(H).length],["Verse notes",V.filter(x=>x.type==="note").length],["Flash cards",V.filter(x=>x.type==="card").length],["Habit streak",`${n} day${n===1?"":"s"}`],["Days all habits done",daysDone]];
-  $("pStats").innerHTML=rows.map(([a,b])=>`<div class="prow"><span>${a}</span><span>${b}</span></div>`).join("");
+  document.querySelectorAll("#profile .seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===(PF[g.dataset.k]||(g.dataset.k==="theme"?"light":"m")))));
+  const cards=V.filter(x=>x.type==="card"),sc=cards.map(cardScore),ch=Object.keys(READ),n=streak();
+  const finished=Object.values(HB.done).reduce((t,r)=>t+(r.ids?.length||0),0);
+  const plural=(k,w)=>`${k} ${w}${k===1?"":"s"}`;
+  const groups=[
+    ["Reading",[["Days you opened the app",Object.keys(USED).length],["Chapters opened",ch.length],["Bible opened",`${Math.round(ch.length/1189*100)}%`],["Books started",new Set(ch.map(k=>k.replace(/ \d+$/,""))).size+" of 66"],["Verses highlighted",Object.keys(H).length],["Verse notes",V.filter(x=>x.type==="note").length]]],
+    ["Memorizing",[["Flash cards",cards.length],["Sets",V.filter(x=>x.type==="set").length],["Know well",sc.filter(v=>v>=0.67).length],["Getting there",sc.filter(v=>v>=0.34&&v<0.67).length],["Still learning",sc.filter(v=>v<0.34).length],["Cards studied",Math.round(ST.reviews)],["Study sessions",ST.sessions],["Answered right",ST.reviews?`${Math.round(ST.right/ST.reviews*100)}%`:"\u2013"]]],
+    ["Habits",[["Habits",HB.habits.length],["Current streak",plural(n,"day")],["Longest streak",plural(Math.max(n,longestStreak()),"day")],["Days all habits done",Object.keys(HB.done).filter(dayDone).length],["Habits finished",finished],["Notifications on",RM.filter(r=>r.on).length]]],
+    ["Vault",[["Pages",V.filter(x=>x.type==="page").length],["Folders",V.filter(x=>x.type==="folder").length],["Files",V.filter(x=>x.type==="file").length]]]
+  ];
+  $("pStats").innerHTML=groups.map(([g,rows])=>`<h3>${g}</h3>`+rows.map(([a,b])=>`<div class="prow"><span>${a}</span><span>${b}</span></div>`).join("")).join("");
 }
 $("pBack").addEventListener("click",closeProfile);
-$("pName").addEventListener("input",()=>{PF.name=$("pName").value;savePF()});
+$("profile").addEventListener("click",e=>{
+  const b=e.target.closest(".seg button");if(!b)return;
+  PF[b.closest(".seg").dataset.k]=b.dataset.v;savePF();applyTheme();drawProfile();
+});
+let USED={};try{USED=JSON.parse(localStorage.getItem("usedDays")||"{}")}catch(e){}
+USED[dayKey()]=1;try{localStorage.setItem("usedDays",JSON.stringify(USED))}catch(e){}
+function applyTheme(){
+  const dark=PF.theme==="dark"||(PF.theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+  const was=isDark();
+  document.documentElement.classList.toggle("dark",dark);
+  document.documentElement.style.setProperty("--fs",{s:"16px",m:"18px",l:"21px",xl:"24px"}[PF.size||"m"]);
+  Object.assign(PASTEL,dark?PASTEL_D:PASTEL_L);
+  if(was!==dark&&secs.length){render(book,chap);if($("vault").classList.contains("open"))drawVault()}
+}
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(PF.theme==="auto")applyTheme()})}catch(e){}
+applyTheme();
 addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("habits").classList.contains("open"))closeHabits();if($("profile").classList.contains("open"))closeProfile()});
 
 // ---------- Notifications: reminders for your habits ----------
@@ -1378,10 +1537,13 @@ const WEEK=["S","M","T","W","T","F","S"],WEEKN=["Sunday","Monday","Tuesday","Wed
 let RM=[];try{RM=JSON.parse(localStorage.getItem("reminders")||"[]")}catch(e){}
 const saveRM=()=>{try{localStorage.setItem("reminders",JSON.stringify(RM))}catch(e){}};
 if(PF.remind){RM.push({id:uid(),on:true,title:"Daily Bible study",body:"",habit:null,freq:"daily",days:[0,1,2,3,4,5,6],time:PF.time||"07:00",every:2,until:"21:00",onlyIfUndone:false,fired:[]});delete PF.remind;savePF();saveRM()}
-const newRem=()=>({id:uid(),on:true,title:"",body:"",habit:HB.habits[0]?.id||null,freq:"daily",days:[0,1,2,3,4,5,6],time:"07:00",every:2,until:"21:00",onlyIfUndone:true,fired:[]});
+const newRem=()=>({id:uid(),on:true,title:"",body:"",habit:HB.habits[0]?.id||null,freq:"daily",days:[0,1,2,3,4,5,6],time:"07:00",times:["08:00","20:00"],every:2,until:"21:00",onlyIfUndone:true,fired:[]});
+const remTimesList=r=>(r.times&&r.times.length?r.times:["08:00","20:00"]);
 const t12=t=>{const [h,m]=t.split(":").map(Number);return `${(h%12)||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`};
 const remName=r=>r.title||(habitById(r.habit)?.name)||"Reminder";
 function remWhen(r){
+  if(r.freq==="twice"||r.freq==="times"){const t=[...remTimesList(r)].sort().map(t12);return "Every day at "+(t.length>1?t.slice(0,-1).join(", ")+" and "+t[t.length-1]:t[0])}
+  if(r.freq==="hourly")return `Every hour, ${t12(r.time)} to ${t12(r.until)}`;
   if(r.freq==="hours")return `Every ${r.every} hour${r.every==1?"":"s"}, ${t12(r.time)} to ${t12(r.until)}`;
   if(r.freq==="days"){const d=[...r.days].sort();return (d.length?d.map(i=>WEEKN[i].slice(0,3)).join(", "):"No days")+" at "+t12(r.time)}
   return "Every day at "+t12(r.time);
@@ -1404,14 +1566,18 @@ function drawNotif(){
   }
   const r=nEdit;$("nTitle").textContent=remName(r);
   const freqF=r.freq==="days"?`<label>Days</label><div class="ndays">${WEEK.map((d,i)=>`<button data-day="${i}" class="${r.days.includes(i)?"on":""}" aria-label="${WEEKN[i]}" aria-pressed="${r.days.includes(i)}">${d}</button>`).join("")}</div>`:"";
-  const timeF=r.freq==="hours"
+  const tlist=remTimesList(r);
+  const timeF=r.freq==="twice"||r.freq==="times"
+    ?`<label>Times</label>${tlist.map((t,i)=>`<div class="nrow2"><input type="time" data-f="tm" data-i="${i}" value="${t}" aria-label="Time ${i+1}">${r.freq==="times"&&tlist.length>1?`<button data-act="delt" data-i="${i}" aria-label="Remove this time">&#215;</button>`:""}</div>`).join("")}${r.freq==="times"?`<button class="lnk" data-act="addt">Add a time</button>`:""}`
+    :r.freq==="hourly"?`<label>Between</label><div class="nrow2"><input type="time" data-f="time" value="${r.time}" aria-label="From"><span>and</span><input type="time" data-f="until" value="${r.until}" aria-label="Until"></div>`
+    :r.freq==="hours"
     ?`<label>Times</label><div class="nrow2"><span>Every</span><select data-f="every" aria-label="Hours between">${[1,2,3,4,6,8].map(n=>`<option value="${n}"${n==r.every?" selected":""}>${n} hour${n==1?"":"s"}</option>`).join("")}</select><span>from</span><input type="time" data-f="time" value="${r.time}" aria-label="From"><span>to</span><input type="time" data-f="until" value="${r.until}" aria-label="Until"></div>`
     :`<label>Time</label><input type="time" data-f="time" value="${r.time}" aria-label="Time">`;
   $("nBody").innerHTML=`<div class="nform">
     <label for="nf-title">Name</label><input id="nf-title" data-f="title" value="${esc(r.title)}" placeholder="${esc(habitById(r.habit)?.name||"Reminder")}">
     <label for="nf-habit">Habit</label><select id="nf-habit" data-f="habit"><option value="">No habit</option>${HB.habits.map(h=>`<option value="${h.id}"${h.id===r.habit?" selected":""}>${esc(h.name||"Untitled habit")}</option>`).join("")}</select>
     <label for="nf-body">Message</label><input id="nf-body" data-f="body" value="${esc(r.body)}" placeholder="${esc(defaultBody(r))}">
-    <label for="nf-freq">How often</label><select id="nf-freq" data-f="freq"><option value="daily"${r.freq==="daily"?" selected":""}>Every day</option><option value="days"${r.freq==="days"?" selected":""}>Certain days of the week</option><option value="hours"${r.freq==="hours"?" selected":""}>Every few hours</option></select>
+    <label for="nf-freq">How often</label><select id="nf-freq" data-f="freq">${[["daily","Once a day"],["twice","Twice a day"],["times","At set times"],["days","Certain days of the week"],["hourly","Every hour"],["hours","Every few hours"]].map(([v,l])=>`<option value="${v}"${r.freq===v?" selected":""}>${l}</option>`).join("")}</select>
     ${freqF}${timeF}
     ${r.habit?`<div class="ntoggle"><span>Only if the habit isn't finished today</span><button data-act="undone" aria-pressed="${r.onlyIfUndone}">${r.onlyIfUndone?"On":"Off"}</button></div>`:""}
     <div class="ntoggle"><span>Notification</span><button data-act="on" aria-pressed="${r.on}">${r.on?"On":"Off"}</button></div>
@@ -1426,6 +1592,8 @@ $("nBody").addEventListener("click",async e=>{
   if(b.dataset.day!==undefined){const i=+b.dataset.day;r.days=r.days.includes(i)?r.days.filter(x=>x!==i):[...r.days,i];saveRM();drawNotif();return}
   if(!r)return;
   if(act==="edit"){nEdit=r;drawNotif();$("nBody").scrollTop=0}
+  else if(act==="addt"){r.times=[...remTimesList(r),"12:00"];r.fired=[];saveRM();drawNotif()}
+  else if(act==="delt"){r.times=remTimesList(r).filter((_,i)=>i!==+b.dataset.i);r.fired=[];saveRM();drawNotif()}
   else if(act==="tog"||act==="on"){r.on=!r.on;if(r.on&&canNotify()&&Notification.permission==="default"){try{await Notification.requestPermission()}catch(err){}}saveRM();drawNotif()}
   else if(act==="undone"){r.onlyIfUndone=!r.onlyIfUndone;saveRM();drawNotif()}
   else if(act==="del"){if(b.dataset.armed){RM=RM.filter(x=>x!==r);saveRM();nEdit=null;drawNotif()}else{b.dataset.armed="1";b.textContent="Tap again to delete"}}
@@ -1438,7 +1606,8 @@ $("nBody").addEventListener("change",e=>{
   const f=e.target.dataset.f;if(!nEdit||!f)return;
   const v=e.target.value;
   if(f==="habit"){nEdit.habit=v||null;if(!v)nEdit.onlyIfUndone=false}
-  else if(f==="freq")nEdit.freq=v;
+  else if(f==="freq"){nEdit.freq=v;const t=remTimesList(nEdit);nEdit.times=v==="twice"?[t[0]||"08:00",t[1]||"20:00"]:t}
+  else if(f==="tm"){if(!v)return;nEdit.times=remTimesList(nEdit).slice();nEdit.times[+e.target.dataset.i]=v}
   else if(f==="every")nEdit.every=+v;
   else if(f==="time"||f==="until"){if(!v)return;nEdit[f]=v}
   else return;
@@ -1450,7 +1619,8 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&$("notif").classList.contain
 const toMin=t=>{const [h,m]=String(t||"0:0").split(":").map(Number);return h*60+(m||0)};
 function remTimes(r,d){
   if(r.freq==="days"&&!r.days.includes(d.getDay()))return[];
-  if(r.freq==="hours"){const out=[],end=toMin(r.until);for(let m=toMin(r.time);m<=end;m+=Math.max(1,r.every)*60)out.push(m);return out}
+  if(r.freq==="twice"||r.freq==="times")return remTimesList(r).map(toMin);
+  if(r.freq==="hours"||r.freq==="hourly"){const out=[],end=toMin(r.until),step=r.freq==="hourly"?1:Math.max(1,r.every);for(let m=toMin(r.time);m<=end;m+=step*60)out.push(m);return out}
   return[toMin(r.time)];
 }
 function checkReminders(){
