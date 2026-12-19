@@ -79,16 +79,27 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 #vAdd{display:none;justify-content:center;gap:28px;padding-bottom:6px}
 #vAdd.open{display:flex}
 #vAdd button{min-height:44px;font-size:18px}
-#vList button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:7px 0;font-size:19px;line-height:1.3;text-align:left}
+#vList{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 6px;padding-top:10px;align-items:start}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:4px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tile .ic{height:50px;display:flex;align-items:flex-end}
+.tile .nm{font-size:15px;line-height:1.25;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile.dragging{opacity:.3}
+.tile.drop,#vBack.drop{background:#e6e6e6}
+.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.85;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;text-align:center}
+#vColors{display:flex;gap:10px;align-items:center}
+#vColors button{width:26px;height:26px;min-height:0;border-radius:50%;border:1px solid var(--ink)}
+#vColors button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ink)}
 #vEmpty{font-style:italic;text-align:center;padding-top:30px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 22px 14px}
 .foot button,.foot select{font:16px "Times New Roman",Times,serif;min-height:44px;background:none;border:0;color:var(--ink);-webkit-appearance:none;appearance:none;border-radius:0}
 #pText{flex:1;width:100%;border:0;resize:none;font:18px/1.6 "Times New Roman",Times,serif;outline:none;background:none;color:var(--ink);padding:8px 0}
 #cWrap{display:none;flex-direction:column;align-items:center;padding-top:18px}
-#card{border:1px solid var(--ink);width:100%;max-width:520px;aspect-ratio:5/3;display:flex;flex-direction:column;padding:12px 16px}
-#cSide{font-style:italic;font-size:14px;text-align:center}
-#cText{flex:1;border:0;resize:none;font:20px/1.5 "Times New Roman",Times,serif;text-align:center;outline:none;background:none;color:var(--ink)}
-#flip{min-height:44px;font-size:18px;margin-top:10px}
+#card{border:1px solid var(--ink);width:100%;max-width:520px;aspect-ratio:5/3;display:flex;flex-direction:column;padding:12px 16px;background:#fff;cursor:pointer;-webkit-user-select:none;user-select:none}
+#card.back{background:#f0f0f0}
+#cText{flex:1;border:0;resize:none;font:20px/1.5 "Times New Roman",Times,serif;text-align:center;outline:none;background:none;color:var(--ink);pointer-events:none}
+#card.editing{cursor:auto}
+#card.editing #cText{pointer-events:auto}
+#cEdit{min-height:44px;min-width:44px;font-size:22px;margin-top:10px}
 </style>
 <style>
 .v{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -121,6 +132,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
     <button data-tool="words" aria-label="Hebrew and Greek dictionary" title="Hebrew and Greek dictionary"><span class="heb" lang="he">&#1488;</span></button>
     <button data-tool="hl" aria-label="Highlight" title="Highlight"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#fff" stroke="currentColor" stroke-width="1.3"/></svg></button>
     <button data-tool="note" aria-label="Note" title="Note"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 11h8M8 14.5h8M8 18h5"/></svg></button>
+    <button data-tool="card" aria-label="Make a flash card of this verse" title="Make a flash card"><svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="5.5" width="21" height="13"/></svg></button>
     <button data-tool="comm" aria-label="Commentary" title="Commentary"><svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M13 6c-2.5-2-6-2.5-10-2v15c4-.5 7.5 0 10 2 2.5-2 6-2.5 10-2V4c-4-.5-7.5 0-10 2z"/><path d="M13 6v15"/></svg></button>
   </div>
   <div id="vpBody"></div>
@@ -134,7 +146,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   </div>
   <div id="vAdd"><button data-t="page">Page</button><button data-t="folder">Folder</button><button data-t="card">Card</button></div>
   <div class="vbody"><div id="vList"></div><p id="vEmpty">Empty</p></div>
-  <div class="foot"><span></span><button id="vDel">Delete folder</button></div>
+  <div class="foot"><span id="vColors"></span><button id="vDel">Delete folder</button></div>
 </div>
 <div id="edit" class="view" role="dialog" aria-label="Edit">
   <div class="vhead">
@@ -145,8 +157,8 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <div class="vbody">
     <textarea id="pText" aria-label="Page"></textarea>
     <div id="cWrap">
-      <div id="card"><span id="cSide">Front</span><textarea id="cText" aria-label="Card text"></textarea></div>
-      <button id="flip">Flip</button>
+      <div id="card" role="button" tabindex="0" aria-label="Flash card. Tap to turn over."><textarea id="cText" aria-label="Card text" readonly></textarea></div>
+      <button id="cEdit" aria-label="Edit card">&#9998;&#65038;</button>
     </div>
   </div>
   <div class="foot"><select id="eFolder" aria-label="Folder"></select><button id="eDel">Delete</button></div>
@@ -318,9 +330,14 @@ let V=[];try{V=JSON.parse(localStorage.getItem("vault")||"[]")}catch(e){}
 const saveV=()=>{try{localStorage.setItem("vault",JSON.stringify(V))}catch(e){}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const byId=id=>V.find(x=>x.id===id);
-const MARK={folder:"\u203A",page:"\u00B6",card:"\u21C6"};
+const ICON={
+  folder:c=>`<svg width="60" height="48" viewBox="0 0 60 48" aria-hidden="true"><path d="M2 7.5Q2 5 4.5 5H21l5 5h29.5Q58 10 58 12.5V43q0 2.5-2.5 2.5h-51Q2 45.5 2 43z" fill="${c}" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M2 15.5h56" stroke="#000" stroke-width="1.2"/></svg>`,
+  page:()=>`<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M26 2v10h10M10 22h20M10 28h20M10 34h14" fill="none" stroke="#000" stroke-width="1.2"/></svg>`,
+  card:()=>`<svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true"><rect x="2" y="4" width="52" height="32" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>`
+};
+const icon=x=>ICON[x.type](PASTEL[x.color]||"#fff");
 const ORDER={folder:0,page:1,card:2};
-let here=null,item=null,draft=null,side="front",armed=null;
+let here=null,item=null,draft=null,side="front",armed=null,editing=false;
 
 function openVault(f){here=f;$("vault").classList.add("open");document.body.style.overflow="hidden";drawVault()}
 function drawVault(){
@@ -328,7 +345,8 @@ function drawVault(){
   $("vTitle").value=f?f.name:"Vault";$("vTitle").readOnly=!f;
   $("vAdd").classList.remove("open");
   const kids=V.filter(x=>x.parent===here).sort((a,b)=>ORDER[a.type]-ORDER[b.type]||a.name.localeCompare(b.name));
-  $("vList").innerHTML=kids.map(x=>`<button data-id="${x.id}"><span>${esc(x.name)}</span><span aria-hidden="true">${MARK[x.type]}</span></button>`).join("");
+  $("vList").innerHTML=kids.map(x=>`<button class="tile" data-id="${x.id}" data-type="${x.type}"><span class="ic">${icon(x)}</span><span class="nm">${esc(x.name)}</span></button>`).join("");
+  $("vColors").innerHTML=f?[["",""],...Object.entries(PASTEL)].map(([k,c])=>`<button data-color="${k}" class="${(f.color||"")===k?"on":""}" aria-label="${k||"white"} folder" style="background:${c||"#fff"}"></button>`).join(""):"";
   $("vEmpty").style.display=kids.length?"none":"block";
   $("vDel").style.visibility=f?"visible":"hidden";disarm();
 }
@@ -347,7 +365,12 @@ $("vAdd").addEventListener("click",e=>{
   V.push(x);saveV();
   if(t==="folder"){here=x.id;drawVault();$("vTitle").select()}else{drawVault();openEdit(x)}
 });
+$("vColors").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-color]"),f=byId(here);if(!b||!f)return;
+  if(b.dataset.color)f.color=b.dataset.color;else delete f.color;saveV();drawVault();
+});
 $("vList").addEventListener("click",e=>{
+  if(suppress){suppress=false;return}
   const x=byId(e.target.closest("button")?.dataset.id);if(!x)return;
   if(x.type==="folder"){here=x.id;drawVault()}else openEdit(x);
 });
@@ -358,19 +381,85 @@ $("vDel").addEventListener("click",()=>{
   const up=byId(here)?.parent??null;V=V.filter(x=>!gone.has(x.id));saveV();here=up;drawVault();
 });
 
+// Drag a tile onto a folder (or onto the back arrow to move it up a level).
+// Mouse: press and move. Touch: press and hold, then move.
+let drag=null,suppress=false;
+function inside(fid,id){for(let f=byId(fid);f;f=byId(f.parent))if(f.id===id)return true;return false}
+function dropAt(x,y){
+  const el=document.elementFromPoint(x,y);
+  const t=el?.closest(".tile[data-type=folder]");
+  if(t&&!inside(t.dataset.id,drag.item.id))return{el:t,parent:t.dataset.id};
+  if(here&&el?.closest("#vBack"))return{el:$("vBack"),parent:byId(here)?.parent??null};
+  return null;
+}
+function startDrag(){
+  if(!drag||drag.on)return;
+  drag.on=true;
+  const r=drag.t.getBoundingClientRect();
+  const g=document.createElement("div");g.className="ghost";g.style.width=r.width+"px";g.innerHTML=drag.t.innerHTML;
+  document.body.appendChild(g);drag.g=g;drag.w=r.width;drag.h=r.height;
+  drag.t.classList.add("dragging");
+  moveGhost(drag.x,drag.y);
+  try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+}
+function moveGhost(x,y){
+  drag.g.style.left=(x-drag.w/2)+"px";drag.g.style.top=(y-drag.h/2)+"px";
+  const d=dropAt(x,y);
+  if(drag.over&&drag.over!==d?.el)drag.over.classList.remove("drop");
+  drag.over=d?.el||null;if(drag.over)drag.over.classList.add("drop");
+}
+function endDrag(x,y,ok){
+  if(!drag)return;
+  clearTimeout(drag.timer);
+  if(drag.on){
+    const d=ok?dropAt(x,y):null;
+    if(drag.over)drag.over.classList.remove("drop");
+    drag.g.remove();drag.t.classList.remove("dragging");
+    suppress=true;setTimeout(()=>suppress=false,400);
+    if(d){drag.item.parent=d.parent;saveV()}
+    drag=null;drawVault();return;
+  }
+  drag=null;
+}
+$("vList").addEventListener("pointerdown",e=>{
+  const t=e.target.closest(".tile");if(!t||e.button>0)return;
+  const item=byId(t.dataset.id);if(!item)return;
+  drag={t,item,x:e.clientX,y:e.clientY,mouse:e.pointerType==="mouse",on:false};
+  if(!drag.mouse)drag.timer=setTimeout(startDrag,350);
+});
+addEventListener("pointermove",e=>{
+  if(!drag)return;
+  if(!drag.on){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+    if(drag.mouse){drag.x=e.clientX;drag.y=e.clientY;startDrag()}else{clearTimeout(drag.timer);drag=null}
+    return;
+  }
+  moveGhost(e.clientX,e.clientY);
+});
+addEventListener("pointerup",e=>endDrag(e.clientX,e.clientY,true));
+addEventListener("pointercancel",e=>endDrag(0,0,false));
+document.addEventListener("touchmove",e=>{if(drag&&drag.on)e.preventDefault()},{passive:false});
+$("vList").addEventListener("contextmenu",e=>{if(e.target.closest(".tile"))e.preventDefault()});
+
 function path(f){const n=[];while(f){n.unshift(f.name);f=byId(f.parent)}return n.join(" / ")}
 function openEdit(x){
   item=x;draft={...x};side="front";
   $("eName").value=x.name;
   const isCard=x.type==="card";
   $("pText").style.display=isCard?"none":"block";$("cWrap").style.display=isCard?"flex":"none";
-  if(isCard)showSide();else $("pText").value=x.text||"";
+  if(isCard){showSide();setEditing(false);if(!x.front&&!x.back)setEditing(true)}else $("pText").value=x.text||"";
   $("eFolder").innerHTML=`<option value="">Vault</option>`+V.filter(f=>f.type==="folder").map(f=>`<option value="${f.id}">${esc(path(f))}</option>`).join("");
   $("eFolder").value=x.parent||"";
   $("eSave").textContent="Save";disarm();
   $("edit").classList.add("open");
 }
-function showSide(){$("cSide").textContent=side==="front"?"Front":"Back";$("cText").value=draft[side]||""}
+function showSide(){$("card").classList.toggle("back",side==="back");$("cText").value=draft[side]||""}
+function setEditing(on){
+  editing=on;$("card").classList.toggle("editing",on);$("cText").readOnly=!on;
+  $("cEdit").innerHTML=on?"&#10003;":"&#9998;&#65038;";$("cEdit").setAttribute("aria-label",on?"Done editing":"Edit card");
+  if(on)$("cText").focus();else draft[side]=$("cText").value;
+}
+$("cEdit").addEventListener("click",()=>setEditing(!editing));
 function grab(){
   draft.name=$("eName").value.trim()||item.name;
   draft.parent=$("eFolder").value||null;
@@ -380,7 +469,9 @@ function commit(){grab();Object.assign(item,draft);saveV()}
 function closeEdit(){commit();$("edit").classList.remove("open");drawVault()}
 $("eSave").addEventListener("click",()=>{commit();$("eSave").textContent="Saved";setTimeout(()=>$("eSave").textContent="Save",1200)});
 $("eBack").addEventListener("click",closeEdit);
-$("flip").addEventListener("click",()=>{
+$("card").addEventListener("keydown",e=>{if(!editing&&(e.key==="Enter"||e.key===" ")){e.preventDefault();$("card").click()}});
+$("card").addEventListener("click",()=>{
+  if(editing)return;
   draft[side]=$("cText").value;
   const swap=()=>{side=side==="front"?"back":"front";showSide()};
   if(matchMedia("(prefers-reduced-motion: reduce)").matches||!$("card").animate)return swap();
@@ -411,6 +502,11 @@ function setTool(t){
     $("vNote").addEventListener("input",e=>{const s=e.target.value;if(s.trim())N[k]=s;else delete N[k];saveN()});
   }
   else if(t==="comm")$("vpBody").innerHTML=`<p class="soon">Commentary will be added here.</p>`;
+  else if(t==="card"){
+    const text=verses(sel.b,sel.c)?.[sel.v-1]||"";
+    V.push({id:uid(),type:"card",parent:null,name:sel.key,front:sel.key,back:text});saveV();
+    $("vpBody").innerHTML=`<p class="soon">Flash card saved in the Vault.</p>`;
+  }
   $("vpBody").scrollTop=0;
 }
 async function words(b,c){
