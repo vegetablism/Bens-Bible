@@ -79,6 +79,39 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 #vAdd{display:none;justify-content:center;gap:28px;padding-bottom:6px}
 #vAdd.open{display:flex}
 #vAdd button{min-height:44px;font-size:18px}
+#vFind{padding:0 22px 2px}
+#vSearch{font:17px "Times New Roman",Times,serif;width:100%;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);padding:6px 0;outline:none;border-radius:0;-webkit-appearance:none;appearance:none}
+#vSearch::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+#vFilt{display:flex;gap:20px;justify-content:center;padding-top:4px}
+#vFilt button{min-height:40px;font-size:16px}
+#vFilt button.on{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.tile .pth{font-size:12px;font-style:italic;text-align:center;overflow-wrap:anywhere}
+.wd{border-radius:2px}
+.wd.on{background:#c8c8c8}
+#vpTools button{touch-action:manipulation}
+.vt{flex:1;text-align:center;font-size:19px}
+#hAdd{display:none;justify-content:center;gap:28px;padding-bottom:6px}
+#hAdd.open{display:flex}
+#hAdd button{min-height:44px;font-size:18px}
+#hDate{text-align:center;font-style:italic;padding:4px 0 14px}
+#hEmpty{font-style:italic;text-align:center;padding-top:20px}
+#hStreak{text-align:center;padding-top:14px}
+.blk{border:1px solid var(--ink);display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;margin-bottom:8px;min-height:60px;background:#fff}
+.blk.done{background:#e6e6e6}
+.blk .bt{flex:1;text-align:left;font-size:19px;line-height:1.3;min-height:40px}
+.blk .bk{font-size:13px;font-style:italic;display:block}
+.blk .ck{min-width:20px;text-align:center}
+.blk .go,.blk .mv{min-width:40px;min-height:40px;font-size:22px}
+.blk .ed{flex:1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.blk select,.blk input{font:17px "Times New Roman",Times,serif;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);border-radius:0;-webkit-appearance:none;appearance:none;padding:4px 0;outline:none}
+.blk input{flex:1;min-width:120px}
+.pf>label{display:block;margin:10px 0 4px}
+.pf h3{font-weight:normal;font-size:22px;margin:28px 0 6px}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+#pName,#nTime{font:18px "Times New Roman",Times,serif;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);padding:6px 0;outline:none;border-radius:0}
+#pName{width:100%;max-width:420px}
+#nOn{min-height:44px;font-size:18px;text-decoration:underline;text-underline-offset:4px}
+.pnote{font-style:italic;font-size:15px;margin-top:6px}
 #vList{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 6px;padding-top:10px;align-items:start}
 .tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:4px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tile .ic{height:50px;display:flex;align-items:flex-end}
@@ -145,6 +178,10 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
     <button id="vPlus" aria-label="Add">+</button>
   </div>
   <div id="vAdd"><button data-t="page">Page</button><button data-t="folder">Folder</button><button data-t="card">Card</button></div>
+  <div id="vFind">
+    <input id="vSearch" type="search" placeholder="Search" aria-label="Search the vault" autocomplete="off" spellcheck="false">
+    <div id="vFilt"><button data-f="" class="on">All</button><button data-f="folder">Folders</button><button data-f="page">Pages</button><button data-f="card">Cards</button></div>
+  </div>
   <div class="vbody"><div id="vList"></div><p id="vEmpty">Empty</p></div>
   <div class="foot"><span id="vColors"></span><button id="vDel">Delete folder</button></div>
 </div>
@@ -164,6 +201,30 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <div class="foot"><select id="eFolder" aria-label="Folder"></select><button id="eDel">Delete</button></div>
 </div>
 
+<div id="habits" class="view" role="dialog" aria-label="Habits">
+  <div class="vhead">
+    <button id="hBack" aria-label="Back">&#8249;</button>
+    <span class="vt">Daily study</span>
+    <button id="hEdit" aria-label="Edit blocks">&#9998;&#65038;</button>
+    <button id="hPlus" aria-label="Add a block">+</button>
+  </div>
+  <div id="hAdd"><button data-t="scripture">Scripture</button><button data-t="prayer">Prayer</button><button data-t="other">Other</button></div>
+  <div class="vbody"><p id="hDate"></p><div id="hList"></div><p id="hEmpty">No blocks yet. Tap + to add one.</p><p id="hStreak"></p></div>
+</div>
+<div id="profile" class="view" role="dialog" aria-label="Profile">
+  <div class="vhead"><button id="pBack" aria-label="Back">&#8249;</button><span class="vt">Profile</span><span style="min-width:44px"></span></div>
+  <div class="vbody pf" style="display:block">
+    <label for="pName">Name</label>
+    <input id="pName" autocomplete="name">
+    <h3>Notifications</h3>
+    <div class="prow"><span>Daily reminder</span><button id="nOn"></button></div>
+    <div class="prow"><label for="nTime">Time</label><input id="nTime" type="time"></div>
+    <p id="nState" class="pnote"></p>
+    <h3>Statistics</h3>
+    <div id="pStats"></div>
+  </div>
+</div>
+
 <div id="picker" role="dialog" aria-label="Choose a book">
   <div id="pickHead">
     <span></span>
@@ -181,10 +242,9 @@ const COUNT=Object.fromEntries([...OT,...NT]);
 
 // Menu items. Icons are plain type characters; features come later.
 const SAFE='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="3" width="17" height="14"/><circle cx="11" cy="10" r="3.2"/><path d="M11 6.8v1M11 12.2v1M7.8 10h1M13.2 10h1M5 17v2M17 17v2"/></svg>';
-const CARDS='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="5" width="17" height="12"/></svg>';
 const HABITS='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="13" width="5" height="5"/><rect x="8.5" y="13" width="5" height="5"/><rect x="14" y="13" width="5" height="5"/><rect x="8.5" y="7.5" width="5" height="5"/><rect x="14" y="7.5" width="5" height="5"/><rect x="14" y="2" width="5" height="5"/></svg>';
 const PROFILE='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="11" cy="7.5" r="4"/><path d="M3.5 20c0-4.2 3.4-6.5 7.5-6.5s7.5 2.3 7.5 6.5"/></svg>';
-const MENU=[[SAFE,"Vault"],["\u2315","Search"],["\u2606","Bookmarks"],["\u270E\uFE0E","Notes"],["\u00B6","Reading plans"],["\u2020","Devotions"],[CARDS,"Flash cards"],[HABITS,"Habits"],[PROFILE,"Profile"],["\u2261","Settings"]];
+const MENU=[[SAFE,"Vault"],[HABITS,"Habits"],[PROFILE,"Profile"],["\u2261","Settings"]];
 
 // ESV text goes here once connected: TEXT["Genesis"][1] = ["In the beginning…", …]
 const TEXT={};
@@ -242,15 +302,15 @@ let lazy=null;
 const PASTEL={yellow:"#fff2a8",green:"#d3efcf",blue:"#d2e4f7",pink:"#f8d6e1",purple:"#e3d8f4",orange:"#fde1c4"};
 let H={};try{H=JSON.parse(localStorage.getItem("highlights")||"{}")}catch(e){}
 const saveH=()=>{try{localStorage.setItem("highlights",JSON.stringify(H))}catch(e){}};
-let N={};try{N=JSON.parse(localStorage.getItem("verseNotes")||"{}")}catch(e){}
-const saveN=()=>{try{localStorage.setItem("verseNotes",JSON.stringify(N))}catch(e){}};
+const wordsHTML=t=>String(t).split(/\s+/).filter(Boolean).map(w=>`<span class="wd">${esc(w)}</span>`).join(" ");
 function verseHTML(b,c,v){
-  return v.map((t,j)=>{const h=PASTEL[H[`${b} ${c}:${j+1}`]];return `<span class="v" data-v="${j+1}"${h?` style="background:${h}"`:""}><sup>${j+1}</sup>${esc(t)}</span> `}).join("");
+  return v.map((t,j)=>{const h=PASTEL[H[`${b} ${c}:${j+1}`]];return `<span class="v" data-v="${j+1}"${h?` style="background:${h}"`:""}><sup>${j+1}</sup>${wordsHTML(t)}</span> `}).join("");
 }
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 let book="Genesis",chap=1;
+let READ={};try{READ=JSON.parse(localStorage.getItem("readChaps")||"{}")}catch(e){}
 let LAST={},LASTBOOK="Genesis";try{LAST=JSON.parse(localStorage.getItem("lastChap")||"{}");LASTBOOK=localStorage.getItem("lastBook")||"Genesis"}catch(e){}
 if(!COUNT[LASTBOOK])LASTBOOK="Genesis";
 const lastOf=b=>Math.min(Math.max(+LAST[b]||1,1),COUNT[b]);
@@ -271,7 +331,8 @@ function render(b,c){
 }
 function setPlace(c){
   chap=c;$("placeBtn").textContent=`${book} ${c}`;
-  LAST[book]=c;try{localStorage.setItem("lastChap",JSON.stringify(LAST));localStorage.setItem("lastBook",book)}catch(e){}
+  LAST[book]=c;READ[book+" "+c]=1;
+  try{localStorage.setItem("lastChap",JSON.stringify(LAST));localStorage.setItem("lastBook",book);localStorage.setItem("readChaps",JSON.stringify(READ))}catch(e){}
 }
 function go(c){
   setPlace(c);
@@ -295,6 +356,8 @@ $("menu").innerHTML=MENU.map(([i,t])=>`<button aria-label="${t}" title="${t}">${
 function toggleMenu(open){$("menu").classList.toggle("open",open);$("menuBtn").setAttribute("aria-expanded",open)}
 $("menu").addEventListener("click",e=>{
   const t=e.target.closest("button");if(t&&t.title==="Vault"){toggleMenu(false);openVault(null);return}
+  if(t&&t.title==="Habits"){toggleMenu(false);openHabits();return}
+  if(t&&t.title==="Profile"){toggleMenu(false);openProfile();return}
   if(!t||t.title!=="Settings")return;
   toggleMenu(false);$("keyIn").value=KEY;$("proxyIn").value=PROXY;$("keyMsg").textContent="";$("settings").classList.add("open");
 });
@@ -330,6 +393,13 @@ let V=[];try{V=JSON.parse(localStorage.getItem("vault")||"[]")}catch(e){}
 const saveV=()=>{try{localStorage.setItem("vault",JSON.stringify(V))}catch(e){}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const byId=id=>V.find(x=>x.id===id);
+// Older verse notes move into the Vault as pages titled with the reference.
+try{
+  const old=JSON.parse(localStorage.getItem("verseNotes")||"{}");let moved=false;
+  for(const k in old)if(String(old[k]).trim()&&!V.some(x=>x.ref===k)){V.push({id:uid(),type:"page",parent:null,name:k,ref:k,text:old[k]});moved=true}
+  if(moved)saveV();localStorage.removeItem("verseNotes");
+}catch(e){}
+let filt="";
 const ICON={
   folder:c=>`<svg width="60" height="48" viewBox="0 0 60 48" aria-hidden="true"><path d="M2 7.5Q2 5 4.5 5H21l5 5h29.5Q58 10 58 12.5V43q0 2.5-2.5 2.5h-51Q2 45.5 2 43z" fill="${c}" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M2 15.5h56" stroke="#000" stroke-width="1.2"/></svg>`,
   page:()=>`<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M26 2v10h10M10 22h20M10 28h20M10 34h14" fill="none" stroke="#000" stroke-width="1.2"/></svg>`,
@@ -339,13 +409,16 @@ const icon=x=>ICON[x.type](PASTEL[x.color]||"#fff");
 const ORDER={folder:0,page:1,card:2};
 let here=null,item=null,draft=null,side="front",armed=null,editing=false;
 
-function openVault(f){here=f;$("vault").classList.add("open");document.body.style.overflow="hidden";drawVault()}
+function openVault(f){here=f;$("vSearch").value="";filt="";$("vault").classList.add("open");document.body.style.overflow="hidden";drawVault()}
 function drawVault(){
   const f=byId(here);
   $("vTitle").value=f?f.name:"Vault";$("vTitle").readOnly=!f;
   $("vAdd").classList.remove("open");
-  const kids=V.filter(x=>x.parent===here).sort((a,b)=>ORDER[a.type]-ORDER[b.type]||a.name.localeCompare(b.name));
-  $("vList").innerHTML=kids.map(x=>`<button class="tile" data-id="${x.id}" data-type="${x.type}"><span class="ic">${icon(x)}</span><span class="nm">${esc(x.name)}</span></button>`).join("");
+  const q=$("vSearch").value.trim().toLowerCase(),finding=!!(q||filt);
+  document.querySelectorAll("#vFilt button").forEach(b=>b.classList.toggle("on",b.dataset.f===filt));
+  const kids=V.filter(x=>finding?(!filt||x.type===filt)&&(!q||x.name.toLowerCase().includes(q)):x.parent===here).sort((a,b)=>ORDER[a.type]-ORDER[b.type]||a.name.localeCompare(b.name));
+  $("vList").innerHTML=kids.map(x=>`<button class="tile" data-id="${x.id}" data-type="${x.type}"><span class="ic">${icon(x)}</span><span class="nm">${esc(x.name)}</span>${finding?`<span class="pth">${esc(byId(x.parent)?path(byId(x.parent)):"Vault")}</span>`:""}</button>`).join("");
+  $("vEmpty").textContent=finding?"Nothing found":"Empty";
   $("vColors").innerHTML=f?[["",""],...Object.entries(PASTEL)].map(([k,c])=>`<button data-color="${k}" class="${(f.color||"")===k?"on":""}" aria-label="${k||"white"} folder" style="background:${c||"#fff"}"></button>`).join(""):"";
   $("vEmpty").style.display=kids.length?"none":"block";
   $("vDel").style.visibility=f?"visible":"hidden";disarm();
@@ -365,6 +438,8 @@ $("vAdd").addEventListener("click",e=>{
   V.push(x);saveV();
   if(t==="folder"){here=x.id;drawVault();$("vTitle").select()}else{drawVault();openEdit(x)}
 });
+$("vSearch").addEventListener("input",drawVault);
+$("vFilt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;drawVault()});
 $("vColors").addEventListener("click",e=>{
   const b=e.target.closest("button[data-color]"),f=byId(here);if(!b||!f)return;
   if(b.dataset.color)f.color=b.dataset.color;else delete f.color;saveV();drawVault();
@@ -372,7 +447,7 @@ $("vColors").addEventListener("click",e=>{
 $("vList").addEventListener("click",e=>{
   if(suppress){suppress=false;return}
   const x=byId(e.target.closest("button")?.dataset.id);if(!x)return;
-  if(x.type==="folder"){here=x.id;drawVault()}else openEdit(x);
+  if(x.type==="folder"){$("vSearch").value="";filt="";here=x.id;drawVault()}else openEdit(x);
 });
 $("vDel").addEventListener("click",()=>{
   if(!arm($("vDel"),"f","Tap again to delete folder and everything in it"))return;
@@ -489,7 +564,19 @@ const WD={};
 const slugB=b=>b.toLowerCase().replace(/ /g,"-");
 let selEl=null;
 let sel=null,tool=null;
-function closeVerse(){if(selEl)selEl.classList.remove("sel");selEl=null;sel=null;setTool(null);$("vp").classList.remove("open")}
+let selWord=null,lastCardTap=0;
+function closeVerse(){if(selEl)selEl.classList.remove("sel");if(selWord)selWord.classList.remove("on");selEl=null;selWord=null;sel=null;setTool(null);$("vp").classList.remove("open")}
+function pickWord(wd){
+  if(selWord)selWord.classList.remove("on");
+  selWord=wd;if(wd)wd.classList.add("on");
+  $("vpRef").textContent=sel.key+(wd?` \u00B7 ${wd.textContent.replace(/^[^\w]+|[^\w]+$/g,"")}`:"");
+  setTool("words");
+}
+function makeCard(){
+  const text=verses(sel.b,sel.c)?.[sel.v-1]||"";
+  V.push({id:uid(),type:"card",parent:null,name:sel.key,front:sel.key,back:text});saveV();
+  $("vpBody").innerHTML=`<p class="soon">Flash card saved in the Vault.</p>`;
+}
 function setTool(t){
   tool=t;
   document.querySelectorAll("#vpTools button").forEach(x=>x.classList.toggle("on",x.dataset.tool===t));
@@ -498,15 +585,17 @@ function setTool(t){
   else if(t==="hl")$("vpBody").innerHTML=`<div class="swatches">${Object.entries(PASTEL).map(([k,c])=>`<button data-h="${k}" aria-label="${k}" style="background:${c}"></button>`).join("")}<button data-h="" aria-label="No highlight" style="background:linear-gradient(135deg,#fff 47%,#000 47%,#000 53%,#fff 53%)"></button></div>`;
   else if(t==="note"){
     $("vpBody").innerHTML=`<textarea id="vNote" aria-label="Note on this verse" placeholder="Write a note"></textarea>`;
-    const k=sel.key;$("vNote").value=N[k]||"";
-    $("vNote").addEventListener("input",e=>{const s=e.target.value;if(s.trim())N[k]=s;else delete N[k];saveN()});
+    $("vpBody").insertAdjacentHTML("beforeend",`<p class="src">Saved in the Vault as a page.</p>`);
+    const k=sel.key;let pg=V.find(x=>x.type==="page"&&x.ref===k);$("vNote").value=pg?.text||"";
+    $("vNote").addEventListener("input",e=>{
+      const s=e.target.value;
+      if(s.trim()){if(!pg||!V.includes(pg)){pg=V.find(x=>x.type==="page"&&x.ref===k)||{id:uid(),type:"page",parent:null,name:k,ref:k,text:""};if(!V.includes(pg))V.push(pg)}pg.text=s}
+      else if(pg){V=V.filter(x=>x!==pg);pg=null}
+      saveV();
+    });
   }
   else if(t==="comm")$("vpBody").innerHTML=`<p class="soon">Commentary will be added here.</p>`;
-  else if(t==="card"){
-    const text=verses(sel.b,sel.c)?.[sel.v-1]||"";
-    V.push({id:uid(),type:"card",parent:null,name:sel.key,front:sel.key,back:text});saveV();
-    $("vpBody").innerHTML=`<p class="soon">Flash card saved in the Vault.</p>`;
-  }
+  else if(t==="card")$("vpBody").innerHTML=`<p class="soon">Tap twice to make a flash card of this verse.</p>`;
   $("vpBody").scrollTop=0;
 }
 async function words(b,c){
@@ -523,23 +612,43 @@ function openVerse(el){
   if(selEl)selEl.classList.remove("sel");
   selEl=el;el.classList.add("sel");
   const c=+el.closest("section").dataset.c,v=el.dataset.v,b=book;
+  if(selWord)selWord.classList.remove("on");selWord=null;
   sel={b,c,v,el,key:`${b} ${c}:${v}`};
   $("vpRef").textContent=sel.key;
   $("vp").classList.add("open");
   setTool(null);
 }
+// Finds the original-language words whose English gloss contains the tapped word.
+const STOP=new Set("a an the and or but of to in on at by for with from as is was were be been are am it its he she they them his her their him i me my we us our you your that this these those which who whom not no so then there".split(" "));
+function matchWord(ws,raw){
+  const w=raw.toLowerCase().replace(/[\u2019']s$/,"").replace(/[^a-z]/g,"");
+  if(!w||STOP.has(w))return[];
+  const g=x=>String(x[2]||"").toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  let m=ws.filter(x=>g(x).includes(w));
+  if(!m.length&&w.length>=4){
+    const stem=s=>s.slice(0,Math.max(4,s.length-2));
+    m=ws.filter(x=>g(x).some(e=>e.length>=4&&(e.startsWith(stem(w))||w.startsWith(stem(e)))));
+  }
+  return m;
+}
 async function showWords(){
-  const {b,c,v,el}=sel;
+  const {b,c,v,el}=sel,word=selWord;
   $("vpBody").innerHTML=`<p class="w t">Loading…</p>`;
   let d;
   try{d=await words(b,c)}catch(e){
     if(selEl===el&&tool==="words")$("vpBody").innerHTML=`<p class="w t">The Hebrew and Greek data isn't set up yet. Run the Build word data action in your GitHub repository.</p>`;
     return;
   }
-  if(selEl!==el||tool!=="words")return;
+  if(selEl!==el||tool!=="words"||selWord!==word)return;
   const ws=d.v?.[v]||[],heb=OT.some(([n])=>n===b);
+  let list=ws,note="";
+  if(word&&ws.length){
+    const m=matchWord(ws,word.textContent);
+    if(m.length)list=m;
+    else note=`<p class="w t">No ${heb?"Hebrew":"Greek"} word is linked to \u201C${esc(word.textContent.replace(/^[^\w]+|[^\w]+$/g,""))}\u201D, so the whole verse is shown.</p>`;
+  }
   const src=heb?"TAHOT (Translators Amalgamated Hebrew OT) and TBESH (Translators Brief lexicon of Extended Strongs for Hebrew)":"TAGNT (Translators Amalgamated Greek NT) and TBESG (Translators Brief lexicon of Extended Strongs for Greek)";
-  $("vpBody").innerHTML=(ws.length?ws.map(([o,t,en,k])=>{
+  $("vpBody").innerHTML=note+(list.length?list.map(([o,t,en,k])=>{
     const L=d.lex?.[k]||[];
     return `<div class="w"><div class="o" dir="${heb?"rtl":"ltr"}" lang="${heb?"he":"grc"}">${esc(o)}</div>`+
       `<div><span class="t">${esc(t)}</span>${en?` \u00B7 ${esc(en)}`:""}</div>`+
@@ -549,15 +658,135 @@ async function showWords(){
   `<p class="src">Source: STEPBible.org, Tyndale House Cambridge, ${src}. CC BY 4.0.</p>`;
   $("vpBody").scrollTop=0;
 }
-$("reader").addEventListener("click",e=>{const el=e.target.closest(".v");if(el)openVerse(el)});
+$("reader").addEventListener("click",e=>{
+  const el=e.target.closest(".v");if(!el)return;
+  const wd=e.target.closest(".wd");
+  if(selEl===el&&wd)return pickWord(wd===selWord?null:wd);
+  openVerse(el);
+});
 $("vpClose").addEventListener("click",closeVerse);
-$("vpTools").addEventListener("click",e=>{const t=e.target.closest("button")?.dataset.tool;if(t)setTool(tool===t?null:t)});
+$("vpTools").addEventListener("click",e=>{
+  const t=e.target.closest("button")?.dataset.tool;if(!t)return;
+  if(t==="card"){
+    const now=Date.now();
+    if(lastCardTap<0&&now+lastCardTap<450)return;
+    if(tool==="card"&&lastCardTap>0&&now-lastCardTap<450){lastCardTap=-now;makeCard()}else{lastCardTap=now;setTool("card")}
+    return;
+  }
+  setTool(tool===t?null:t);
+});
 $("vpBody").addEventListener("click",e=>{
   const t=e.target.closest("button[data-h]");if(!t||!sel)return;
   const h=t.dataset.h;if(h)H[sel.key]=h;else delete H[sel.key];saveH();
   sel.el.style.background=PASTEL[h]||"";
   closeVerse();
 });
+
+// ---------- Habits ----------
+let HB={blocks:[],done:{}};try{HB=Object.assign(HB,JSON.parse(localStorage.getItem("habits")||"{}"))}catch(e){}
+const saveHB=()=>{try{localStorage.setItem("habits",JSON.stringify(HB))}catch(e){}};
+const dayKey=d=>{const x=d||new Date();return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+let hEditing=false;
+const KIND={scripture:"Scripture",prayer:"Prayer",other:"Reminder"};
+function dayDone(k){const r=HB.done[k];return !!(r&&r.total>0&&r.ids.length>=r.total)}
+function streak(){
+  const d=new Date();if(!dayDone(dayKey(d)))d.setDate(d.getDate()-1);
+  let n=0;while(dayDone(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n;
+}
+function blockLabel(b){return b.type==="scripture"?`${b.book} ${b.chapter}`:(b.text||(b.type==="prayer"?"Pray":"Reminder"))}
+function openHabits(){hEditing=false;$("habits").classList.add("open");document.body.style.overflow="hidden";drawHabits()}
+function closeHabits(){$("habits").classList.remove("open");document.body.style.overflow=""}
+function drawHabits(){
+  $("hDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+  $("hAdd").classList.remove("open");
+  $("hEdit").innerHTML=hEditing?"&#10003;":"&#9998;&#65038;";$("hEdit").setAttribute("aria-label",hEditing?"Done editing":"Edit blocks");
+  const ids=HB.done[dayKey()]?.ids||[];
+  $("hList").innerHTML=HB.blocks.map((b,i)=>{
+    if(hEditing){
+      const field=b.type==="scripture"
+        ?`<select data-f="book" aria-label="Book">${[...OT,...NT].map(([n])=>`<option${n===b.book?" selected":""}>${esc(n)}</option>`).join("")}</select>`+
+         `<select data-f="chapter" aria-label="Chapter">${Array.from({length:COUNT[b.book]},(_,j)=>`<option${j+1===b.chapter?" selected":""}>${j+1}</option>`).join("")}</select>`
+        :`<input data-f="text" value="${esc(b.text||"")}" placeholder="${b.type==="prayer"?"Pray for…":"Reminder"}" aria-label="Text">`;
+      return `<div class="blk" data-i="${i}"><div class="ed"><span class="bk" style="width:100%">${KIND[b.type]}</span>${field}</div>`+
+        `<button class="mv" data-act="up" aria-label="Move up">&#8593;</button><button class="mv" data-act="down" aria-label="Move down">&#8595;</button><button class="mv" data-act="del" aria-label="Remove block">&#215;</button></div>`;
+    }
+    const done=ids.includes(b.id);
+    return `<div class="blk${done?" done":""}" data-i="${i}"><button class="bt" data-act="toggle"><span class="bk">${KIND[b.type]}</span>${esc(blockLabel(b))}</button>`+
+      `<span class="ck" aria-label="${done?"Done":""}">${done?"&#10003;":""}</span>`+
+      (b.type==="scripture"?`<button class="go" data-act="go" aria-label="Read ${esc(blockLabel(b))}">&#8250;</button>`:"")+`</div>`;
+  }).join("");
+  $("hEmpty").style.display=HB.blocks.length?"none":"block";
+  const n=streak();$("hStreak").textContent=n?`Streak: ${n} day${n===1?"":"s"}`:"";
+}
+$("hBack").addEventListener("click",closeHabits);
+$("hPlus").addEventListener("click",()=>$("hAdd").classList.toggle("open"));
+$("hEdit").addEventListener("click",()=>{hEditing=!hEditing;drawHabits()});
+$("hAdd").addEventListener("click",e=>{
+  const t=e.target.closest("button")?.dataset.t;if(!t)return;
+  const b={id:uid(),type:t};
+  if(t==="scripture"){b.book=book;b.chapter=chap}else b.text=t==="prayer"?"Pray":"";
+  HB.blocks.push(b);saveHB();hEditing=true;drawHabits();
+});
+$("hList").addEventListener("click",e=>{
+  const btn=e.target.closest("button[data-act]");if(!btn)return;
+  const i=+btn.closest(".blk").dataset.i,b=HB.blocks[i],act=btn.dataset.act;
+  if(act==="toggle"){
+    const k=dayKey(),r=HB.done[k]??={ids:[],total:0};
+    r.ids=r.ids.includes(b.id)?r.ids.filter(x=>x!==b.id):[...r.ids,b.id];
+    r.ids=r.ids.filter(x=>HB.blocks.some(y=>y.id===x));r.total=HB.blocks.length;
+  }else if(act==="go"){closeHabits();if(b.book===book)go(b.chapter);else render(b.book,b.chapter);return}
+  else if(act==="up"&&i>0)[HB.blocks[i-1],HB.blocks[i]]=[HB.blocks[i],HB.blocks[i-1]];
+  else if(act==="down"&&i<HB.blocks.length-1)[HB.blocks[i+1],HB.blocks[i]]=[HB.blocks[i],HB.blocks[i+1]];
+  else if(act==="del")HB.blocks.splice(i,1);
+  saveHB();drawHabits();
+});
+$("hList").addEventListener("change",e=>{
+  const f=e.target.dataset.f;if(!f)return;
+  const b=HB.blocks[+e.target.closest(".blk").dataset.i];
+  if(f==="book"){b.book=e.target.value;b.chapter=1;saveHB();drawHabits()}
+  else if(f==="chapter"){b.chapter=+e.target.value;saveHB()}
+});
+$("hList").addEventListener("input",e=>{
+  if(e.target.dataset.f!=="text")return;
+  HB.blocks[+e.target.closest(".blk").dataset.i].text=e.target.value;saveHB();
+});
+
+// ---------- Profile ----------
+let PF={name:"",remind:false,time:"07:00",last:""};try{PF=Object.assign(PF,JSON.parse(localStorage.getItem("profile")||"{}"))}catch(e){}
+const savePF=()=>{try{localStorage.setItem("profile",JSON.stringify(PF))}catch(e){}};
+const canNotify=()=>"Notification" in window;
+function openProfile(){$("profile").classList.add("open");document.body.style.overflow="hidden";drawProfile()}
+function closeProfile(){$("profile").classList.remove("open");document.body.style.overflow=""}
+function drawProfile(){
+  $("pName").value=PF.name;$("nTime").value=PF.time;
+  $("nOn").textContent=PF.remind?"On":"Off";$("nOn").setAttribute("aria-pressed",PF.remind);
+  $("nTime").disabled=!PF.remind;
+  $("nState").textContent=!canNotify()?"This browser can't show notifications. On iPhone, add the app to your Home Screen first."
+    :Notification.permission==="denied"?"Notifications are blocked for this site in your browser settings."
+    :PF.remind?"The reminder appears at this time while the app is open.":"";
+  const daysDone=Object.keys(HB.done).filter(dayDone).length,n=streak();
+  const rows=[["Chapters opened",Object.keys(READ).length],["Verses highlighted",Object.keys(H).length],["Verse notes",V.filter(x=>x.type==="page"&&x.ref).length],["Flash cards",V.filter(x=>x.type==="card").length],["Habit streak",`${n} day${n===1?"":"s"}`],["Days all blocks done",daysDone]];
+  $("pStats").innerHTML=rows.map(([a,b])=>`<div class="prow"><span>${a}</span><span>${b}</span></div>`).join("");
+}
+$("pBack").addEventListener("click",closeProfile);
+$("pName").addEventListener("input",()=>{PF.name=$("pName").value;savePF()});
+$("nTime").addEventListener("change",()=>{PF.time=$("nTime").value||"07:00";PF.last="";savePF()});
+$("nOn").addEventListener("click",async()=>{
+  PF.remind=!PF.remind;
+  if(PF.remind&&canNotify()&&Notification.permission==="default"){try{await Notification.requestPermission()}catch(e){}}
+  savePF();drawProfile();
+});
+function checkReminder(){
+  if(!PF.remind||!canNotify()||Notification.permission!=="granted")return;
+  const now=new Date(),t=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),k=dayKey(now);
+  if(t>=PF.time&&PF.last!==k){
+    PF.last=k;savePF();
+    const left=HB.blocks.length-(HB.done[k]?.ids.length||0);
+    try{new Notification("Daily Bible study",{body:left>0?`${left} block${left===1?"":"s"} left today.`:"Time for your daily study."})}catch(e){}
+  }
+}
+setInterval(checkReminder,30000);checkReminder();
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("habits").classList.contains("open"))closeHabits();if($("profile").classList.contains("open"))closeProfile()});
 
 try{history.scrollRestoration="manual"}catch(e){}
 render(LASTBOOK,lastOf(LASTBOOK));
