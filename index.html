@@ -71,6 +71,25 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 
 <style>
 .view{position:fixed;inset:0;z-index:6;background:var(--bg);display:none;flex-direction:column}
+#edit{z-index:7}
+.hint{font-style:italic;color:#666}
+#pView,#card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pop{position:fixed;z-index:10;background:var(--bg);border:1px solid var(--ink);display:none;flex-direction:column;min-width:190px;padding:4px 0}
+#pop.open{display:flex}
+#pop button{min-height:44px;padding:0 16px;text-align:left;font-size:18px}
+#pop input{font:18px "Times New Roman",Times,serif;border:0;border-bottom:1px solid var(--ink);margin:8px 16px;padding:4px 0;outline:none;background:none;color:var(--ink);border-radius:0}
+#hHint{text-align:center;font-style:italic;font-size:14px;padding-bottom:12px}
+.hab .none{font-style:italic;font-size:15px}
+.fcmodes{display:flex;justify-content:center;gap:30px;padding:4px 0 16px}
+.fcmodes button{min-height:44px;font-size:18px;text-decoration:underline;text-underline-offset:4px}
+.fcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 6px}
+.scard{border:1px solid var(--ink);width:100%;max-width:520px;aspect-ratio:5/3;margin:16px auto 0;display:flex;align-items:center;justify-content:center;padding:14px 18px;text-align:center;font-size:21px;line-height:1.5;background:#fff;cursor:pointer;overflow:auto;white-space:pre-wrap;-webkit-user-select:none;user-select:none}
+.scard.back{background:#f0f0f0}
+.fcmsg{font-style:italic;text-align:center;padding:30px 0 10px}
+.mref{text-align:center;font-style:italic;padding:16px 0 10px}
+.mtext{font-size:21px;line-height:2;text-align:center}
+.mw.h1,.mw .h2{color:transparent;border-bottom:1px solid var(--ink);cursor:pointer}
+.mw.rev,.mw.rev .h2{color:var(--ink)}
 .view.open{display:flex}
 .vhead{display:flex;align-items:center;gap:6px;padding:8px 12px}
 .vhead button{min-height:44px;min-width:44px;font-size:20px}
@@ -123,7 +142,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 .tile.today .nm{text-decoration:underline;text-underline-offset:3px}
 .hab{padding:6px 0 26px}
 .hh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.hn{flex:1;font:22px "Times New Roman",Times,serif;border:0;background:none;color:var(--ink);outline:none;padding:4px 0;border-radius:0}
+.hn{flex:1;-webkit-touch-callout:none;font:22px "Times New Roman",Times,serif;border:0;background:none;color:var(--ink);outline:none;padding:4px 0;border-radius:0}
 .hd{min-width:16px}
 .hs{min-height:44px;font-size:18px;text-decoration:underline;text-underline-offset:4px}
 .bl{display:flex;flex-direction:column;gap:8px;min-height:8px}
@@ -173,6 +192,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 #card{border:1px solid var(--ink);width:100%;max-width:520px;aspect-ratio:5/3;display:flex;flex-direction:column;padding:12px 16px;background:#fff;cursor:pointer;-webkit-user-select:none;user-select:none}
 #card.back{background:#f0f0f0}
 #cText{flex:1;border:0;resize:none;font:20px/1.5 "Times New Roman",Times,serif;text-align:center;outline:none;background:none;color:var(--ink);pointer-events:none}
+#cText::placeholder{font-style:italic;color:#888}
 #card.editing{cursor:auto}
 #card.editing #cText{pointer-events:auto}
 #cEdit{min-height:44px;min-width:44px;font-size:22px;margin-top:10px}
@@ -181,7 +201,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 .v{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .v{border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .v.sel{background:#e6e6e6!important}
-#vp{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--ink);max-height:58vh;display:none;flex-direction:column}
+#vp{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--ink);max-height:58vh;display:none;flex-direction:column}
 #vp.open{display:flex}
 #vpHead{display:flex;justify-content:space-between;align-items:center;padding:4px 12px 4px 22px}
 #vpHead button{min-width:44px;min-height:44px;font-size:20px}
@@ -210,7 +230,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <div id="vpTools">
     <button data-tool="words" aria-label="Hebrew and Greek dictionary" title="Hebrew and Greek dictionary"><span class="heb" lang="he">&#1488;</span></button>
     <button data-tool="hl" aria-label="Highlight" title="Highlight"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#fff" stroke="currentColor" stroke-width="1.3"/></svg></button>
-    <button data-tool="note" aria-label="Note" title="Note"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 11h8M8 14.5h8M8 18h5"/></svg></button>
+    <button data-tool="note" aria-label="Note" title="Note"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.6L16 4.6l3.4 3.4L8.6 18.8z"/><path d="M14 6.6l3.4 3.4M5.2 15.4l3.4 3.4"/></svg></button>
     <button data-tool="card" aria-label="Make a flash card of this verse" title="Make a flash card"><svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="5.5" width="21" height="13"/></svg></button>
     <button data-tool="comm" aria-label="Commentary" title="Commentary"><svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M13 6c-2.5-2-6-2.5-10-2v15c4-.5 7.5 0 10 2 2.5-2 6-2.5 10-2V4c-4-.5-7.5 0-10 2z"/><path d="M13 6v15"/></svg></button>
   </div>
@@ -227,7 +247,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <input id="fileIn" type="file" multiple hidden>
   <div id="vFind">
     <input id="vSearch" type="search" placeholder="Search" aria-label="Search the vault" autocomplete="off" spellcheck="false">
-    <div id="vFilt"><button data-f="" class="on">All</button><button data-f="folder">Folders</button><button data-f="page">Pages</button><button data-f="card">Cards</button><button data-f="file">Files</button></div>
+    <div id="vFilt"><button data-f="" class="on">All</button><button data-f="folder">Folders</button><button data-f="page">Pages</button><button data-f="card">Cards</button><button data-f="note">Notes</button><button data-f="file">Files</button></div>
   </div>
   <div class="vbody"><div id="vList"></div><p id="vEmpty">Empty</p></div>
   <div class="foot"><span id="vColors"></span><button id="vDel">Delete folder</button></div>
@@ -236,8 +256,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <div class="vhead">
     <button id="eBack" aria-label="Back">&#8249;</button>
     <input id="eName" aria-label="Name">
-    <button id="pEdit" aria-label="Edit page">&#9998;&#65038;</button>
-    <button id="eSave" style="font-size:17px">Save</button>
+    <span style="min-width:44px"></span>
   </div>
   <div class="vbody">
     <textarea id="pText" aria-label="Page"></textarea>
@@ -245,7 +264,6 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
     <div id="fWrap"></div>
     <div id="cWrap">
       <div id="card" role="button" tabindex="0" aria-label="Flash card. Tap to turn over."><textarea id="cText" aria-label="Card text" readonly></textarea></div>
-      <button id="cEdit" aria-label="Edit card">&#9998;&#65038;</button>
     </div>
   </div>
   <div class="foot"><select id="eFolder" aria-label="Folder"></select><button id="eDel">Delete</button></div>
@@ -257,7 +275,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
     <span class="vt">Habits</span>
     <button id="hNew" aria-label="New habit">+</button>
   </div>
-  <div class="vbody" style="display:block"><p id="hDate"></p><div id="hList"></div><p id="hEmpty">No habits yet. Tap + to start one.</p><p id="hStreak"></p></div>
+  <div class="vbody" style="display:block"><p id="hDate"></p><p id="hHint">Tap a name to rename it. Hold a name or a block for more.</p><div id="hList"></div><p id="hEmpty">No habits yet. Tap + to start one.</p><p id="hStreak"></p></div>
 </div>
 <div id="bSheet" role="dialog" aria-label="Block">
   <div class="sh"><span>Block</span><button id="bClose" aria-label="Done">&#10003;</button></div>
@@ -267,7 +285,6 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
     <label for="bShow">Shows when active</label>
     <select id="bShow"><option value="">Nothing</option><option value="text">Text</option><option value="scripture">Scripture passage</option><option value="daily-bible">Today's Bible in a year reading</option><option value="daily-utmost">Today's My Utmost for His Highest</option><option value="daily-fathers">Today's Church Father</option></select>
     <div id="bFields"></div>
-    <button id="bDel">Delete block</button>
   </div>
 </div>
 <div id="run" class="view" role="dialog" aria-label="Habit in progress">
@@ -289,6 +306,13 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   </div>
 </div>
 
+<div id="cards" class="view" role="dialog" aria-label="Flash cards">
+  <div class="vhead"><button id="fcBack" aria-label="Back">&#8249;</button><span class="vt" id="fcTitle">Flash cards</span><button id="fcNew" aria-label="New card">+</button></div>
+  <div class="vbody" id="fcBody" style="display:block"></div>
+  <div class="rfoot" id="fcFoot" style="display:none"></div>
+</div>
+<div id="pop" role="menu"></div>
+
 <div id="picker" role="dialog" aria-label="Choose a book">
   <div id="pickHead">
     <span></span>
@@ -308,7 +332,8 @@ const COUNT=Object.fromEntries([...OT,...NT]);
 const SAFE='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="3" width="17" height="14"/><circle cx="11" cy="10" r="3.2"/><path d="M11 6.8v1M11 12.2v1M7.8 10h1M13.2 10h1M5 17v2M17 17v2"/></svg>';
 const HABITS='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="13" width="5" height="5"/><rect x="8.5" y="13" width="5" height="5"/><rect x="14" y="13" width="5" height="5"/><rect x="8.5" y="7.5" width="5" height="5"/><rect x="14" y="7.5" width="5" height="5"/><rect x="14" y="2" width="5" height="5"/></svg>';
 const PROFILE='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="11" cy="7.5" r="4"/><path d="M3.5 20c0-4.2 3.4-6.5 7.5-6.5s7.5 2.3 7.5 6.5"/></svg>';
-const MENU=[[SAFE,"Vault"],[HABITS,"Habits"],[PROFILE,"Profile"],["\u2261","Settings"]];
+const CARDS='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="5" width="17" height="12"/></svg>';
+const MENU=[[SAFE,"Vault"],[CARDS,"Flash cards"],[HABITS,"Habits"],[PROFILE,"Profile"],["\u2261","Settings"]];
 
 // ESV text goes here once connected: TEXT["Genesis"][1] = ["In the beginning…", …]
 const TEXT={};
@@ -431,6 +456,7 @@ $("menu").addEventListener("click",e=>{
   const t=e.target.closest("button");if(t&&t.title==="Vault"){toggleMenu(false);openVault(null);return}
   if(t&&t.title==="Habits"){toggleMenu(false);openHabits();return}
   if(t&&t.title==="Profile"){toggleMenu(false);openProfile();return}
+  if(t&&t.title==="Flash cards"){toggleMenu(false);openCards();return}
   if(!t||t.title!=="Settings")return;
   toggleMenu(false);$("keyIn").value=KEY;$("proxyIn").value=PROXY;$("keyMsg").textContent="";$("settings").classList.add("open");
 });
@@ -442,7 +468,7 @@ $("saveKey").addEventListener("click",()=>{
   for(const k in TEXT)delete TEXT[k];
   render(book,chap);
 });
-$("menuBtn").addEventListener("click",e=>{e.stopPropagation();toggleMenu(!$("menu").classList.contains("open"))});
+$("menuBtn").addEventListener("click",e=>{e.stopPropagation();closeVerse();toggleMenu(!$("menu").classList.contains("open"))});
 document.addEventListener("click",e=>{if(!$("menu").contains(e.target))toggleMenu(false)});
 
 // Picker
@@ -450,7 +476,7 @@ function showBooks(){
   $("pickBody").innerHTML=`<div class="books">${[...OT,...NT].map(([b])=>`<button data-b="${esc(b)}">${esc(b)}</button>`).join("")}</div>`;
   $("pickBody").scrollTop=0;
 }
-function openPicker(){toggleMenu(false);showBooks();$("picker").classList.add("open");document.body.style.overflow="hidden"}
+function openPicker(){toggleMenu(false);closeVerse();showBooks();$("picker").classList.add("open");document.body.style.overflow="hidden"}
 function closePicker(){$("picker").classList.remove("open");document.body.style.overflow=""}
 $("placeBtn").addEventListener("click",openPicker);
 $("closeBtn").addEventListener("click",closePicker);
@@ -473,6 +499,13 @@ try{
   if(moved)saveV();localStorage.removeItem("verseNotes");
 }catch(e){}
 let filt="";
+// The Notes file: every note written on a verse lives here.
+function notesFolder(){
+  let f=V.find(x=>x.type==="folder"&&x.special==="notes");
+  if(!f){f={id:uid(),type:"folder",parent:null,name:"Notes",special:"notes"};V.push(f);saveV()}
+  return f;
+}
+{const nf=notesFolder();let ch=false;for(const x of V)if(x.type==="page"&&x.ref){x.type="note";if(!x.parent)x.parent=nf.id;ch=true}if(ch)saveV()}
 // ---------- Daily folders: one page per date ----------
 const FATHERS=[["Clement of Rome","Bishop of Rome; wrote to the church at Corinth"],["Pope Linus","Early bishop of Rome"],["Pope Anacletus","Early bishop of Rome"],["Ignatius of Antioch","Bishop of Antioch and martyr; seven letters"],["Pope Evaristus","Early bishop of Rome"],["Polycarp","Bishop of Smyrna and martyr"],["Papias of Hierapolis","Bishop of Hierapolis; collected sayings of the apostles"],["Pope Alexander I","Early bishop of Rome"],["Quadratus of Athens","Early apologist"],["Aristides of Athens","Apologist to Emperor Hadrian"],["Pope Sixtus I","Early bishop of Rome"],["Hermas","Author of The Shepherd","The Shepherd of Hermas"],["Pope Telesphorus","Bishop of Rome and martyr"],["Aristo of Pella","Early apologist"],["Pope Hyginus","Bishop of Rome"],["Pope Pius I","Bishop of Rome"],["Justin Martyr","Philosopher, apologist and martyr"],["Pope Anicetus","Bishop of Rome; received Polycarp"],["Athenagoras of Athens","Apologist; A Plea for the Christians"],["Theophilus of Antioch","Bishop of Antioch and apologist"],["Melito of Sardis","Bishop of Sardis; On Pascha"],["Hegesippus","Early church chronicler","Hegesippus (chronicler)"],["Dionysius of Corinth","Bishop of Corinth and letter-writer"],["Claudius Apollinaris","Bishop of Hierapolis and apologist"],["Miltiades the Apologist","Early apologist","Miltiades (apologist)"],["Pope Soter","Bishop of Rome"],["Pope Eleutherius","Bishop of Rome"],["Abercius of Hieropolis","Bishop known for his epitaph"],["Pothinus","Bishop of Lyon and martyr"],["Blandina","Martyr of Lyon"],["Irenaeus","Bishop of Lyon; Against Heresies"],["Apollonius of Rome","Apologist and martyr","Apollonius the Apologist"],["Pantaenus","Teacher at Alexandria"],["Clement of Alexandria","Theologian and teacher at Alexandria"],["Minucius Felix","Apologist; Octavius"],["Polycrates of Ephesus","Bishop of Ephesus"],["Pope Victor I","Bishop of Rome"],["Serapion of Antioch","Bishop of Antioch"],["Narcissus of Jerusalem","Bishop of Jerusalem"],["Perpetua","Martyr of Carthage","Perpetua and Felicity"],["Felicity","Martyr of Carthage","Perpetua and Felicity"],["Tertullian","Theologian of Carthage"],["Hippolytus of Rome","Theologian and martyr"],["Pope Zephyrinus","Bishop of Rome"],["Pope Callixtus I","Bishop of Rome and martyr"],["Gaius of Rome","Roman presbyter and writer","Gaius (presbyter)"],["Origen","Theologian of Alexandria and Caesarea"],["Julius Africanus","Christian chronographer","Sextus Julius Africanus"],["Alexander of Jerusalem","Bishop of Jerusalem and martyr"],["Pope Urban I","Bishop of Rome"],["Heraclas of Alexandria","Bishop of Alexandria"],["Pope Pontian","Bishop of Rome; died in exile"],["Pope Fabian","Bishop of Rome and martyr"],["Cyprian","Bishop of Carthage and martyr"],["Pope Cornelius","Bishop of Rome"],["Pope Lucius I","Bishop of Rome"],["Pope Stephen I","Bishop of Rome"],["Pope Sixtus II","Bishop of Rome and martyr"],["Lawrence of Rome","Deacon and martyr","Saint Lawrence"],["Pontius of Carthage","Deacon and biographer of Cyprian"],["Dionysius of Alexandria","Bishop of Alexandria, called the Great"],["Gregory Thaumaturgus","Bishop of Neocaesarea"],["Firmilian","Bishop of Caesarea in Cappadocia"],["Pope Dionysius","Bishop of Rome"],["Pope Felix I","Bishop of Rome"],["Commodian","Latin Christian poet"],["Victorinus of Pettau","Bishop; early commentator on Revelation"],["Anatolius of Laodicea","Bishop and scholar"],["Theognostus of Alexandria","Teacher at Alexandria"],["Pierius","Teacher at Alexandria"],["Methodius of Olympus","Bishop and martyr"],["Pamphilus of Caesarea","Scholar and martyr"],["Peter of Alexandria","Bishop of Alexandria and martyr"],["Pope Marcellus I","Bishop of Rome"],["Arnobius","Apologist; Against the Pagans"],["Lactantius","Apologist; Divine Institutes"],["Alban","First British martyr","Saint Alban"],["Gregory the Illuminator","Apostle of Armenia"],["Pope Miltiades","Bishop of Rome"],["Nicholas of Myra","Bishop of Myra"],["Spyridon","Bishop of Trimythous on Cyprus"],["Paphnutius the Confessor","Egyptian bishop at the Council of Nicaea"],["Hosius of Corduba","Bishop of Córdoba at the Council of Nicaea"],["Alexander of Alexandria","Bishop of Alexandria at the Council of Nicaea"],["Eusebius of Caesarea","Bishop and church historian"],["Eustathius of Antioch","Bishop of Antioch; defender of Nicaea"],["James of Nisibis","Bishop of Nisibis"],["Macarius of Jerusalem","Bishop of Jerusalem","Macarius I of Jerusalem"],["Alexander of Constantinople","Bishop of Constantinople"],["Pope Sylvester I","Bishop of Rome"],["Pope Mark","Bishop of Rome"],["Pope Julius I","Bishop of Rome; defended Athanasius"],["Paul of Thebes","Early hermit of Egypt"],["Anthony the Great","Father of desert monasticism"],["Pachomius the Great","Founder of communal monasticism"],["Theodore of Tabennese","Disciple of Pachomius","Theodore the Sanctified"],["Horsiesi","Pachomian abbot"],["Macarius of Egypt","Desert father of Scetis"],["Macarius of Alexandria","Desert father"],["Ammonas","Disciple of Anthony"],["Amoun","Founder of the monks of Nitria","Amoun of Nitria"],["Pambo","Desert father"],["Serapion of Thmuis","Bishop and friend of Athanasius"],["Athanasius of Alexandria","Bishop of Alexandria; On the Incarnation"],["Frumentius","Apostle to Ethiopia"],["Nino","Evangelist of Georgia","Saint Nino"],["Aphrahat","Persian Christian sage"],["Ephrem the Syrian","Deacon and hymn writer"],["Hilary of Poitiers","Bishop; On the Trinity"],["Eusebius of Vercelli","Bishop and defender of Nicaea"],["Phoebadius of Agen","Bishop; wrote against Arianism"],["Gregory of Elvira","Bishop in Spain"],["Juvencus","Poet of the Gospels"],["Marius Victorinus","Rhetorician and convert"],["Cyril of Jerusalem","Bishop; Catechetical Lectures"],["Basil of Caesarea","Bishop and Cappadocian Father"],["Gregory of Nazianzus","Theologian and Cappadocian Father"],["Gregory of Nyssa","Bishop and Cappadocian Father"],["Macrina the Younger","Ascetic and teacher; sister of Basil"],["Peter of Sebaste","Bishop; brother of Basil"],["Amphilochius of Iconium","Bishop of Iconium"],["Meletius of Antioch","Bishop of Antioch"],["Didymus the Blind","Teacher at Alexandria"],["Epiphanius of Salamis","Bishop; the Panarion"],["Optatus","Bishop of Milevis"],["Pacian","Bishop of Barcelona","Pacianus"],["Zeno of Verona","Bishop and preacher"],["Pope Damasus I","Bishop of Rome"],["Martin of Tours","Bishop of Tours"],["Ambrose","Bishop of Milan"],["Simplician","Bishop of Milan; mentor of Augustine"],["Filastrius","Bishop of Brescia"],["Gaudentius of Brescia","Bishop of Brescia"],["Chromatius of Aquileia","Bishop of Aquileia"],["Valerian of Aquileia","Bishop of Aquileia"],["Nicetas of Remesiana","Bishop and hymn writer"],["Victricius of Rouen","Bishop of Rouen"],["Nectarius of Constantinople","Archbishop of Constantinople"],["Flavian I of Antioch","Bishop of Antioch"],["Moses the Black","Desert father"],["Arsenius the Great","Desert father"],["Poemen","Desert father"],["John the Dwarf","Desert father"],["Sisoes the Great","Desert father"],["Agathon of Scetis","Desert father","Abba Agathon"],["Syncletica of Alexandria","Desert mother"],["Sarah of the Desert","Desert mother"],["Hilarion","Hermit of Palestine"],["Jerome","Scholar; translator of the Vulgate"],["Paula of Rome","Scholar and founder of monasteries"],["Marcella","Roman scholar and ascetic"],["Fabiola","Founder of a hospital in Rome"],["Melania the Elder","Ascetic and founder"],["Melania the Younger","Ascetic and founder"],["Olympias the Deaconess","Deaconess of Constantinople"],["Egeria","Pilgrim to the Holy Land","Egeria (pilgrim)"],["Rufinus of Aquileia","Translator and historian"],["John Chrysostom","Archbishop of Constantinople and preacher"],["Augustine of Hippo","Bishop of Hippo; Confessions"],["Monica of Hippo","Mother of Augustine"],["Alypius of Thagaste","Bishop; friend of Augustine"],["Aurelius of Carthage","Bishop of Carthage"],["Possidius","Bishop and biographer of Augustine"],["Evodius of Uzalis","Bishop; friend of Augustine"],["Paulinus of Nola","Bishop and poet"],["Prudentius","Christian poet"],["Sulpicius Severus","Historian and biographer of Martin of Tours"],["Paulinus of Milan","Biographer of Ambrose"],["Pope Siricius","Bishop of Rome"],["Pope Anastasius I","Bishop of Rome"],["Pope Innocent I","Bishop of Rome"],["Pope Boniface I","Bishop of Rome"],["Synesius","Bishop of Ptolemais"],["Nemesius","Bishop of Emesa; On Human Nature"],["Asterius of Amasea","Bishop and preacher"],["Isidore of Pelusium","Monk and letter-writer"],["Nilus of Sinai","Ascetic writer"],["Mark the Ascetic","Monastic writer"],["Palladius of Galatia","Author of the Lausiac History"],["Porphyry of Gaza","Bishop of Gaza"],["Atticus of Constantinople","Archbishop of Constantinople"],["Sisinnius I of Constantinople","Archbishop of Constantinople"],["John Cassian","Monastic writer; the Conferences"],["Honoratus","Founder of Lérins and bishop of Arles"],["Hilary of Arles","Bishop of Arles"],["Vincent of Lérins","Monk; the Commonitorium"],["Eucherius of Lyon","Bishop of Lyon"],["Salonius","Bishop of Geneva"],["Valerian of Cimiez","Bishop and preacher"],["Prosper of Aquitaine","Theologian"],["Paulus Orosius","Historian"],["Quodvultdeus","Bishop of Carthage"],["Arnobius the Younger","Monk and writer"],["Pope Zosimus","Bishop of Rome"],["Pope Celestine I","Bishop of Rome"],["Pope Sixtus III","Bishop of Rome"],["Cyril of Alexandria","Bishop of Alexandria"],["Theodoret","Bishop of Cyrrhus"],["Proclus of Constantinople","Archbishop and preacher"],["Flavian of Constantinople","Archbishop of Constantinople"],["Pope Leo I","Bishop of Rome; the Tome of Leo"],["Peter Chrysologus","Bishop of Ravenna"],["Maximus of Turin","Bishop of Turin"],["Germanus of Auxerre","Bishop of Auxerre"],["Lupus of Troyes","Bishop of Troyes"],["Patrick","Missionary to Ireland","Saint Patrick"],["Salvian","Priest; On the Government of God"],["Basil of Seleucia","Bishop and preacher"],["Hesychius of Jerusalem","Biblical commentator"],["Diadochos of Photiki","Bishop and spiritual writer"],["Anatolius of Constantinople","Archbishop of Constantinople"],["Gennadius of Constantinople","Archbishop of Constantinople","Gennadius I of Constantinople"],["Juvenal of Jerusalem","Bishop of Jerusalem"],["Euthymius the Great","Abbot in Palestine"],["Simeon Stylites","Pillar ascetic of Syria"],["Daniel the Stylite","Pillar ascetic near Constantinople"],["Alexander Akoimetos","Founder of the Sleepless Monks"],["Rabbula","Bishop of Edessa"],["Isaac of Antioch","Syriac poet"],["Balai","Syriac poet"],["Shenoute","Coptic abbot"],["Mesrop Mashtots","Creator of the Armenian alphabet"],["Isaac of Armenia","Catholicos; translator of the Armenian Bible"],["Eznik of Kolb","Armenian theologian"],["Yeghishe","Armenian historian"],["Movses Khorenatsi","Armenian historian"],["Sedulius","Christian poet"],["Sidonius Apollinaris","Bishop and poet"],["Mamertus","Bishop of Vienne"],["Claudianus Mamertus","Theologian"],["Gennadius of Massilia","Priest and historian"],["Remigius","Bishop of Reims","Saint Remigius"],["Genevieve","Patron saint of Paris"],["Severinus of Noricum","Monk and missionary"],["Eugippius","Abbot and biographer of Severinus"],["Victor of Vita","Bishop; historian of the Vandal persecution"],["Pope Simplicius","Bishop of Rome"],["Pope Felix III","Bishop of Rome"],["Pope Gelasius I","Bishop of Rome"],["Pope Symmachus","Bishop of Rome"],["Pope Hormisdas","Bishop of Rome"],["Pope John I","Bishop of Rome; died in prison"],["Avitus of Vienne","Bishop of Vienne"],["Ennodius","Bishop of Pavia"],["Fulgentius of Ruspe","Bishop of Ruspe"],["Fulgentius Ferrandus","Deacon of Carthage"],["Caesarius of Arles","Bishop of Arles and preacher"],["Julianus Pomerius","Teacher of Caesarius"],["Boethius","Philosopher; The Consolation of Philosophy"],["Cassiodorus","Scholar and founder of Vivarium"],["Dionysius Exiguus","Monk; began Anno Domini dating"],["Benedict of Nursia","Abbot; the Rule of Benedict"],["Scholastica","Nun; sister of Benedict"],["Arator","Christian poet"],["Facundus of Hermiane","Bishop of Hermiane"],["Primasius","Bishop of Hadrumetum; commentator on Revelation"],["Verecundus of Junca","Bishop and poet"],["Jacob of Serugh","Syriac poet and bishop"],["Romanos the Melodist","Hymn writer"],["Barsanuphius","Hermit and counselor of Gaza"],["Dorotheus of Gaza","Monastic teacher"],["Procopius of Gaza","Christian rhetorician and commentator"],["Aeneas of Gaza","Christian philosopher"],["Sabbas the Sanctified","Monastic founder in Palestine"],["Theodosius the Cenobiarch","Monastic founder in Palestine"],["Cyril of Scythopolis","Monk and biographer"],["Leontius of Byzantium","Theologian"],["Leontius of Jerusalem","Theologian"],["Ephrem of Antioch","Patriarch of Antioch"],["Anastasius I of Antioch","Patriarch of Antioch"],["Eutychius of Constantinople","Patriarch of Constantinople"],["John the Faster","Patriarch of Constantinople"],["Eulogius of Alexandria","Patriarch of Alexandria"],["Andrew of Caesarea","Commentator on Revelation"],["Evagrius Scholasticus","Church historian"],["Socrates of Constantinople","Church historian"],["Sozomen","Church historian"],["Martin of Braga","Bishop of Braga"],["Leander of Seville","Bishop of Seville"],["Isidore of Seville","Bishop and encyclopedist"],["Braulio of Zaragoza","Bishop of Zaragoza"],["Eugenius of Toledo","Bishop and poet","Eugenius II of Toledo"],["Ildefonsus","Bishop of Toledo"],["Julian of Toledo","Bishop and theologian"],["Fructuosus of Braga","Bishop and monastic founder"],["Taio","Bishop of Zaragoza"],["Valerius of Bierzo","Hermit and writer"],["Apringius of Beja","Commentator on Revelation"],["Gregory of Tours","Bishop and historian"],["Venantius Fortunatus","Poet and bishop"],["Germanus of Paris","Bishop of Paris"],["Radegund","Queen and founder of a monastery"],["Médard","Bishop of Noyon"],["Nicetius of Trier","Bishop of Trier"],["Pope Gregory I","Bishop of Rome; Pastoral Care"],["Augustine of Canterbury","Missionary to England"],["Paulinus of York","Missionary bishop"],["Pope Martin I","Bishop of Rome and martyr"],["Pope Agatho","Bishop of Rome"],["Ninian","Missionary to the Picts"],["Illtud","Welsh teacher"],["David of Wales","Bishop; patron saint of Wales","Saint David"],["Samson of Dol","Bishop"],["Gildas","British monk and writer"],["Kentigern","Bishop in Glasgow"],["Finnian of Clonard","Irish abbot and teacher"],["Ciarán of Clonmacnoise","Irish abbot"],["Brendan","Irish abbot and voyager","Brendan the Navigator"],["Brigid of Kildare","Abbess of Kildare"],["Kevin of Glendalough","Hermit and abbot"],["Comgall","Abbot of Bangor"],["Columba","Missionary to Scotland; founder of Iona"],["Columbanus","Missionary to Europe"],["Gall","Missionary in Switzerland","Saint Gall"],["Jonas of Bobbio","Monk and biographer"],["Fursey","Irish missionary"],["Aidan of Lindisfarne","Missionary bishop"],["Hilda of Whitby","Abbess of Whitby"],["Cædmon","First known English Christian poet"],["Cuthbert","Bishop of Lindisfarne"],["Chad of Mercia","Bishop"],["Cedd","Bishop and missionary"],["Wilfrid","Bishop"],["Theodore of Tarsus","Archbishop of Canterbury"],["Benedict Biscop","Abbot and founder"],["Ceolfrith","Abbot of Wearmouth-Jarrow"],["Æthelthryth","Abbess of Ely"],["John of Beverley","Bishop"],["Aldhelm","Bishop and scholar"],["Adomnán","Abbot of Iona"],["Bede","Monk and historian"],["Willibrord","Missionary to the Frisians"],["Boniface","Missionary to the Germans"],["Leoba","Abbess and missionary"],["Amandus","Missionary bishop"],["Eligius","Bishop of Noyon"],["Audoin","Bishop of Rouen"],["Kilian","Missionary to Franconia"],["John Climacus","Abbot of Sinai; The Ladder of Divine Ascent"],["John Moschus","Monk; The Spiritual Meadow"],["Sophronius of Jerusalem","Patriarch of Jerusalem"],["Modestus of Jerusalem","Patriarch of Jerusalem"],["Maximus the Confessor","Theologian"],["Anastasius of Sinai","Monk and theologian"],["Thalassius the Libyan","Monk and spiritual writer"],["Theodore of Sykeon","Bishop and monk"],["Andrew of Crete","Archbishop and hymn writer"],["Germanus I of Constantinople","Patriarch of Constantinople"],["John of Damascus","Theologian; The Orthodox Faith"],["Cosmas of Maiuma","Bishop and hymn writer"],["Stephen the Sabaite","Monk and hymn writer"],["Isaac of Nineveh","Bishop and spiritual writer"],["Yared","Ethiopian hymn writer","Saint Yared"],["Gregory of Agrigentum","Bishop and commentator"],["Pope Gregory II","Bishop of Rome"],["Pope Gregory III","Bishop of Rome"],["Paul the Deacon","Monk and historian"],["Paulinus II of Aquileia","Patriarch and hymn writer"],["Alcuin","Scholar and teacher"],["Tarasius of Constantinople","Patriarch of Constantinople"],["Theodore the Studite","Abbot of Stoudios"],["Nikephoros I of Constantinople","Patriarch of Constantinople"],["Ansgar","Missionary to Scandinavia"],["Methodios I of Constantinople","Patriarch of Constantinople"],["Cyril the Philosopher","Missionary to the Slavs","Saints Cyril and Methodius"],["Methodius of Thessalonica","Missionary to the Slavs","Saints Cyril and Methodius"]];
 const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -545,8 +578,10 @@ const ICON={
   file:e=>`<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M26 2v10h10" fill="none" stroke="#000" stroke-width="1.2"/><text x="20" y="36" text-anchor="middle" font-family="Times New Roman,serif" font-size="10">${esc(e)}</text></svg>`
 };
 const extOf=n=>((/\.([a-z0-9]{1,5})$/i.exec(n)||[])[1]||"").toUpperCase();
-const icon=x=>x.type==="file"?ICON.file(extOf(x.name)):ICON[x.type](PASTEL[x.color]||"#fff");
-const ORDER={folder:0,page:1,card:2,file:3};
+ICON.pencil=c=>`<svg width="60" height="48" viewBox="0 0 60 48" aria-hidden="true"><g transform="rotate(-35 30 24)" stroke="#000" stroke-width="1.2" stroke-linejoin="round"><rect x="6" y="18" width="38" height="12" fill="${c}"/><path d="M44 18l12 6-12 6z" fill="#fff"/><path d="M52 22v4l4-2z" fill="#000"/><path d="M12 18v12" fill="none"/></g></svg>`;
+ICON.note=()=>`<svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M26 2v10h10" fill="none" stroke="#000" stroke-width="1.2"/><path d="M11 38l1-4 12-12 3 3-12 12z" fill="none" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const icon=x=>x.type==="file"?ICON.file(extOf(x.name)):x.special==="notes"?ICON.pencil(PASTEL[x.color]||"#fff"):ICON[x.type](PASTEL[x.color]||"#fff");
+const ORDER={folder:0,note:1,page:1,card:2,file:3};
 const todayMD=()=>{const d=new Date();return String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let here=null,item=null,draft=null,side="front",armed=null,editing=false;
 
@@ -563,7 +598,7 @@ function drawVault(){
   if(!finding){const t=$("vList").querySelector(".tile.today");if(t)setTimeout(()=>t.scrollIntoView({block:"center"}),0)}
   $("vColors").innerHTML=f?[["",""],...Object.entries(PASTEL)].map(([k,c])=>`<button data-color="${k}" class="${(f.color||"")===k?"on":""}" aria-label="${k||"white"} folder" style="background:${c||"#fff"}"></button>`).join(""):"";
   $("vEmpty").style.display=kids.length?"none":"block";
-  $("vDel").style.visibility=f?"visible":"hidden";disarm();
+  $("vDel").style.visibility=f&&!f.special?"visible":"hidden";disarm();
 }
 function disarm(){armed=null;$("vDel").textContent="Delete folder";$("eDel").textContent="Delete"}
 function arm(btn,key,label){if(armed===key)return true;armed=key;btn.textContent=label;return false}
@@ -670,10 +705,25 @@ function linkify(t){
 let pEditing=false;
 function pageMode(on){
   pEditing=on;$("pText").style.display=on?"block":"none";$("pView").style.display=on?"none":"block";
-  if(!on)$("pView").innerHTML=linkify($("pText").value);else $("pText").focus();
-  $("pEdit").innerHTML=on?"&#10003;":"&#9998;&#65038;";$("pEdit").setAttribute("aria-label",on?"Done editing":"Edit page");
+  if(!on){const t=$("pText").value;$("pView").innerHTML=t.trim()?linkify(t):`<span class="hint">Hold here to write.</span>`}
+  else $("pText").focus();
 }
-$("pEdit").addEventListener("click",()=>pageMode(!pEditing));
+// Press and hold an element to call fn (used to start editing).
+function onHold(el,fn,ms=500){
+  let h=null;
+  el.addEventListener("pointerdown",e=>{if(e.button>0)return;el._held=false;h={x:e.clientX,y:e.clientY,t:setTimeout(()=>{el._held=true;h=null;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}fn(e)},ms)}});
+  el.addEventListener("pointermove",e=>{if(h&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>8){clearTimeout(h.t);h=null}});
+  const stop=()=>{if(h){clearTimeout(h.t);h=null}};
+  el.addEventListener("pointerup",stop);el.addEventListener("pointercancel",stop);
+  el.addEventListener("contextmenu",e=>e.preventDefault());
+  el.addEventListener("click",e=>{if(el._held){el._held=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+}
+const autosave=()=>{if(!item)return;grab();Object.assign(item,draft);saveV()};
+onHold($("pView"),()=>pageMode(true));
+$("pText").addEventListener("input",autosave);
+$("pText").addEventListener("blur",()=>{autosave();if(pEditing)pageMode(false)});
+$("eName").addEventListener("input",autosave);
+$("eFolder").addEventListener("change",autosave);
 $("pView").addEventListener("click",e=>{
   const a=e.target.closest("a[data-b]");if(!a)return;e.preventDefault();
   commit();$("edit").classList.remove("open");$("vault").classList.remove("open");document.body.style.overflow="";
@@ -721,31 +771,31 @@ function openEdit(x){
   item=x;draft={...x};side="front";
   $("eName").value=x.name;
   const isCard=x.type==="card";
-  const isPage=x.type==="page",isFile=x.type==="file";
-  $("cWrap").style.display=isCard?"flex":"none";$("fWrap").style.display=isFile?"block":"none";$("pEdit").style.display=isPage?"":"none";
+  const isPage=x.type==="page"||x.type==="note",isFile=x.type==="file";
+  $("cWrap").style.display=isCard?"flex":"none";$("fWrap").style.display=isFile?"block":"none";
   if(isCard){showSide();setEditing(false);if(!x.front&&!x.back)setEditing(true)}
   if(isPage){$("pText").value=x.text||"";pageMode(!(x.text||"").trim())}else{$("pText").style.display="none";$("pView").style.display="none"}
   if(isFile)showFile(x);
   $("eFolder").innerHTML=`<option value="">Vault</option>`+V.filter(f=>f.type==="folder").map(f=>`<option value="${f.id}">${esc(path(f))}</option>`).join("");
   $("eFolder").value=x.parent||"";
-  $("eSave").textContent="Save";disarm();
+  disarm();
   $("edit").classList.add("open");
 }
-function showSide(){$("card").classList.toggle("back",side==="back");$("cText").value=draft[side]||""}
+function showSide(){$("card").classList.toggle("back",side==="back");$("cText").value=draft[side]||"";$("cText").placeholder=editing?"":"Hold to write"}
 function setEditing(on){
-  editing=on;$("card").classList.toggle("editing",on);$("cText").readOnly=!on;
-  $("cEdit").innerHTML=on?"&#10003;":"&#9998;&#65038;";$("cEdit").setAttribute("aria-label",on?"Done editing":"Edit card");
+  editing=on;$("card").classList.toggle("editing",on);$("cText").readOnly=!on;$("cText").placeholder=on?"":"Hold to write";
   if(on)$("cText").focus();else draft[side]=$("cText").value;
 }
-$("cEdit").addEventListener("click",()=>setEditing(!editing));
+onHold($("card"),()=>setEditing(true));
+$("cText").addEventListener("input",autosave);
+$("cText").addEventListener("blur",()=>{if(editing){setEditing(false);autosave()}});
 function grab(){
   draft.name=$("eName").value.trim()||item.name;
   draft.parent=$("eFolder").value||null;
-  if(item.type==="card")draft[side]=$("cText").value;else if(item.type==="page")draft.text=$("pText").value;
+  if(item.type==="card")draft[side]=$("cText").value;else if(item.type==="page"||item.type==="note")draft.text=$("pText").value;
 }
 function commit(){grab();Object.assign(item,draft);saveV()}
-function closeEdit(){commit();$("edit").classList.remove("open");drawVault()}
-$("eSave").addEventListener("click",()=>{commit();$("eSave").textContent="Saved";setTimeout(()=>$("eSave").textContent="Save",1200)});
+function closeEdit(){commit();item=null;$("edit").classList.remove("open");drawVault();if($("cards").classList.contains("open"))drawCards()}
 $("eBack").addEventListener("click",closeEdit);
 $("card").addEventListener("keydown",e=>{if(!editing&&(e.key==="Enter"||e.key===" ")){e.preventDefault();$("card").click()}});
 $("card").addEventListener("click",()=>{
@@ -760,7 +810,7 @@ $("card").addEventListener("click",()=>{
 $("eDel").addEventListener("click",()=>{
   if(!arm($("eDel"),"i","Tap again to delete"))return;
   if(item.type==="file")blobDel(item.id);
-  V=V.filter(x=>x.id!==item.id);saveV();$("edit").classList.remove("open");drawVault();
+  V=V.filter(x=>x.id!==item.id);saveV();if($("cards").classList.contains("open"))setTimeout(drawCards,0);$("edit").classList.remove("open");drawVault();
 });
 
 // ---------- Verse selection ----------
@@ -768,7 +818,7 @@ const WD={};
 const slugB=b=>b.toLowerCase().replace(/ /g,"-");
 let selEl=null;
 let sel=null,tool=null;
-let selWord=null,lastCardTap=0;
+let selWord=null,lastCardTap=0,cardHint=null;
 function closeVerse(){if(selEl)selEl.classList.remove("sel");if(selWord)selWord.classList.remove("on");selEl=null;selWord=null;sel=null;setTool(null);$("vp").classList.remove("open")}
 function pickWord(wd){
   if(selWord)selWord.classList.remove("on");
@@ -789,11 +839,11 @@ function setTool(t){
   else if(t==="hl")$("vpBody").innerHTML=`<div class="swatches">${Object.entries(PASTEL).map(([k,c])=>`<button data-h="${k}" aria-label="${k}" style="background:${c}"></button>`).join("")}<button data-h="" aria-label="No highlight" style="background:linear-gradient(135deg,#fff 47%,#000 47%,#000 53%,#fff 53%)"></button></div>`;
   else if(t==="note"){
     $("vpBody").innerHTML=`<textarea id="vNote" aria-label="Note on this verse" placeholder="Write a note"></textarea>`;
-    $("vpBody").insertAdjacentHTML("beforeend",`<p class="src">Saved in the Vault as a page.</p>`);
-    const k=sel.key;let pg=V.find(x=>x.type==="page"&&x.ref===k);$("vNote").value=pg?.text||"";
+    $("vpBody").insertAdjacentHTML("beforeend",`<p class="src">Saved automatically in Notes in the Vault.</p>`);
+    const k=sel.key;let pg=V.find(x=>x.type==="note"&&x.ref===k);$("vNote").value=pg?.text||"";
     $("vNote").addEventListener("input",e=>{
       const s=e.target.value;
-      if(s.trim()){if(!pg||!V.includes(pg)){pg=V.find(x=>x.type==="page"&&x.ref===k)||{id:uid(),type:"page",parent:null,name:k,ref:k,text:""};if(!V.includes(pg))V.push(pg)}pg.text=s}
+      if(s.trim()){if(!pg||!V.includes(pg)){pg=V.find(x=>x.type==="note"&&x.ref===k)||{id:uid(),type:"note",parent:notesFolder().id,name:k,ref:k,text:""};if(!V.includes(pg))V.push(pg)}pg.text=s}
       else if(pg){V=V.filter(x=>x!==pg);pg=null}
       saveV();
     });
@@ -864,7 +914,7 @@ function openVerse(el){
   if(selEl===el)return closeVerse();
   if(selEl)selEl.classList.remove("sel");
   selEl=el;el.classList.add("sel");
-  const c=+el.closest("section").dataset.c,v=el.dataset.v,b=book;
+  const c=+el.closest("[data-c]").dataset.c,v=el.dataset.v,b=el.closest(".rch")?.dataset.book||book;
   if(selWord)selWord.classList.remove("on");selWord=null;
   sel={b,c,v,el,key:`${b} ${c}:${v}`};
   $("vpRef").textContent=sel.key;
@@ -911,19 +961,21 @@ async function showWords(){
   `<p class="src">Source: STEPBible.org, Tyndale House Cambridge, ${src}. CC BY 4.0.</p>`;
   $("vpBody").scrollTop=0;
 }
-$("reader").addEventListener("click",e=>{
+function verseTap(e){
   const el=e.target.closest(".v");if(!el)return;
   const wd=e.target.closest(".wd");
   if(selEl===el&&wd)return pickWord(wd===selWord?null:wd);
   openVerse(el);
-});
+}
+$("reader").addEventListener("click",verseTap);
 $("vpClose").addEventListener("click",closeVerse);
 $("vpTools").addEventListener("click",e=>{
   const t=e.target.closest("button")?.dataset.tool;if(!t)return;
   if(t==="card"){
     const now=Date.now();
     if(lastCardTap<0&&now+lastCardTap<450)return;
-    if(tool==="card"&&lastCardTap>0&&now-lastCardTap<450){lastCardTap=-now;makeCard()}else{lastCardTap=now;setTool("card")}
+    if(lastCardTap>0&&now-lastCardTap<450){lastCardTap=-now;clearTimeout(cardHint);$("vpRef").textContent=sel.key;setTool("card");makeCard()}
+    else{lastCardTap=now;clearTimeout(cardHint);$("vpRef").textContent="Tap twice to make a flash card";cardHint=setTimeout(()=>{if(sel)$("vpRef").textContent=sel.key},1600)}
     return;
   }
   setTool(tool===t?null:t);
@@ -956,7 +1008,7 @@ function streak(){
 const habitById=id=>HB.habits.find(h=>h.id===id);
 function findBlock(id){for(const h of HB.habits){const i=h.blocks.findIndex(b=>b.id===id);if(i>=0)return{h,i,b:h.blocks[i]}}return null}
 function passage(s){return `${s.book} ${s.chapter}${s.to>s.chapter?"\u2013"+s.to:""}`}
-function blockText(b){const s=b.show||{};return s.type==="text"?(s.text||"").split("\n")[0]:s.type==="scripture"?passage(s):s.type==="daily"?DAILY_NAMES[s.kind]||"":""}
+function blockText(b){if(b.name)return b.name;const s=b.show||{};return s.type==="text"?(s.text||"").split("\n")[0]:s.type==="scripture"?passage(s):s.type==="daily"?DAILY_NAMES[s.kind]||"":""}
 function todayPage(kind){const f=V.find(x=>x.type==="folder"&&x.daily===kind),d=todayMD();return f?V.find(x=>x.parent===f.id&&x.day===d):null}
 function openHabits(){$("habits").classList.add("open");document.body.style.overflow="hidden";drawHabits()}
 function closeHabits(){$("habits").classList.remove("open");document.body.style.overflow=""}
@@ -964,9 +1016,8 @@ function drawHabits(){
   $("hDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
   const doneIds=HB.done[dayKey()]?.ids||[];
   $("hList").innerHTML=HB.habits.map(h=>`<div class="hab" data-h="${h.id}">
-    <div class="hh"><input class="hn" value="${esc(h.name||"")}" placeholder="Habit name" aria-label="Habit name"><span class="hd" aria-label="${doneIds.includes(h.id)?"Done today":""}">${doneIds.includes(h.id)?"&#10003;":""}</span>${h.blocks.length?`<button class="hs" data-act="start">Start</button>`:""}</div>
-    <div class="bl">${h.blocks.map(b=>`<button class="blk2" data-b="${b.id}" aria-label="Block${blockText(b)?": "+esc(blockText(b)):""}"><span>${esc(blockText(b))}</span><span class="b2">${b.timer?b.timer+" min":""}</span></button>`).join("")}</div>
-    <div class="hf"><button data-act="add" aria-label="Add a block">+</button><button data-act="delh">Delete habit</button></div>
+    <div class="hh"><input class="hn" value="${esc(h.name||"")}" placeholder="Habit name" aria-label="Habit name">${h.blocks.length?`<button class="hs" data-act="start">Start</button>`:""}</div>
+    <div class="bl">${h.blocks.length?h.blocks.map(b=>`<button class="blk2" data-b="${b.id}" aria-label="Block${blockText(b)?": "+esc(blockText(b)):""}"><span>${esc(blockText(b))}</span><span class="b2">${b.timer?b.timer+" min":""}</span></button>`).join(""):`<p class="none">Hold the name to add a block.</p>`}</div>
   </div>`).join("");
   $("hEmpty").style.display=HB.habits.length?"none":"block";
   const n=streak();$("hStreak").textContent=n?`Streak: ${n} day${n===1?"":"s"}`:"";
@@ -976,19 +1027,59 @@ $("hNew").addEventListener("click",()=>{
   HB.habits.push({id:uid(),name:"",blocks:[{id:uid(),timer:0,show:{}}]});saveHB();drawHabits();
   const last=$("hList").lastElementChild;last.scrollIntoView({block:"nearest"});last.querySelector(".hn").focus();
 });
-let hArmed=null;
+// Small menu shown on hold
+function closePop(){$("pop").classList.remove("open");$("pop").innerHTML=""}
+function showPop(anchor,items){
+  const pop=$("pop");
+  pop.innerHTML=items.map((it,i)=>`<button data-i="${i}">${esc(it[0])}</button>`).join("");
+  pop._items=items;pop.classList.add("open");
+  const r=anchor.getBoundingClientRect(),w=pop.offsetWidth,hgt=pop.offsetHeight;
+  pop.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";
+  pop.style.top=(r.bottom+6+hgt>innerHeight?Math.max(8,r.top-hgt-6):r.bottom+6)+"px";
+}
+function popInput(value,placeholder,onInput){
+  const pop=$("pop");pop.innerHTML=`<input id="popIn" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}">`;
+  const i=$("popIn");i.value=value;i.focus();i.select();
+  i.addEventListener("input",()=>onInput(i.value));
+  i.addEventListener("keydown",e=>{if(e.key==="Enter"){closePop();drawHabits()}});
+}
+$("pop").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-i]");if(!b)return;
+  const keep=$("pop")._items[+b.dataset.i][1](b);
+  if(!keep)closePop();
+});
+document.addEventListener("pointerdown",e=>{if($("pop").classList.contains("open")&&!$("pop").contains(e.target)){const wasInput=!!$("popIn");closePop();if(wasInput)drawHabits()}},true);
+function confirmItem(label,fn){let armed=false;return[label,btn=>{if(!armed){armed=true;btn.textContent="Tap again to delete";return true}fn()}]}
+function habitMenu(h,anchor){
+  showPop(anchor,[
+    ["Add a block",()=>{h.blocks.push({id:uid(),timer:0,show:{}});saveHB();drawHabits()}],
+    confirmItem("Delete habit",()=>{HB.habits=HB.habits.filter(x=>x!==h);saveHB();drawHabits()})
+  ]);
+}
+function blockMenu(id,anchor){
+  const f=findBlock(id);if(!f)return;
+  showPop(anchor,[
+    ["Rename block",()=>{popInput(f.b.name||"","Block name",v=>{f.b.name=v.trim();saveHB()});return true}],
+    confirmItem("Delete block",()=>{f.h.blocks.splice(f.i,1);saveHB();drawHabits()})
+  ]);
+}
 $("hList").addEventListener("click",e=>{
   if(bsuppress){bsuppress=false;return}
   const blk=e.target.closest(".blk2");if(blk)return openBlock(blk.dataset.b);
   const btn=e.target.closest("button[data-act]");if(!btn)return;
-  const h=habitById(btn.closest(".hab").dataset.h),act=btn.dataset.act;
-  if(act==="add"){h.blocks.push({id:uid(),timer:0,show:{}});saveHB();drawHabits()}
-  else if(act==="start")startHabit(h);
-  else if(act==="delh"){
-    if(hArmed!==h.id){hArmed=h.id;btn.textContent="Tap again to delete";return}
-    HB.habits=HB.habits.filter(x=>x!==h);hArmed=null;saveHB();drawHabits();
-  }
+  if(btn.dataset.act==="start")startHabit(habitById(btn.closest(".hab").dataset.h));
 });
+// Hold a habit name for its menu
+let nameHold=null;
+$("hList").addEventListener("pointerdown",e=>{
+  const n=e.target.closest(".hn");if(!n||e.button>0)return;
+  nameHold={n,x:e.clientX,y:e.clientY,held:false};
+  nameHold.t=setTimeout(()=>{nameHold.held=true;n.blur();try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}habitMenu(habitById(n.closest(".hab").dataset.h),n)},500);
+});
+$("hList").addEventListener("pointermove",e=>{if(nameHold&&!nameHold.held&&Math.hypot(e.clientX-nameHold.x,e.clientY-nameHold.y)>8){clearTimeout(nameHold.t);nameHold=null}});
+$("hList").addEventListener("pointerup",()=>{if(nameHold&&!nameHold.held){clearTimeout(nameHold.t);nameHold=null}});
+$("hList").addEventListener("touchend",e=>{if(nameHold&&nameHold.held){e.preventDefault();nameHold=null}});
+$("hList").addEventListener("mouseup",e=>{if(nameHold&&nameHold.held){e.preventDefault();nameHold=null}});
 $("hList").addEventListener("input",e=>{
   if(!e.target.classList.contains("hn"))return;
   habitById(e.target.closest(".hab").dataset.h).name=e.target.value;saveHB();
@@ -1018,6 +1109,7 @@ function bStart(){
 function bMove(x,y){bdrag.g.style.left=(x-bdrag.dx)+"px";bdrag.g.style.top=(y-bdrag.dy)+"px";bdrag.t=bTarget(x,y);bMark(bdrag.t)}
 function bEnd(ok){
   if(!bdrag)return;clearTimeout(bdrag.timer);
+  if(!bdrag.on&&bdrag.held&&ok){const id=bdrag.id,el=bdrag.el;bdrag=null;bsuppress=true;setTimeout(()=>bsuppress=false,400);blockMenu(id,el);return}
   if(bdrag.on){
     const t=ok?bdrag.t:null;bMark(null);bdrag.g.remove();bdrag.el.classList.remove("dragging");
     bsuppress=true;setTimeout(()=>bsuppress=false,400);
@@ -1036,21 +1128,21 @@ function bEnd(ok){
 }
 $("hList").addEventListener("pointerdown",e=>{
   const el=e.target.closest(".blk2");if(!el||e.button>0)return;
-  bdrag={el,id:el.dataset.b,x:e.clientX,y:e.clientY,mouse:e.pointerType==="mouse",on:false};
-  if(!bdrag.mouse)bdrag.timer=setTimeout(bStart,350);
+  bdrag={el,id:el.dataset.b,x:e.clientX,y:e.clientY,mouse:e.pointerType==="mouse",on:false,held:false};
+  bdrag.timer=setTimeout(()=>{if(bdrag&&!bdrag.on){bdrag.held=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}}},450);
 });
 addEventListener("pointermove",e=>{
   if(!bdrag)return;
   if(!bdrag.on){
     if(Math.hypot(e.clientX-bdrag.x,e.clientY-bdrag.y)<7)return;
-    if(bdrag.mouse)bStart();else{clearTimeout(bdrag.timer);bdrag=null}
+    if(bdrag.mouse||bdrag.held)bStart();else{clearTimeout(bdrag.timer);bdrag=null}
     return;
   }
   bMove(e.clientX,e.clientY);
 });
 addEventListener("pointerup",()=>bEnd(true));
 addEventListener("pointercancel",()=>bEnd(false));
-document.addEventListener("touchmove",e=>{if(bdrag&&bdrag.on)e.preventDefault()},{passive:false});
+document.addEventListener("touchmove",e=>{if(bdrag&&(bdrag.on||bdrag.held))e.preventDefault()},{passive:false});
 $("hList").addEventListener("contextmenu",e=>{if(e.target.closest(".blk2"))e.preventDefault()});
 
 // Block settings
@@ -1058,7 +1150,7 @@ const TIMERS=[0,1,2,3,5,10,15,20,30,45,60];
 $("bTimer").innerHTML=TIMERS.map(m=>`<option value="${m}">${m?m+" min":"No timer"}</option>`).join("");
 let curB=null,bArmed=false;
 function openBlock(id){
-  const f=findBlock(id);if(!f)return;curB=f.b;bArmed=false;$("bDel").textContent="Delete block";
+  const f=findBlock(id);if(!f)return;curB=f.b;
   $("bTimer").value=String(curB.timer||0);$("bShow").value=curB.show?.type==="daily"?"daily-"+curB.show.kind:curB.show?.type||"";drawFields();
   $("bSheet").classList.add("open");
 }
@@ -1090,10 +1182,6 @@ $("bFields").addEventListener("change",e=>{
   saveHB();drawFields();
 });
 $("bClose").addEventListener("click",closeBlock);
-$("bDel").addEventListener("click",()=>{
-  if(!bArmed){bArmed=true;$("bDel").textContent="Tap again to delete";return}
-  const f=findBlock(curB.id);if(f){f.h.blocks.splice(f.i,1);saveHB()}closeBlock();
-});
 
 // Running a habit: one block at a time, with its timer.
 let run=null;
@@ -1111,8 +1199,9 @@ function tickOn(){
   },1000);
   $("rPlay").textContent="Pause";
 }
+$("rBody").addEventListener("click",verseTap);
 async function showStep(){
-  stopTick();
+  stopTick();closeVerse();
   const {h,i}=run,b=h.blocks[i],s=b.show||{},n=h.blocks.length;
   $("rTitle").textContent=h.name||"Habit";$("rStep").textContent=`${i+1} / ${n}`;
   $("rNext").textContent=i<n-1?"Next":"Finish";
@@ -1140,7 +1229,7 @@ async function renderPassages(list,head,h,i){
   try{
     for(const p of list)for(let c=p.from;c<=p.to;c++){
       const v=await getChapter(p.book,c);
-      html+=`<h2>${esc(p.book)} ${c}</h2><p>${v.map((t,j)=>`<sup>${j+1}</sup>${esc(t)} `).join("")}</p>`;
+      html+=`<div class="rch" data-book="${esc(p.book)}" data-c="${c}"><h2>${esc(p.book)} ${c}</h2><p>${verseHTML(p.book,c,v)}</p></div>`;
     }
     html+=`<p class="src">Scripture quotations are from the ESV\u00AE Bible, \u00A9 2001 by Crossway. Used by permission.</p>`;
   }catch(e){
@@ -1156,9 +1245,87 @@ $("rNext").addEventListener("click",()=>{
   r.ids=r.ids.filter(id=>HB.habits.some(h=>h.id===id));r.total=HB.habits.filter(h=>h.blocks.length).length;
   saveHB();closeRun();
 });
-function closeRun(){stopTick();run=null;$("run").classList.remove("open");drawHabits()}
+function closeRun(){stopTick();closeVerse();run=null;$("run").classList.remove("open");drawHabits()}
 $("rClose").addEventListener("click",closeRun);
 addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("bSheet").classList.contains("open"))closeBlock();else if(run)closeRun()});
+
+// ---------- Flash cards: study and memorize ----------
+let fcMode="list",fcQueue=[],fcCur=null,fcSide="front",fcLevel=0;
+const allCards=()=>V.filter(x=>x.type==="card").sort((a,b)=>a.name.localeCompare(b.name));
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dayKey(d)};
+function openCards(){fcMode="list";$("cards").classList.add("open");document.body.style.overflow="hidden";drawCards()}
+function closeCards(){$("cards").classList.remove("open");document.body.style.overflow=""}
+function cardTiles(list){return `<div class="fcgrid">${list.map(x=>`<button class="tile" data-id="${x.id}" data-type="card"><span class="ic">${ICON.card()}</span><span class="nm">${esc(x.name)}</span></button>`).join("")}</div>`}
+function drawCards(){
+  const cards=allCards(),due=cards.filter(c=>(c.due||"")<=dayKey()).length;
+  $("fcFoot").style.display="none";$("fcNew").style.visibility=fcMode==="list"?"visible":"hidden";
+  if(fcMode==="list"){
+    $("fcTitle").textContent="Flash cards";
+    $("fcBody").innerHTML=cards.length?`<div class="fcmodes"><button data-m="study">Study${due?` (${due})`:""}</button><button data-m="pick">Memorize</button></div>`+cardTiles(cards):`<p class="fcmsg">No flash cards yet. Tap + to make one, or tap a verse and double-tap the card icon.</p>`;
+  }else if(fcMode==="pick"){
+    $("fcTitle").textContent="Choose a card to memorize";
+    $("fcBody").innerHTML=cardTiles(cards);
+  }else if(fcMode==="study")drawStudy();
+  else if(fcMode==="memo")drawMemo();
+}
+function startStudy(all){
+  const today=dayKey();
+  fcQueue=allCards().filter(c=>all||(c.due||"")<=today).sort((a,b)=>(a.box||0)-(b.box||0));
+  fcMode="study";fcSide="front";drawCards();
+}
+function drawStudy(){
+  const c=fcQueue[0];
+  if(!c){
+    $("fcTitle").textContent="Study";
+    $("fcBody").innerHTML=`<p class="fcmsg">You're done for today.</p><div class="fcmodes"><button data-m="studyall">Study all cards anyway</button></div>`;
+    return;
+  }
+  $("fcTitle").textContent=`${fcQueue.length} left`;
+  $("fcBody").innerHTML=`<div class="scard${fcSide==="back"?" back":""}" id="sCard" role="button" tabindex="0" aria-label="Flash card. Tap to turn over.">${esc((fcSide==="front"?c.front:c.back)||"")}</div>`;
+  $("fcFoot").style.display="flex";
+  $("fcFoot").innerHTML=`<button data-g="again">Again</button><button data-g="got">Got it</button>`;
+}
+function drawMemo(){
+  const c=fcCur;if(!c){fcMode="list";return drawCards()}
+  $("fcTitle").textContent="Memorize";
+  const words=String(c.back||"").split(/\s+/).filter(Boolean);
+  const html=words.map((w,i)=>{
+    const hide=fcLevel>=4||(fcLevel===1&&i%4===3)||(fcLevel===2&&i%2===1);
+    if(fcLevel===3)return `<span class="mw" data-i="${i}">${esc(w[0])}<span class="h2">${esc(w.slice(1))}</span></span>`;
+    return hide?`<span class="mw h1" data-i="${i}">${esc(w)}</span>`:`<span class="mw">${esc(w)}</span>`;
+  }).join(" ");
+  $("fcBody").innerHTML=`<p class="mref">${esc(c.front||c.name)}</p><p class="mtext">${html||`<span class="hint">This card has nothing on its back yet.</span>`}</p>`;
+  $("fcFoot").style.display="flex";
+  $("fcFoot").innerHTML=`<button data-l="-1"${fcLevel?"":" disabled"}>Show more</button><span>${fcLevel+1} / 5</span><button data-l="1"${fcLevel<4?"":" disabled"}>Hide more</button>`;
+}
+$("fcBody").addEventListener("click",e=>{
+  const m=e.target.closest("button[data-m]");
+  if(m){const k=m.dataset.m;if(k==="study")startStudy(false);else if(k==="studyall")startStudy(true);else{fcMode="pick";drawCards()}return}
+  const t=e.target.closest(".tile");
+  if(t){const x=byId(t.dataset.id);if(!x)return;if(fcMode==="pick"){fcCur=x;fcLevel=0;fcMode="memo";drawCards()}else openEdit(x);return}
+  if(e.target.closest("#sCard")){
+    const card=$("sCard"),swap=()=>{fcSide=fcSide==="front"?"back":"front";drawStudy()};
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches||!card.animate)return swap();
+    card.animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}],{duration:140,easing:"ease-in"}).onfinish=()=>{swap();$("sCard").animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:140,easing:"ease-out"})};
+    return;
+  }
+  const w=e.target.closest(".mw[data-i]");if(w)w.classList.toggle("rev");
+});
+$("fcBody").addEventListener("keydown",e=>{if(e.target.id==="sCard"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.target.click()}});
+$("fcFoot").addEventListener("click",e=>{
+  const g=e.target.closest("button[data-g]");
+  if(g&&fcQueue[0]){
+    const c=fcQueue.shift();
+    if(g.dataset.g==="got"){c.box=Math.min((c.box||0)+1,6);c.due=addDays([1,2,4,8,16,32][c.box-1])}
+    else{c.box=0;c.due=dayKey();fcQueue.push(c)}
+    saveV();fcSide="front";drawStudy();return;
+  }
+  const l=e.target.closest("button[data-l]");
+  if(l&&!l.disabled){fcLevel=Math.max(0,Math.min(4,fcLevel+ +l.dataset.l));drawMemo()}
+});
+$("fcBack").addEventListener("click",()=>{if(fcMode==="list")closeCards();else{fcMode=fcMode==="memo"?"pick":"list";drawCards()}});
+$("fcNew").addEventListener("click",()=>{const x={id:uid(),type:"card",parent:null,name:"Untitled card",front:"",back:""};V.push(x);saveV();drawCards();openEdit(x)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("cards").classList.contains("open")&&!$("edit").classList.contains("open"))$("fcBack").click()});
 
 // ---------- Profile ----------
 let PF={name:"",remind:false,time:"07:00",last:""};try{PF=Object.assign(PF,JSON.parse(localStorage.getItem("profile")||"{}"))}catch(e){}
@@ -1174,7 +1341,7 @@ function drawProfile(){
     :Notification.permission==="denied"?"Notifications are blocked for this site in your browser settings."
     :PF.remind?"The reminder appears at this time while the app is open.":"";
   const daysDone=Object.keys(HB.done).filter(dayDone).length,n=streak();
-  const rows=[["Chapters opened",Object.keys(READ).length],["Verses highlighted",Object.keys(H).length],["Verse notes",V.filter(x=>x.type==="page"&&x.ref).length],["Flash cards",V.filter(x=>x.type==="card").length],["Habit streak",`${n} day${n===1?"":"s"}`],["Days all habits done",daysDone]];
+  const rows=[["Chapters opened",Object.keys(READ).length],["Verses highlighted",Object.keys(H).length],["Verse notes",V.filter(x=>x.type==="note").length],["Flash cards",V.filter(x=>x.type==="card").length],["Habit streak",`${n} day${n===1?"":"s"}`],["Days all habits done",daysDone]];
   $("pStats").innerHTML=rows.map(([a,b])=>`<div class="prow"><span>${a}</span><span>${b}</span></div>`).join("");
 }
 $("pBack").addEventListener("click",closeProfile);
