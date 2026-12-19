@@ -102,12 +102,19 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 .hab .none{font-style:italic;font-size:15px}
 .fcmodes{display:flex;justify-content:center;gap:30px;padding:4px 0 16px}
 .fcmodes button{min-height:44px;font-size:18px;text-decoration:underline;text-underline-offset:4px}
+.outzone{display:none;border:1px solid var(--ink);text-align:center;padding:14px;margin:4px 0 10px;font-style:italic}
+.outzone.show{display:block}
+.outzone.drop,.tile.drop{background:var(--sel)}
+.tile.ins-l{box-shadow:-3px 0 0 var(--ink)}
+.tile.ins-r{box-shadow:3px 0 0 var(--ink)}
+.prow{flex-wrap:wrap}
 .fclabel{font-style:italic;font-size:15px;padding:10px 0 4px}
 .fccount{text-align:center;font-style:italic;font-size:15px;padding-top:10px}
 .legend{font-size:13px;font-style:italic;text-align:center;padding-top:22px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
 .legend .dot{width:12px;height:12px}
 .fcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 6px}
-.scard{border:1px solid var(--ink);width:100%;max-width:520px;aspect-ratio:5/3;margin:16px auto 0;display:flex;align-items:center;justify-content:center;padding:14px 18px;text-align:center;font-size:21px;line-height:1.5;background:var(--bg);cursor:pointer;overflow:auto;white-space:pre-wrap;-webkit-user-select:none;user-select:none}
+.scard{border:1px solid var(--ink);width:100%;max-width:520px;aspect-ratio:5/3;margin:16px auto 0;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 18px;text-align:center;font-size:21px;line-height:1.5;background:var(--bg);cursor:pointer;-webkit-user-select:none;user-select:none}
+.sct{margin:auto 0;white-space:pre-wrap}
 .scard.back{background:var(--soft)}
 .fcmsg{font-style:italic;text-align:center;padding:30px 0 10px}
 .mref{text-align:center;font-style:italic;padding:16px 0 10px}
@@ -223,7 +230,9 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 .cprof{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;max-width:520px;margin-top:10px;font-size:15px;font-style:italic}
 .seg{display:flex;gap:2px;font-style:normal}
 .seg button{min-height:40px;min-width:40px;padding:0 8px;font-size:16px;display:flex;align-items:center;justify-content:center}
-.seg button.on{text-decoration:underline;text-underline-offset:4px;outline:1px solid var(--ink)}
+.seg button.on{text-decoration:underline;text-underline-offset:4px}
+#cMan button.on{outline:1px solid var(--ink)}
+.prow .seg{margin-left:auto}
 .dot{display:inline-block;width:18px;height:18px;border-radius:50%}
 #cText::placeholder{font-style:italic;color:var(--mute)}
 #card.editing{cursor:auto}
@@ -281,7 +290,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <div id="vFind">
     <input id="vSearch" type="search" placeholder="Search" aria-label="Search the vault" autocomplete="off" spellcheck="false">
   </div>
-  <div class="vbody"><div id="vSetBar"></div><div id="vList"></div><p id="vEmpty">Empty</p></div>
+  <div class="vbody"><div id="vSetBar"></div><div id="vOut" class="outzone">Drop here to move it out</div><div id="vList"></div><p id="vEmpty">Empty</p></div>
   <div class="foot"><span id="vColors"></span><button id="vDel">Delete folder</button></div>
 </div>
 <div id="edit" class="view" role="dialog" aria-label="Edit">
@@ -319,7 +328,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
     <label for="bTimer">Timer</label>
     <select id="bTimer"></select>
     <label for="bShow">Shows when active</label>
-    <select id="bShow"><option value="">Nothing</option><option value="text">Text</option><option value="scripture">Scripture passage</option><option value="daily-bible">Today's Bible in a year reading</option><option value="daily-utmost">Today's My Utmost for His Highest</option><option value="daily-fathers">Today's Church Father</option></select>
+    <select id="bShow"><option value="">Nothing</option><option value="text">Text</option><option value="scripture">Scripture passage</option><option value="daily-bible">Today's Bible in a year reading</option><option value="daily-utmost">Today's My Utmost for His Highest</option><option value="daily-fathers">Today's Church Father</option><option value="flash">Daily flash card study</option></select>
     <div id="bFields"></div>
   </div>
 </div>
@@ -334,6 +343,11 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
     <h3 style="margin-top:6px">Appearance</h3>
     <div class="prow"><span>Theme</span><div class="seg" data-k="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="auto">Device</button></div></div>
     <div class="prow"><span>Reading text</span><div class="seg" data-k="size"><button data-v="s" style="font-size:14px" aria-label="Small">A</button><button data-v="m" style="font-size:17px" aria-label="Medium">A</button><button data-v="l" style="font-size:20px" aria-label="Large">A</button><button data-v="xl" style="font-size:24px" aria-label="Extra large">A</button></div></div>
+    <h3>Flash cards</h3>
+    <div class="prow"><span>Cards fade to red</span><div class="seg" data-k="fcFade"><button data-v="slow">Slowly</button><button data-v="n">Normal</button><button data-v="fast">Quickly</button></div></div>
+    <div class="prow"><span>Time between reviews</span><div class="seg" data-k="fcSpace"><button data-v="short">Shorter</button><button data-v="n">Normal</button><button data-v="long">Longer</button></div></div>
+    <div class="prow"><span>Daily study uses</span><div class="seg" data-k="fcPick"><button data-v="due">Due cards</button><button data-v="weak">Weakest</button><button data-v="all">All</button></div></div>
+    <div class="prow"><span>Cards per day</span><div class="seg" data-k="fcLimit"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="0">All</button></div></div>
     <div id="pStats"></div>
   </div>
 </div>
@@ -632,7 +646,7 @@ function drawVault(){
   $("vTitle").value=f?f.name:"Vault";$("vTitle").readOnly=!f;
   $("vAdd").classList.remove("open");
   const q=$("vSearch").value.trim().toLowerCase(),finding=!!(q||filt),tmd=todayMD();
-  const kids=V.filter(x=>finding?(!filt||x.type===filt)&&(!q||x.name.toLowerCase().includes(q)):x.parent===here).sort((a,b)=>ORDER[a.type]-ORDER[b.type]||(a.day&&b.day?a.day.localeCompare(b.day):a.name.localeCompare(b.name)));
+  const kids=V.filter(x=>finding?(!filt||x.type===filt)&&(!q||x.name.toLowerCase().includes(q)):x.parent===here).sort((a,b)=>(finding?0:(a.ord??1e9)-(b.ord??1e9))||ORDER[a.type]-ORDER[b.type]||(a.day&&b.day?a.day.localeCompare(b.day):a.name.localeCompare(b.name)));
   $("vList").innerHTML=kids.map(x=>`<button class="tile${x.day&&x.day===tmd?" today":""}" data-id="${x.id}" data-type="${x.type}"><span class="ic">${icon(x)}</span><span class="nm">${esc(x.name)}</span>${finding?`<span class="pth">${esc(byId(x.parent)?path(byId(x.parent)):"Vault")}</span>`:""}</button>`).join("");
   $("vEmpty").textContent=finding?"Nothing found":"Empty";
   if(!finding){const t=$("vList").querySelector(".tile.today");if(t)setTimeout(()=>t.scrollIntoView({block:"center"}),0)}
@@ -681,12 +695,18 @@ $("vDel").addEventListener("click",()=>{
 // Mouse: press and move. Touch: press and hold, then move.
 let drag=null,suppress=false;
 function inside(fid,id){for(let f=byId(fid);f;f=byId(f.parent))if(f.id===id)return true;return false}
+function clearMarks(){document.querySelectorAll(".drop,.ins-l,.ins-r").forEach(x=>x.classList.remove("drop","ins-l","ins-r"))}
+// Where a dragged item would land: into a folder or set, before/after another item, or out of this folder.
 function dropAt(x,y){
-  const el=document.elementFromPoint(x,y);
-  const t=el?.closest(".tile[data-type=folder],.tile[data-type=set]");
-  if(t&&!inside(t.dataset.id,drag.item.id)&&(t.dataset.type==="folder"||drag.item.type==="card"))return{el:t,parent:t.dataset.id};
-  if(here&&el?.closest("#vBack"))return{el:$("vBack"),parent:byId(here)?.parent??null};
-  return null;
+  const el=document.elementFromPoint(x,y);if(!el)return null;
+  const it=drag.item,up=byId(here)?.parent??null;
+  if(here&&(el.closest("#vOut")||el.closest("#vBack")))return{el:el.closest("#vOut")||$("vBack"),cls:"drop",parent:up};
+  const t=el.closest("#vList .tile");if(!t||t===drag.t)return null;
+  const r=t.getBoundingClientRect(),fx=(x-r.left)/r.width,tp=t.dataset.type;
+  const canInto=(tp==="folder"||(tp==="set"&&it.type==="card"))&&!inside(t.dataset.id,it.id);
+  if(canInto&&(fx>0.25&&fx<0.75||$("vSearch").value.trim()))return{el:t,cls:"drop",parent:t.dataset.id};
+  if($("vSearch").value.trim())return null;
+  return{el:t,cls:fx<0.5?"ins-l":"ins-r",ref:t.dataset.id,before:fx<0.5};
 }
 function startDrag(){
   if(!drag||drag.on)return;
@@ -695,28 +715,42 @@ function startDrag(){
   const g=document.createElement("div");g.className="ghost";g.style.width=r.width+"px";g.innerHTML=drag.t.innerHTML;
   document.body.appendChild(g);drag.g=g;drag.w=r.width;drag.h=r.height;
   drag.t.classList.add("dragging");
+  if(here){$("vOut").textContent=byId(here)?.type==="set"?"Drop here to take it out of this set":"Drop here to move it out of this folder";$("vOut").classList.add("show")}
   moveGhost(drag.x,drag.y);
   try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
 }
 function moveGhost(x,y){
   drag.g.style.left=(x-drag.w/2)+"px";drag.g.style.top=(y-drag.h/2)+"px";
-  const d=dropAt(x,y);
-  if(drag.over&&drag.over!==d?.el)drag.over.classList.remove("drop");
-  drag.over=d?.el||null;if(drag.over)drag.over.classList.add("drop");
+  const d=dropAt(x,y);clearMarks();if(d)d.el.classList.add(d.cls);drag.d=d;
 }
 function endDrag(x,y,ok){
   if(!drag)return;
   clearTimeout(drag.timer);
   if(!drag.on&&drag.held){drag=null;suppress=true;setTimeout(()=>suppress=false,400);return}
   if(drag.on){
-    const d=ok?dropAt(x,y):null;
-    if(drag.over)drag.over.classList.remove("drop");
-    drag.g.remove();drag.t.classList.remove("dragging");
+    const d=ok?dropAt(x,y):null,it=drag.item;
+    clearMarks();drag.g.remove();drag.t.classList.remove("dragging");$("vOut").classList.remove("show");
     suppress=true;setTimeout(()=>suppress=false,400);
-    if(d){drag.item.parent=d.parent;saveV()}
+    if(d){
+      if("parent" in d){it.parent=d.parent;delete it.ord}
+      else{
+        const sib=[...$("vList").querySelectorAll(".tile")].map(t=>byId(t.dataset.id)).filter(x=>x&&x!==it);
+        const k=sib.findIndex(x=>x.id===d.ref);sib.splice(d.before?k:k+1,0,it);sib.forEach((x,i)=>x.ord=i);
+      }
+      saveV();
+    }
     drag=null;drawVault();return;
   }
   drag=null;
+}
+function memorizeCard(x){openCards();if(byId(x.parent)?.type==="set")fcSet=x.parent;fcCur=x;fcLevel=0;fcMode="memo";drawCards()}
+function itemMenu(it){
+  if(it.special)return[["This file can't be deleted",()=>{}]];
+  const m=[];
+  if(it.type==="card")m.push(["Memorize",()=>memorizeCard(it)]);
+  if(it.type==="set")m.push(["Study this set",()=>{openCards();fcSet=it.id;startStudy(false)}]);
+  m.push(confirmItem(it.type==="folder"?"Delete folder and everything in it":it.type==="set"?"Delete set and its cards":"Delete",()=>deleteItem(it)));
+  return m;
 }
 $("vList").addEventListener("pointerdown",e=>{
   const t=e.target.closest(".tile");if(!t||e.button>0)return;
@@ -724,9 +758,7 @@ $("vList").addEventListener("pointerdown",e=>{
   drag={t,item,x:e.clientX,y:e.clientY,mouse:e.pointerType==="mouse",on:false,held:false};
   drag.timer=setTimeout(()=>{
     if(!drag||drag.on)return;drag.held=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}
-    const it=drag.item;
-    if(it.special)showPop(drag.t,[["This file can't be deleted",()=>{}]]);
-    else showPop(drag.t,[confirmItem(it.type==="folder"?"Delete folder and everything in it":it.type==="set"?"Delete set and its cards":"Delete",()=>deleteItem(it))]);
+    showPop(drag.t,itemMenu(drag.item));
   },450);
 });
 addEventListener("pointermove",e=>{
@@ -1086,7 +1118,7 @@ function streak(){
 const habitById=id=>HB.habits.find(h=>h.id===id);
 function findBlock(id){for(const h of HB.habits){const i=h.blocks.findIndex(b=>b.id===id);if(i>=0)return{h,i,b:h.blocks[i]}}return null}
 function passage(s){return `${s.book} ${s.chapter}${s.to>s.chapter?"\u2013"+s.to:""}`}
-function blockText(b){if(b.name)return b.name;const s=b.show||{};return s.type==="text"?(s.text||"").split("\n")[0]:s.type==="scripture"?passage(s):s.type==="daily"?DAILY_NAMES[s.kind]||"":""}
+function blockText(b){if(b.name)return b.name;const s=b.show||{};return s.type==="text"?(s.text||"").split("\n")[0]:s.type==="scripture"?passage(s):s.type==="daily"?DAILY_NAMES[s.kind]||"":s.type==="flash"?"Flash cards"+(byId(s.set)?": "+byId(s.set).name:""):""}
 function todayPage(kind){const f=V.find(x=>x.type==="folder"&&x.daily===kind),d=todayMD();return f?V.find(x=>x.parent===f.id&&x.day===d):null}
 function openHabits(){$("habits").classList.add("open");document.body.style.overflow="hidden";drawHabits()}
 function closeHabits(){$("habits").classList.remove("open");document.body.style.overflow=""}
@@ -1106,6 +1138,7 @@ $("hNew").addEventListener("click",()=>{
   const last=$("hList").lastElementChild;last.scrollIntoView({block:"nearest"});last.querySelector(".hn").focus();
 });
 // Small menu shown on hold
+function afterPopInput(){if($("habits").classList.contains("open"))drawHabits();if($("cards").classList.contains("open"))drawCards();if($("vault").classList.contains("open"))drawVault()}
 function closePop(){$("pop").classList.remove("open");$("pop").innerHTML=""}
 function showPop(anchor,items){
   const pop=$("pop");
@@ -1119,14 +1152,14 @@ function popInput(value,placeholder,onInput){
   const pop=$("pop");pop.innerHTML=`<input id="popIn" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}">`;
   const i=$("popIn");i.value=value;i.focus();i.select();
   i.addEventListener("input",()=>onInput(i.value));
-  i.addEventListener("keydown",e=>{if(e.key==="Enter"){closePop();if($("habits").classList.contains("open"))drawHabits()}});
+  i.addEventListener("keydown",e=>{if(e.key==="Enter"){closePop();afterPopInput()}});
 }
 $("pop").addEventListener("click",e=>{
   const b=e.target.closest("button[data-i]");if(!b)return;
   const keep=$("pop")._items[+b.dataset.i][1](b);
   if(!keep)closePop();
 });
-document.addEventListener("pointerdown",e=>{if($("pop").classList.contains("open")&&!$("pop").contains(e.target)){const wasInput=!!$("popIn");closePop();if(wasInput&&$("habits").classList.contains("open"))drawHabits()}},true);
+document.addEventListener("pointerdown",e=>{if($("pop").classList.contains("open")&&!$("pop").contains(e.target)){const wasInput=!!$("popIn");closePop();if(wasInput)afterPopInput()}},true);
 function confirmItem(label,fn){let armed=false;return[label,btn=>{if(!armed){armed=true;btn.textContent="Tap again to delete";return true}fn()}]}
 function habitMenu(h,anchor){
   showPop(anchor,[
@@ -1241,13 +1274,14 @@ function drawFields(){
     <select id="bBook" aria-label="Book">${[...OT,...NT].map(([n])=>`<option${n===s.book?" selected":""}>${esc(n)}</option>`).join("")}</select>
     <select id="bFrom" aria-label="From chapter">${chapOpts(s.book,s.chapter)}</select><span>to</span>
     <select id="bTo" aria-label="To chapter">${chapOpts(s.book,s.to,s.chapter)}</select></div>`;
+  else if(s.type==="flash")$("bFields").innerHTML=`<label for="bSet">Cards</label><select id="bSet"><option value="">All cards</option>${V.filter(x=>x.type==="set").map(x=>`<option value="${x.id}"${x.id===s.set?" selected":""}>${esc(x.name)}</option>`).join("")}</select><p class="pnote">Uses your daily study settings from Profile.</p>`;
   else if(s.type==="daily")$("bFields").innerHTML=`<p class="pnote">Shows the page for the day from the \u201C${esc(DAILY_NAMES[s.kind])}\u201D folder in the Vault.${s.kind==="bible"?" The day's chapters are shown in full.":""}</p>`;
   else $("bFields").innerHTML="";
 }
 $("bTimer").addEventListener("change",()=>{curB.timer=+$("bTimer").value;saveHB()});
 $("bShow").addEventListener("change",()=>{
   const t=$("bShow").value;
-  curB.show=t==="text"?{type:"text",text:""}:t==="scripture"?{type:"scripture",book,chapter:chap,to:chap}:t.startsWith("daily-")?{type:"daily",kind:t.slice(6)}:{};
+  curB.show=t==="text"?{type:"text",text:""}:t==="scripture"?{type:"scripture",book,chapter:chap,to:chap}:t.startsWith("daily-")?{type:"daily",kind:t.slice(6)}:t==="flash"?{type:"flash",set:""}:{};
   saveHB();drawFields();
 });
 $("bFields").addEventListener("input",e=>{if(e.target.id==="bText"){curB.show.text=e.target.value;saveHB()}});
@@ -1256,6 +1290,7 @@ $("bFields").addEventListener("change",e=>{
   if(e.target.id==="bBook"){s.book=e.target.value;s.chapter=s.to=1}
   else if(e.target.id==="bFrom"){s.chapter=+e.target.value;if(s.to<s.chapter)s.to=s.chapter}
   else if(e.target.id==="bTo")s.to=+e.target.value;
+  else if(e.target.id==="bSet")s.set=e.target.value;
   else return;
   saveHB();drawFields();
 });
@@ -1278,8 +1313,20 @@ function tickOn(){
   $("rPlay").textContent="Pause";
 }
 $("rBody").addEventListener("click",verseTap);
+let rq=null;
+function drawRunFlash(){
+  const c=rq.q[0];
+  if(!c){$("rBody").innerHTML=`<p class="rblank">${rq.done?`Done. You studied ${rq.done} card${rq.done===1?"":"s"}.`:"No flash cards to study today."}</p>`;return}
+  $("rBody").innerHTML=`<p class="fccount">Studied ${rq.done} \u00B7 ${rq.q.length} left</p><div class="scard${rq.side==="back"?" back":""}" id="rCard" role="button" tabindex="0" aria-label="Flash card. Tap to turn over." style="border-top:6px solid ${cardColor(c)}"><div class="sct">${esc((rq.side==="front"?c.front:c.back)||"")}</div></div><div class="fcmodes" style="padding-top:16px"><button data-rg="again">Again</button><button data-rg="hard">Hard</button><button data-rg="got">Got it</button></div>`;
+}
+$("rBody").addEventListener("click",e=>{
+  if(!rq||!$("rBody").contains(e.target))return;
+  if(e.target.closest("#rCard")){rq.side=rq.side==="front"?"back":"front";drawRunFlash();return}
+  const g=e.target.closest("button[data-rg]");if(!g||!rq.q[0])return;
+  const c=rq.q.shift();gradeCard(c,g.dataset.rg);rq.done++;if(g.dataset.rg==="again")rq.q.push(c);rq.side="front";drawRunFlash();
+});
 async function showStep(){
-  stopTick();closeVerse();
+  stopTick();closeVerse();rq=null;
   const {h,i}=run,b=h.blocks[i],s=b.show||{},n=h.blocks.length;
   $("rTitle").textContent=h.name||"Habit";$("rStep").textContent=`${i+1} / ${n}`;
   $("rNext").textContent=i<n-1?"Next":"Finish";
@@ -1289,6 +1336,7 @@ async function showStep(){
   const body=$("rBody");body.scrollTop=0;
   if(s.type==="text")body.innerHTML=`<p class="rtext">${linkify(s.text||"")}</p>`;
   else if(s.type==="scripture")renderPassages([{book:s.book,from:s.chapter,to:s.to||s.chapter}],"",h,i);
+  else if(s.type==="flash"){rq={q:dailyQueue(s.set||null),done:0,side:"front"};drawRunFlash()}
   else if(s.type==="daily"){
     const pg=todayPage(s.kind);
     if(!pg)body.innerHTML=`<p class="rblank">There's no page for today in \u201C${esc(DAILY_NAMES[s.kind])}\u201D.</p>`;
@@ -1329,18 +1377,20 @@ addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("bSheet").classLi
 
 // ---------- Flash cards: proficiency, sets, study and memorize ----------
 const DAY=864e5,INTV=[1,1,2,4,8,16,32];
+// Settings from Profile
+const fcOpt=()=>({fade:{slow:0.5,n:1,fast:2}[PF.fcFade||"n"]||1,space:{short:0.5,n:1,long:2}[PF.fcSpace||"n"]||1,pick:PF.fcPick||"due",limit:+(PF.fcLimit??20)});
 // How well a card is known (0 to 1). Built from study results, then fades the longer it goes unstudied.
 function cardScore(c){
   const last=c.last||0;let base,from;
   if(c.manual&&c.manual.at>=last){base=c.manual.v;from=c.manual.at}
   else if(c.seen){base=Math.min(1,(c.box||0)/5)*0.7+((c.right||0)/c.seen)*0.3;from=last}
   else return 0;
-  const I=INTV[Math.min(c.box||0,6)],over=Math.max(0,(Date.now()-from)/DAY-I);
-  return Math.max(0,Math.min(1,base*Math.exp(-over/(I+4))));
+  const o=fcOpt(),I=INTV[Math.min(c.box||0,6)]*o.space,over=Math.max(0,(Date.now()-from)/DAY-I);
+  return Math.max(0,Math.min(1,base*Math.exp(-over*o.fade/(I+4))));
 }
 const profLabel=v=>v>=0.67?"Know well":v>=0.34?"Getting there":"Still learning";
 const isDark=()=>document.documentElement.classList.contains("dark");
-const cardColor=c=>{const h=Math.round(cardScore(c)*120);return isDark()?`hsl(${h},40%,30%)`:`hsl(${h},75%,85%)`};
+const cardColor=c=>{const h=Math.round(Math.round(cardScore(c)*9)/9*120);return isDark()?`hsl(${h},40%,30%)`:`hsl(${h},75%,85%)`};
 // Verse references on the front: "Romans 12:1-2", "John 3:16", "Psalm 23:1-6", "John 3:36-4:2"
 const BOOKS=[...OT,...NT].map(([n])=>n);
 function parseRef(s){
@@ -1371,8 +1421,8 @@ function openCards(){fcMode="list";fcSet=null;$("cards").classList.add("open");d
 function closeCards(){$("cards").classList.remove("open");document.body.style.overflow=""}
 const tileHTML=x=>`<button class="tile" data-id="${x.id}" data-type="${x.type}"><span class="ic">${icon(x)}</span><span class="nm">${esc(x.name)}</span></button>`;
 function modesHTML(cards){
-  const due=cards.filter(c=>(c.due||"")<=dayKey()).length;
-  return `<div class="fcmodes"><button data-m="study">Study${due?` (${due} due)`:""}</button><button data-m="studyall">Study all</button><button data-m="pick">Memorize</button></div>
+  const due=dailyQueue(fcSet).length;
+  return `<div class="fcmodes"><button data-m="study">Daily study${due?` (${due})`:""}</button><button data-m="studyall">Study all</button></div>
   <div class="fcmodes" style="padding-top:0"><button data-m="shuffle" aria-pressed="${fcShuffle}">Shuffle: ${fcShuffle?"On":"Off"}</button></div>`;
 }
 function drawCards(){
@@ -1383,23 +1433,32 @@ function drawCards(){
     $("fcTitle").textContent="Flash cards";
     $("fcBody").innerHTML=(cards.length?modesHTML(cards):"")+
       (sets.length?`<p class="fclabel">Sets</p><div class="fcgrid">${sets.map(tileHTML).join("")}</div>`:"")+
-      (cards.length?`<p class="fclabel">All cards</p><div class="fcgrid">${cards.map(tileHTML).join("")}</div>`:`<p class="fcmsg">No flash cards yet. Tap + to make a card or a set, or tap a verse and double-tap the card icon.</p>`)+legendHTML();
+      (cards.length?`<p class="fclabel">All cards</p><div class="fcgrid">${cards.map(tileHTML).join("")}</div>`:`<p class="fcmsg">No flash cards yet. Tap + to make a card or a set, or tap a verse and double-tap the card icon.</p>`)+
+      (cards.length?`<p class="fccount">Hold a card to memorize it. Drag a card onto a set to add it.</p>`:"");
   }else if(fcMode==="set"){
     const f=byId(fcSet),cards=scopeCards();
     $("fcTitle").textContent=f.name;
-    $("fcBody").innerHTML=(cards.length?modesHTML(cards)+`<div class="fcgrid">${cards.map(tileHTML).join("")}</div>`:`<p class="fcmsg">This set is empty. Tap + to add a card.</p>`)+legendHTML();
+    $("fcBody").innerHTML=`<div id="fcOut" class="outzone">Drop here to take it out of this set</div>`+(cards.length?modesHTML(cards)+`<div class="fcgrid">${cards.map(tileHTML).join("")}</div><p class="fccount">Tap the set's name to rename it. Hold a card to memorize it.</p>`:`<p class="fcmsg">This set is empty. Tap + to add a card, or drag cards onto it in the Vault.</p>`);
   }else if(fcMode==="pick"){
     $("fcTitle").textContent="Choose a card to memorize";
     $("fcBody").innerHTML=`<div class="fcgrid">${scopeCards().map(tileHTML).join("")}</div>`;
   }else if(fcMode==="study")drawStudy();
   else if(fcMode==="memo")drawMemo();
 }
-const legendHTML=()=>`<p class="legend"><i class="dot" style="background:${isDark()?"hsl(0,40%,30%)":"hsl(0,75%,85%)"}"></i> Still learning <i class="dot" style="background:${isDark()?"hsl(60,40%,30%)":"hsl(60,75%,85%)"}"></i> Getting there <i class="dot" style="background:${isDark()?"hsl(120,40%,30%)":"hsl(120,75%,85%)"}"></i> Know well</p>`;
+const legendHTML_unused=()=>`<p class="legend"><i class="dot" style="background:${isDark()?"hsl(0,40%,30%)":"hsl(0,75%,85%)"}"></i> Still learning <i class="dot" style="background:${isDark()?"hsl(60,40%,30%)":"hsl(60,75%,85%)"}"></i> Getting there <i class="dot" style="background:${isDark()?"hsl(120,40%,30%)":"hsl(120,75%,85%)"}"></i> Know well</p>`;
+// The day's study: which cards and how many come from Profile settings.
+function dailyQueue(setId){
+  const o=fcOpt(),today=dayKey();let cs=allCards().filter(c=>!setId||c.parent===setId);
+  if(o.pick==="due")cs=cs.filter(c=>(c.due||"")<=today);
+  else if(o.pick==="weak")cs=cs.filter(c=>cardScore(c)<0.67);
+  cs.sort((a,b)=>cardScore(a)-cardScore(b));
+  return o.limit?cs.slice(0,o.limit):cs;
+}
 function startStudy(all){
-  const today=dayKey();
-  fcQueue=scopeCards().filter(c=>all||(c.due||"")<=today);
+  fcQueue=all?scopeCards():dailyQueue(fcSet);
   if(fcShuffle){for(let i=fcQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fcQueue[i],fcQueue[j]]=[fcQueue[j],fcQueue[i]]}}
   else fcQueue.sort((a,b)=>cardScore(a)-cardScore(b));
+  if(fcMode!=="study"&&!$("cards").classList.contains("open"))openCards();
   fcSess={total:fcQueue.length,studied:0,right:0,again:0};
   if(fcQueue.length){ST.sessions++;saveST()}
   fcMode="study";fcSide="front";drawCards();
@@ -1413,13 +1472,13 @@ function drawStudy(){
     return;
   }
   $("fcTitle").textContent=`${Math.min(fcSess.studied+1,fcSess.total)} of ${fcSess.total}${fcQueue.length>fcSess.total-fcSess.studied?" +":""}`;
-  $("fcBody").innerHTML=`<div class="scard${fcSide==="back"?" back":""}" id="sCard" role="button" tabindex="0" aria-label="Flash card. Tap to turn over." style="border-top:6px solid ${cardColor(c)}">${esc((fcSide==="front"?c.front:c.back)||"")}</div><p class="fccount">Studied ${fcSess.studied} \u00B7 ${profLabel(cardScore(c))}</p>`;
+  $("fcBody").innerHTML=`<div class="scard${fcSide==="back"?" back":""}" id="sCard" role="button" tabindex="0" aria-label="Flash card. Tap to turn over." style="border-top:6px solid ${cardColor(c)}"><div class="sct">${esc((fcSide==="front"?c.front:c.back)||"")}</div></div><p class="fccount">Studied ${fcSess.studied} \u00B7 ${profLabel(cardScore(c))}</p>`;
   $("fcFoot").style.display="flex";
   $("fcFoot").innerHTML=`<button data-g="again">Again</button><button data-g="hard">Hard</button><button data-g="got">Got it</button>`;
 }
 function gradeCard(c,g){
   c.seen=(c.seen||0)+1;c.last=Date.now();
-  if(g==="got"){c.right=(c.right||0)+1;c.box=Math.min((c.box||0)+1,6);c.due=addDays(INTV[c.box])}
+  if(g==="got"){c.right=(c.right||0)+1;c.box=Math.min((c.box||0)+1,6);c.due=addDays(Math.max(1,Math.round(INTV[c.box]*fcOpt().space)))}
   else if(g==="hard"){c.right=(c.right||0)+0.5;c.box=Math.max(1,c.box||0);c.due=addDays(1)}
   else{c.box=0;c.due=dayKey()}
   ST.reviews++;if(g!=="again")ST.right+=g==="got"?1:0.5;saveST();saveV();
@@ -1456,7 +1515,9 @@ $("fcBody").addEventListener("click",e=>{
   const t=e.target.closest(".tile");
   if(t){
     const x=byId(t.dataset.id);if(!x)return;
+    if(fsupp)return;
     if(x.type==="set"){fcSet=x.id;fcMode="set";drawCards();return}
+    if(fsupp)return;
     if(fcMode==="pick"){fcCur=x;fcLevel=0;fcMode="memo";drawCards()}else openEdit(x);
     return;
   }
@@ -1477,7 +1538,7 @@ $("fcFoot").addEventListener("click",e=>{
 $("fcBack").addEventListener("click",()=>{
   if(fcMode==="list")closeCards();
   else if(fcMode==="set"){fcSet=null;fcMode="list";drawCards()}
-  else{fcMode=fcMode==="memo"?"pick":fcSet?"set":"list";drawCards()}
+  else{fcMode=fcSet?"set":"list";drawCards()}
 });
 $("fcNew").addEventListener("click",e=>{
   const newCard=()=>{const x={id:uid(),type:"card",parent:fcSet,name:"Untitled card",front:"",back:""};V.push(x);saveV();drawCards();openEdit(x)};
@@ -1485,7 +1546,60 @@ $("fcNew").addEventListener("click",e=>{
   showPop($("fcNew"),[["New card",newCard],["New set",()=>{const x={id:uid(),type:"set",parent:null,name:"Untitled set"};V.push(x);saveV();fcSet=x.id;fcMode="set";drawCards();
     popInput("","Name this set",v=>{x.name=v.trim()||"Untitled set";saveV();$("fcTitle").textContent=x.name});return true}]]);
 });
-// The card's name follows a verse reference typed on the front.
+// Rename a set by tapping its name
+$("fcTitle").addEventListener("click",()=>{
+  if(fcMode!=="set")return;const x=byId(fcSet);if(!x)return;
+  showPop($("fcTitle"),[]);popInput(x.name,"Set name",v=>{x.name=v.trim()||"Untitled set";saveV();$("fcTitle").textContent=x.name});
+});
+// Hold a card or set for its menu; hold and move to drag a card onto a set (or out of one).
+let fdrag=null,fsupp=false;
+function fcMenu(x){
+  if(x.type==="set")return[["Rename set",()=>{popInput(x.name,"Set name",v=>{x.name=v.trim()||"Untitled set";saveV()});return true}],["Study this set",()=>{fcSet=x.id;startStudy(false)}],confirmItem("Delete set and its cards",()=>{deleteItem(x);drawCards()})];
+  const m=[["Memorize",()=>{fcCur=x;fcLevel=0;fcMode="memo";drawCards()}]];
+  if(fcMode==="set")m.push(["Take out of this set",()=>{x.parent=byId(fcSet)?.parent??null;saveV();drawCards()}]);
+  m.push(confirmItem("Delete card",()=>{V=V.filter(v=>v!==x);saveV();drawCards()}));
+  return m;
+}
+function fcTarget(x,y){
+  const el=document.elementFromPoint(x,y);if(!el||fdrag.item.type!=="card")return null;
+  if(el.closest("#fcOut"))return{el:$("fcOut"),parent:byId(fcSet)?.parent??null};
+  const t=el.closest("#fcBody .tile[data-type=set]");
+  return t&&t.dataset.id!==fdrag.item.parent?{el:t,parent:t.dataset.id}:null;
+}
+$("fcBody").addEventListener("pointerdown",e=>{
+  const t=e.target.closest(".tile");if(!t||e.button>0||(fcMode!=="list"&&fcMode!=="set"))return;
+  const item=byId(t.dataset.id);if(!item)return;
+  fdrag={t,item,x:e.clientX,y:e.clientY,mouse:e.pointerType==="mouse",on:false,held:false};
+  fdrag.timer=setTimeout(()=>{if(!fdrag||fdrag.on)return;fdrag.held=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}showPop(fdrag.t,fcMenu(fdrag.item))},450);
+});
+addEventListener("pointermove",e=>{
+  if(!fdrag)return;
+  if(!fdrag.on){
+    if(Math.hypot(e.clientX-fdrag.x,e.clientY-fdrag.y)<(fdrag.held?14:7))return;
+    if((fdrag.mouse||fdrag.held)&&fdrag.item.type==="card"){
+      clearTimeout(fdrag.timer);closePop();fdrag.on=true;
+      const r=fdrag.t.getBoundingClientRect(),g=document.createElement("div");g.className="ghost";g.style.width=r.width+"px";g.innerHTML=fdrag.t.innerHTML;document.body.appendChild(g);
+      fdrag.g=g;fdrag.w=r.width;fdrag.h=r.height;fdrag.t.classList.add("dragging");$("fcOut")?.classList.add("show");
+    }else{clearTimeout(fdrag.timer);fdrag=null;return}
+  }
+  fdrag.g.style.left=(e.clientX-fdrag.w/2)+"px";fdrag.g.style.top=(e.clientY-fdrag.h/2)+"px";
+  clearMarks();fdrag.d=fcTarget(e.clientX,e.clientY);if(fdrag.d)fdrag.d.el.classList.add("drop");
+});
+const fEnd=ok=>{
+  if(!fdrag)return;clearTimeout(fdrag.timer);
+  if(fdrag.on||fdrag.held){fsupp=true;setTimeout(()=>fsupp=false,400)}
+  if(fdrag.on){
+    clearMarks();fdrag.g.remove();fdrag.t.classList.remove("dragging");
+    if(ok&&fdrag.d){fdrag.item.parent=fdrag.d.parent;saveV()}
+    fdrag=null;drawCards();return;
+  }
+  fdrag=null;
+};
+addEventListener("pointerup",()=>fEnd(true));
+addEventListener("pointercancel",()=>fEnd(false));
+document.addEventListener("touchmove",e=>{if(fdrag&&(fdrag.on||fdrag.held))e.preventDefault()},{passive:false});
+$("fcBody").addEventListener("contextmenu",e=>{if(e.target.closest(".tile"))e.preventDefault()});
+
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("cards").classList.contains("open")&&!$("edit").classList.contains("open"))$("fcBack").click()});
 
 // ---------- Profile ----------
@@ -1500,7 +1614,7 @@ function longestStreak(){
   return best;
 }
 function drawProfile(){
-  document.querySelectorAll("#profile .seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===(PF[g.dataset.k]||(g.dataset.k==="theme"?"light":"m")))));
+  document.querySelectorAll("#profile .seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===String(PF[g.dataset.k]??{theme:"light",size:"m",fcFade:"n",fcSpace:"n",fcPick:"due",fcLimit:"20"}[g.dataset.k]))));
   const cards=V.filter(x=>x.type==="card"),sc=cards.map(cardScore),ch=Object.keys(READ),n=streak();
   const finished=Object.values(HB.done).reduce((t,r)=>t+(r.ids?.length||0),0);
   const plural=(k,w)=>`${k} ${w}${k===1?"":"s"}`;
