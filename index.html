@@ -38,6 +38,9 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
 #pop.open{animation:popIn .16s ease-out;transform-origin:top left}
 @keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 .hab{position:relative}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:11;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:18px;padding:6px 8px 6px 18px;font-size:16px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toastU{min-height:40px;padding:0 10px;text-decoration:underline;text-underline-offset:4px}
 .hdone{font-style:italic;font-size:14px;letter-spacing:.02em;margin-bottom:2px;animation:dropIn .3s ease-out}
 .hab.done .blk2{background:var(--sel)}
 .hab.done .hn{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:var(--mute)}
@@ -87,6 +90,7 @@ sup{font-size:12px;margin-right:3px}
 </style>
 <style>
 #settings{position:fixed;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column;padding:8px 22px}
+#settings .setbody{flex:1;overflow-y:auto;padding-bottom:40px;-webkit-overflow-scrolling:touch}
 #settings.open{display:flex}
 #settings .row{display:flex;justify-content:flex-end}
 #settings .row button{min-height:44px;min-width:44px;font-size:18px}
@@ -98,6 +102,18 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 </style>
 <div id="settings" role="dialog" aria-label="Settings">
   <div class="row"><button id="closeSet" aria-label="Close">&#215;</button></div>
+  <div class="setbody pf">
+  <h3 style="margin-top:0">Appearance</h3>
+  <div class="prow"><span>Theme</span><div class="seg" data-k="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="auto">Device</button></div></div>
+  <div class="prow"><span>Reading text</span><div class="seg" data-k="size"><button data-v="s" style="font-size:14px" aria-label="Small">A</button><button data-v="m" style="font-size:17px" aria-label="Medium">A</button><button data-v="l" style="font-size:20px" aria-label="Large">A</button><button data-v="xl" style="font-size:24px" aria-label="Extra large">A</button></div></div>
+  <h3>Flash cards</h3>
+  <div class="prow"><span>Cards fade to red</span><div class="seg" data-k="fcFade"><button data-v="slow">Slowly</button><button data-v="n">Normal</button><button data-v="fast">Quickly</button></div></div>
+  <div class="prow"><span>Time between reviews</span><div class="seg" data-k="fcSpace"><button data-v="short">Shorter</button><button data-v="n">Normal</button><button data-v="long">Longer</button></div></div>
+  <div class="prow"><span>Daily study uses</span><div class="seg" data-k="fcPick"><button data-v="due">Due cards</button><button data-v="weak">Weakest</button><button data-v="all">All</button></div></div>
+  <div class="prow"><span>Cards per day</span><div class="seg" data-k="fcLimit"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="0">All</button></div></div>
+  <h3>Notifications</h3>
+  <div class="prow"><span>Reminders and phone notifications</span><button id="setNotif" class="lnk" aria-label="Open notifications" style="margin:0">&#8250;</button></div>
+  <h3>Bible text</h3>
   <label for="keyIn">ESV API key</label>
   <input id="keyIn" type="password" autocomplete="off" spellcheck="false">
   <label for="proxyIn">Relay address</label>
@@ -106,6 +122,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <input id="pushIn" autocomplete="off" spellcheck="false">
   <div><button id="saveKey">Save</button></div>
   <p id="keyMsg"></p>
+  </div>
 </div>
 
 <style>
@@ -113,7 +130,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 #edit{z-index:7}
 .hint{font-style:italic;color:var(--mute)}
 #pView,#card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#pop{position:fixed;z-index:10;background:var(--bg);border:1px solid var(--ink);display:none;flex-direction:column;min-width:190px;padding:4px 0}
+#pop{position:fixed;z-index:12;background:var(--bg);border:1px solid var(--ink);display:none;flex-direction:column;min-width:190px;padding:4px 0}
 #pop.open{display:flex}
 #pop button{min-height:44px;padding:0 16px;text-align:left;font-size:18px}
 #pop input{font:18px "Times New Roman",Times,serif;border:0;border-bottom:1px solid var(--ink);margin:8px 16px;padding:4px 0;outline:none;background:none;color:var(--ink);border-radius:0}
@@ -326,7 +343,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
     <input id="vTitle" aria-label="Folder name">
     <button id="vPlus" aria-label="Add">+</button>
   </div>
-  <div id="vAdd"><button data-t="page">Page</button><button data-t="folder">Folder</button><button data-t="card">Card</button><button data-t="set">Set</button><button data-t="import">Import</button><button data-t="library">Library</button></div>
+  <div id="vAdd"><button data-t="page">Page</button><button data-t="folder">Folder</button><button data-t="import">Import</button><button data-t="library">Library</button></div>
   <input id="fileIn" type="file" multiple hidden>
   <div id="vFind">
     <input id="vSearch" type="search" placeholder="Search" aria-label="Search the vault" autocomplete="off" spellcheck="false">
@@ -381,14 +398,6 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
 <div id="profile" class="view" role="dialog" aria-label="Profile">
   <div class="vhead"><button id="pBack" aria-label="Back">&#8249;</button><span class="vt">Profile</span><span style="min-width:44px"></span></div>
   <div class="vbody pf" style="display:block">
-    <h3 style="margin-top:6px">Appearance</h3>
-    <div class="prow"><span>Theme</span><div class="seg" data-k="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="auto">Device</button></div></div>
-    <div class="prow"><span>Reading text</span><div class="seg" data-k="size"><button data-v="s" style="font-size:14px" aria-label="Small">A</button><button data-v="m" style="font-size:17px" aria-label="Medium">A</button><button data-v="l" style="font-size:20px" aria-label="Large">A</button><button data-v="xl" style="font-size:24px" aria-label="Extra large">A</button></div></div>
-    <h3>Flash cards</h3>
-    <div class="prow"><span>Cards fade to red</span><div class="seg" data-k="fcFade"><button data-v="slow">Slowly</button><button data-v="n">Normal</button><button data-v="fast">Quickly</button></div></div>
-    <div class="prow"><span>Time between reviews</span><div class="seg" data-k="fcSpace"><button data-v="short">Shorter</button><button data-v="n">Normal</button><button data-v="long">Longer</button></div></div>
-    <div class="prow"><span>Daily study uses</span><div class="seg" data-k="fcPick"><button data-v="due">Due cards</button><button data-v="weak">Weakest</button><button data-v="all">All</button></div></div>
-    <div class="prow"><span>Cards per day</span><div class="seg" data-k="fcLimit"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="0">All</button></div></div>
     <div id="pStats"></div>
   </div>
 </div>
@@ -407,6 +416,7 @@ footer{text-align:center;font-size:14px;padding:30px 0 0}
   <div class="vbody" id="iBody" style="display:block"></div>
 </div>
 <div id="pop" role="menu"></div>
+<div id="toast" role="status" aria-live="polite"><span id="toastT"></span><button id="toastU">Undo</button></div>
 
 <div id="picker" role="dialog" aria-label="Choose a book">
   <div id="pickHead">
@@ -534,6 +544,13 @@ function go(c){
   const el=$("c"+c);
   if(c===1)scrollTo(0,0);else el&&el.scrollIntoView();
 }
+let swipe=null;
+$("reader").addEventListener("touchstart",e=>{const t=e.touches[0];swipe=e.touches.length===1&&t.clientX>24&&t.clientX<innerWidth-24?{x:t.clientX,y:t.clientY,t:Date.now()}:null},{passive:true});
+$("reader").addEventListener("touchend",e=>{
+  if(!swipe)return;const t=e.changedTouches[0],dx=t.clientX-swipe.x,dy=t.clientY-swipe.y,quick=Date.now()-swipe.t<600;swipe=null;
+  if(!quick||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.5)return;
+  const c=chap+(dx<0?1:-1);if(c>=1&&c<=COUNT[book])go(c);
+},{passive:true});
 let secs=[],ticking=false;
 function watch(){secs=[...document.querySelectorAll("section")]}
 addEventListener("scroll",()=>{
@@ -556,7 +573,7 @@ $("menu").addEventListener("click",e=>{
   if(t&&t.title==="Flash cards"){toggleMenu(false);openCards();return}
   if(t&&t.title==="Notifications"){toggleMenu(false);openNotif();return}
   if(!t||t.title!=="Settings")return;
-  toggleMenu(false);$("keyIn").value=KEY;$("proxyIn").value=PROXY;$("pushIn").value=PUSHKEY;$("keyMsg").textContent="";$("settings").classList.add("open");
+  toggleMenu(false);$("keyIn").value=KEY;$("proxyIn").value=PROXY;$("pushIn").value=PUSHKEY;$("keyMsg").textContent="";drawSegs();$("settings").classList.add("open");
 });
 $("closeSet").addEventListener("click",()=>$("settings").classList.remove("open"));
 $("saveKey").addEventListener("click",()=>{
@@ -578,11 +595,11 @@ function showBooks(){
 function openPicker(){toggleMenu(false);closeVerse();showBooks();$("picker").classList.add("open");document.body.style.overflow="hidden"}
 function closePicker(){$("picker").classList.remove("open");document.body.style.overflow=""}
 $("placeBtn").addEventListener("click",openPicker);
-onHold($("placeBtn"),()=>openIntro(book));
+onHold($("placeBtn"),()=>showPop($("placeBtn"),[["About this book",()=>openIntro(book)]]));
 let pbHold=null;
 $("pickBody").addEventListener("pointerdown",e=>{
   const t=e.target.closest("button[data-b]");if(!t||e.button>0)return;
-  pbHold={t,x:e.clientX,y:e.clientY,held:false,timer:setTimeout(()=>{pbHold.held=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}openIntro(t.dataset.b)},500)};
+  pbHold={t,x:e.clientX,y:e.clientY,held:false,timer:setTimeout(()=>{pbHold.held=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(err){}const b=t.dataset.b;showPop(t,[["Open",()=>{closePicker();if(b===book)go(chap);else render(b,lastOf(b))}],["About this book",()=>openIntro(b)]])},500)};
 });
 $("pickBody").addEventListener("pointermove",e=>{if(pbHold&&!pbHold.held&&Math.hypot(e.clientX-pbHold.x,e.clientY-pbHold.y)>8){clearTimeout(pbHold.timer);pbHold=null}});
 $("pickBody").addEventListener("pointerup",()=>{if(pbHold&&!pbHold.held){clearTimeout(pbHold.timer);pbHold=null}});
@@ -762,7 +779,7 @@ function drawVault(){
   $("vTitle").value=f?f.name:"Vault";$("vTitle").readOnly=!f;
   $("vAdd").classList.remove("open");
   const q=$("vSearch").value.trim().toLowerCase(),finding=!!(q||filt),tmd=todayMD();
-  const kids=V.filter(x=>finding?(!filt||x.type===filt)&&(!q||x.name.toLowerCase().includes(q)):x.parent===here).sort((a,b)=>(finding?0:(a.ord??1e9)-(b.ord??1e9))||ORDER[a.type]-ORDER[b.type]||(a.day&&b.day?a.day.localeCompare(b.day):a.name.localeCompare(b.name)));
+  const kids=V.filter(x=>x.type!=="card"&&x.type!=="set").filter(x=>finding?(!filt||x.type===filt)&&(!q||x.name.toLowerCase().includes(q)):x.parent===here).sort((a,b)=>(finding?0:(a.ord??1e9)-(b.ord??1e9))||ORDER[a.type]-ORDER[b.type]||(a.day&&b.day?a.day.localeCompare(b.day):a.name.localeCompare(b.name)));
   $("vList").innerHTML=kids.map(x=>`<button class="tile${x.day&&x.day===tmd?" today":""}" data-id="${x.id}" data-type="${x.type}"><span class="ic">${icon(x)}</span><span class="nm">${esc(x.name)}</span>${finding?`<span class="pth">${esc(byId(x.parent)?path(byId(x.parent)):"Vault")}</span>`:""}</button>`).join("");
   $("vEmpty").textContent=finding?"Nothing found":"Empty";
   if(!finding){const t=$("vList").querySelector(".tile.today");if(t)setTimeout(()=>t.scrollIntoView({block:"center"}),0)}
@@ -807,11 +824,10 @@ $("vList").addEventListener("click",e=>{
   if(x.type==="folder"||x.type==="set"){$("vSearch").value="";filt="";here=x.id;drawVault()}else openEdit(x);
 });
 $("vDel").addEventListener("click",()=>{
-  if(!arm($("vDel"),"f","Tap again to delete folder and everything in it"))return;
-  const gone=new Set([here]);let grew=true;
-  while(grew){grew=false;for(const x of V)if(!gone.has(x.id)&&gone.has(x.parent)){gone.add(x.id);grew=true}}
-  V.filter(x=>gone.has(x.id)&&x.type==="file").forEach(x=>blobDel(x.id));
-  const up=byId(here)?.parent??null;V=V.filter(x=>!gone.has(x.id));saveV();here=up;drawVault();
+  const f=byId(here);if(!f||f.special)return;
+  const up=f.parent??null,id=here;
+  withUndo(()=>{here=up;deleteItem(f)});
+  const u=toastUndo;toastUndo=()=>{u();here=id;drawVault()};
 });
 
 // Drag a tile onto a folder (or onto the back arrow to move it up a level).
@@ -896,10 +912,13 @@ addEventListener("pointermove",e=>{
 addEventListener("pointerup",e=>endDrag(e.clientX,e.clientY,true));
 addEventListener("pointercancel",e=>endDrag(0,0,false));
 document.addEventListener("touchmove",e=>{if(drag&&(drag.on||drag.held))e.preventDefault()},{passive:false});
+// Files' stored data is removed only once the item has stayed deleted past the undo time.
+const blobDelLater=id=>setTimeout(()=>{if(!V.some(x=>x.id===id))blobDel(id)},6500);
 function deleteItem(it){
   const gone=new Set([it.id]);let grew=true;
-  while(grew){grew=false;for(const x of V)if(!gone.has(x.id)&&gone.has(x.parent)&&!x.special){gone.add(x.id);grew=true}}
-  V.filter(x=>gone.has(x.id)&&x.type==="file").forEach(x=>blobDel(x.id));
+  while(grew){grew=false;for(const x of V)if(!gone.has(x.id)&&gone.has(x.parent)&&!x.special&&!(it.type==="folder"&&(x.type==="card"||x.type==="set"))){gone.add(x.id);grew=true}}
+  if(it.type==="folder")for(const x of V)if(gone.has(x.parent)&&(x.type==="card"||x.type==="set"))x.parent=null;   // flash cards live in Flash cards
+  V.filter(x=>gone.has(x.id)&&x.type==="file").forEach(x=>blobDelLater(x.id));
   V=V.filter(x=>!gone.has(x.id));saveV();drawVault();
 }
 $("vList").addEventListener("contextmenu",e=>{if(e.target.closest(".tile"))e.preventDefault()});
@@ -930,7 +949,7 @@ function onHold(el,fn,ms=500){
 const autosave=()=>{if(!item)return;grab();
   if(item.type==="card"&&(draft.name==="Untitled card"||draft.autoName)&&parseRef(draft.front)){draft.name=draft.front.trim();draft.autoName=true;$("eName").value=draft.name}
   Object.assign(item,draft);saveV()};
-onHold($("pView"),()=>pageMode(true));
+onHold($("pView"),()=>showPop($("pView"),[["Edit",()=>pageMode(true)]]));
 $("pText").addEventListener("input",autosave);
 $("pText").addEventListener("blur",()=>{autosave();if(pEditing)pageMode(false)});
 $("eName").addEventListener("input",()=>{if(draft)draft.autoName=false;autosave()});
@@ -989,7 +1008,9 @@ function openEdit(x){
   if(isCard){editing=false;showSide();setEditing(false);if(!x.front&&!x.back)setEditing(true)}
   if(isPage){$("pText").value=x.text||"";pageMode(!(x.text||"").trim())}else{$("pText").style.display="none";$("pView").style.display="none"}
   if(isFile)showFile(x);
-  $("eFolder").innerHTML=`<option value="">Vault</option>`+V.filter(f=>f.type==="folder"||(f.type==="set"&&x.type==="card")).map(f=>`<option value="${f.id}">${f.type==="set"?"Set: ":""}${esc(path(f))}</option>`).join("");
+  $("eFolder").innerHTML=x.type==="card"
+    ?`<option value="">No set</option>`+V.filter(f=>f.type==="set").map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")
+    :`<option value="">Vault</option>`+V.filter(f=>f.type==="folder").map(f=>`<option value="${f.id}">${esc(path(f))}</option>`).join("");
   $("eFolder").value=x.parent||"";
   disarm();
   $("edit").classList.add("open");
@@ -1020,7 +1041,7 @@ function setEditing(on){
   if(on)$("cText").focus();else{draft[side]=$("cText").value;if(item&&side==="front"&&parseRef(draft.front)&&!(draft.back||"").trim())fillBack()}
   showSide();
 }
-onHold($("card"),()=>setEditing(true));
+onHold($("card"),()=>showPop($("card"),[["Edit",()=>setEditing(true)]]));
 $("cText").addEventListener("input",()=>{autosave();drawProf()});
 $("cText").addEventListener("blur",()=>{if(editing){setEditing(false);autosave()}});
 function grab(){
@@ -1042,9 +1063,9 @@ $("card").addEventListener("click",()=>{
   };
 });
 $("eDel").addEventListener("click",()=>{
-  if(!arm($("eDel"),"i","Tap again to delete"))return;
-  if(item.type==="file")blobDel(item.id);
-  V=V.filter(x=>x.id!==item.id);saveV();if($("cards").classList.contains("open"))setTimeout(drawCards,0);$("edit").classList.remove("open");drawVault();
+  const it=item;if(!it)return;
+  commit();item=null;$("edit").classList.remove("open");
+  withUndo(()=>{if(it.type==="file")blobDelLater(it.id);V=V.filter(x=>x.id!==it.id);saveV();redrawAll()});
 });
 
 // ---------- Verse selection ----------
@@ -1061,9 +1082,9 @@ function pickWord(wd){
   setTool("words");
 }
 function makeCard(){
-  const text=verses(sel.b,sel.c)?.[sel.v-1]||"";
-  V.push({id:uid(),type:"card",parent:null,name:sel.key,front:sel.key,back:text});saveV();
-  $("vpBody").innerHTML=`<p class="soon">Flash card saved in the Vault.</p>`;
+  const text=verses(sel.b,sel.c)?.[sel.v-1]||"",x={id:uid(),type:"card",parent:null,name:sel.key,front:sel.key,back:text};
+  V.push(x);saveV();
+  toast("Flash card made",()=>{V=V.filter(y=>y!==x);saveV();redrawAll()});
 }
 function setTool(t){
   tool=t;
@@ -1181,8 +1202,6 @@ function bindHL(box){
     const sp=e.target.closest(".cs");if(!sp)return;
     if(csHold&&csHold.held){csHold=null;return}
     csHold=null;
-    const key=sp.closest(".ctext").dataset.key,cur=(CHL[key]||{})[sp.dataset.k];
-    setCHL(sp,cur?null:lastHL);
   });
   box.addEventListener("contextmenu",e=>{if(e.target.closest(".cs"))e.preventDefault()});
 }
@@ -1282,13 +1301,7 @@ $("reader").addEventListener("click",verseTap);
 $("vpClose").addEventListener("click",closeVerse);
 $("vpTools").addEventListener("click",e=>{
   const t=e.target.closest("button")?.dataset.tool;if(!t)return;
-  if(t==="card"){
-    const now=Date.now();
-    if(lastCardTap<0&&now+lastCardTap<450)return;
-    if(lastCardTap>0&&now-lastCardTap<450){lastCardTap=-now;clearTimeout(cardHint);$("vpRef").textContent=sel.key;setTool("card");makeCard()}
-    else{lastCardTap=now}
-    return;
-  }
+  if(t==="card"){makeCard();return}
   setTool(tool===t?null:t);
 });
 $("vpBody").addEventListener("click",e=>{
@@ -1361,7 +1374,26 @@ $("pop").addEventListener("click",e=>{
   if(!keep)closePop();
 });
 document.addEventListener("pointerdown",e=>{if($("pop").classList.contains("open")&&!$("pop").contains(e.target)){const wasInput=!!$("popIn");closePop();if(wasInput)afterPopInput()}},true);
-function confirmItem(label,fn){let armed=false;return[label,btn=>{if(!armed){armed=true;btn.textContent="Tap again to delete";return true}fn()}]}
+// Deleting happens straight away, with a few seconds to undo it.
+let toastT=null,toastUndo=null;
+function toast(text,undo){
+  clearTimeout(toastT);toastUndo=undo||null;
+  $("toastT").textContent=text;$("toastU").style.display=undo?"":"none";$("toast").classList.add("show");
+  toastT=setTimeout(()=>{$("toast").classList.remove("show");toastUndo=null},5000);
+}
+$("toastU").addEventListener("click",()=>{const u=toastUndo;toastUndo=null;clearTimeout(toastT);$("toast").classList.remove("show");if(u)u()});
+function redrawAll(){
+  if($("vault").classList.contains("open"))drawVault();
+  if($("cards").classList.contains("open"))drawCards();
+  if($("habits").classList.contains("open"))drawHabits();
+  if($("notif").classList.contains("open"))drawNotif();
+}
+function withUndo(fn,text="Deleted"){
+  const sv=V.slice(),sh=JSON.stringify(HB),sr=JSON.stringify(RM);
+  fn();
+  toast(text,()=>{V=sv;saveV();HB=JSON.parse(sh);saveHB();RM=JSON.parse(sr);saveRM();redrawAll()});
+}
+function confirmItem(label,fn){return[label,()=>withUndo(fn)]}
 function habitMenu(h,anchor){
   showPop(anchor,[
     ["Add a block",()=>{h.blocks.push({id:uid(),timer:0,show:{}});saveHB();drawHabits()}],
@@ -1817,7 +1849,12 @@ function longestStreak(){
   return best;
 }
 function drawProfile(){
-  document.querySelectorAll("#profile .seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===String(PF[g.dataset.k]??{theme:"light",size:"m",fcFade:"n",fcSpace:"n",fcPick:"due",fcLimit:"20"}[g.dataset.k]))));
+  drawSegs();drawProfileStats();
+}
+function drawSegs(){
+  document.querySelectorAll("#settings .seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===String(PF[g.dataset.k]??{theme:"light",size:"m",fcFade:"n",fcSpace:"n",fcPick:"due",fcLimit:"20"}[g.dataset.k]))));
+}
+function drawProfileStats(){
   const cards=V.filter(x=>x.type==="card"),sc=cards.map(cardScore),ch=Object.keys(READ),n=streak();
   const finished=Object.values(HB.done).reduce((t,r)=>t+(r.ids?.length||0),0);
   const plural=(k,w)=>`${k} ${w}${k===1?"":"s"}`;
@@ -1830,10 +1867,11 @@ function drawProfile(){
   $("pStats").innerHTML=groups.map(([g,rows])=>`<h3>${g}</h3>`+rows.map(([a,b])=>`<div class="prow"><span>${a}</span><span>${b}</span></div>`).join("")).join("");
 }
 $("pBack").addEventListener("click",closeProfile);
-$("profile").addEventListener("click",e=>{
+$("settings").addEventListener("click",e=>{
   const b=e.target.closest(".seg button");if(!b)return;
-  PF[b.closest(".seg").dataset.k]=b.dataset.v;savePF();applyTheme();drawProfile();
+  PF[b.closest(".seg").dataset.k]=b.dataset.v;savePF();applyTheme();drawSegs();
 });
+$("setNotif").addEventListener("click",()=>{$("settings").classList.remove("open");openNotif()});
 let USED={};try{USED=JSON.parse(localStorage.getItem("usedDays")||"{}")}catch(e){}
 USED[dayKey()]=1;try{localStorage.setItem("usedDays",JSON.stringify(USED))}catch(e){}
 function applyTheme(){
@@ -1939,7 +1977,7 @@ $("nBody").addEventListener("click",async e=>{
   else if(act==="delt"){r.times=remTimesList(r).filter((_,i)=>i!==+b.dataset.i);r.fired=[];saveRM();drawNotif()}
   else if(act==="tog"||act==="on"){r.on=!r.on;if(r.on&&canNotify()&&Notification.permission==="default"){try{await Notification.requestPermission()}catch(err){}}saveRM();drawNotif()}
   else if(act==="undone"){r.onlyIfUndone=!r.onlyIfUndone;saveRM();drawNotif()}
-  else if(act==="del"){if(b.dataset.armed){RM=RM.filter(x=>x!==r);saveRM();nEdit=null;drawNotif()}else{b.dataset.armed="1";b.textContent="Tap again to delete"}}
+  else if(act==="del"){withUndo(()=>{RM=RM.filter(x=>x!==r);saveRM();nEdit=null;drawNotif()})}
 });
 $("nBody").addEventListener("input",e=>{
   const f=e.target.dataset.f;if(!nEdit||!f||e.target.tagName==="SELECT")return;
