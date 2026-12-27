@@ -44,6 +44,22 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
 .hdone{font-style:italic;font-size:14px;letter-spacing:.02em;margin-bottom:2px;animation:dropIn .3s ease-out}
 .hab.done .blk2{background:var(--sel)}
 .hab.done .hn{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:var(--mute)}
+/* Screen transitions */
+.view.open,#settings.open,#picker.open{animation:viewIn .24s cubic-bezier(.2,.7,.3,1)}
+.view.closing,#settings.closing,#picker.closing{display:flex;animation:viewOut .17s ease-in forwards;pointer-events:none}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes viewOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px)}}
+#vp.open,#bSheet.open{animation:sheetIn .26s cubic-bezier(.2,.7,.3,1)}
+#vp.closing,#bSheet.closing{display:flex;animation:sheetOut .18s ease-in forwards;pointer-events:none}
+@keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheetOut{from{transform:none}to{transform:translateY(100%)}}
+#menu.open{animation:menuIn .18s ease-out}
+#menu.closing{display:flex;animation:menuOut .14s ease-in forwards;pointer-events:none}
+@keyframes menuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes menuOut{to{opacity:0;transform:translateY(-4px)}}
+#bShade.open{animation:fadeIn .2s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#reader.fresh,#fcBody.fresh,#vList.fresh,#hList.fresh,#nBody.fresh{animation:fadeIn .22s ease-out}
 </style>
 </head>
 <body>
@@ -521,7 +537,7 @@ if(!COUNT[LASTBOOK])LASTBOOK="Genesis";
 const lastOf=b=>Math.min(Math.max(+LAST[b]||1,1),COUNT[b]);
 
 function render(b,c){
-  closeVerse();book=b;
+  closeVerse();if(b!==book&&window.freshen)freshen($("reader"));book=b;
   const n=COUNT[b];
   $("reader").innerHTML=Array.from({length:n},(_,i)=>{
     const ch=i+1,v=verses(b,ch);
@@ -791,7 +807,7 @@ function drawVault(){
 }
 function disarm(){armed=null;$("vDel").textContent=byId(here)?.type==="set"?"Delete set":"Delete folder";$("eDel").textContent="Delete"}
 function arm(btn,key,label){if(armed===key)return true;armed=key;btn.textContent=label;return false}
-$("vBack").addEventListener("click",()=>{
+$("vBack").addEventListener("click",()=>{if(window.freshen)freshen($("vList"));
   if(here){here=byId(here)?.parent??null;drawVault()}
   else{$("vault").classList.remove("open");document.body.style.overflow=""}
 });
@@ -821,7 +837,7 @@ $("vColors").addEventListener("click",e=>{
 $("vList").addEventListener("click",e=>{
   if(suppress){suppress=false;return}
   const x=byId(e.target.closest("button")?.dataset.id);if(!x)return;
-  if(x.type==="folder"||x.type==="set"){$("vSearch").value="";filt="";here=x.id;drawVault()}else openEdit(x);
+  if(x.type==="folder"||x.type==="set"){$("vSearch").value="";filt="";here=x.id;if(window.freshen)freshen($("vList"));drawVault()}else openEdit(x);
 });
 $("vDel").addEventListener("click",()=>{
   const f=byId(here);if(!f||f.special)return;
@@ -1233,6 +1249,25 @@ async function words(b,c){
   document.addEventListener("pointermove",e=>{if(el&&!el.classList.contains("held")&&Math.hypot(e.clientX-x,e.clientY-y)>8)clear()},true);
   document.addEventListener("pointerup",clear,true);
   document.addEventListener("pointercancel",clear,true);
+}
+// Screens fade and slide gently in and out. Closing keeps a screen on show for a moment while it fades.
+{
+  const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els=[...document.querySelectorAll(".view,#settings,#picker,#vp,#bSheet,#menu")];
+  const was=new Map(els.map(el=>[el,el.classList.contains("open")]));
+  const mo=new MutationObserver(list=>{
+    for(const m of list){
+      const el=m.target,open=el.classList.contains("open"),before=was.get(el);
+      if(open===before)continue;
+      was.set(el,open);
+      if(open){el.classList.remove("closing");clearTimeout(el._ct)}
+      else if(!still()){el.classList.add("closing");clearTimeout(el._ct);el._ct=setTimeout(()=>el.classList.remove("closing"),190)}
+    }
+  });
+  els.forEach(el=>mo.observe(el,{attributes:true,attributeFilter:["class"]}));
+  // a soft fade when a list or book is redrawn
+  const fresh=el=>{if(still())return;el.classList.remove("fresh");void el.offsetWidth;el.classList.add("fresh")};
+  window.freshen=fresh;
 }
 // Strong's numbers open Strong's entry on Blue Letter Bible (definitions plus every verse that uses the word)
 function strongLink(k){
@@ -1751,7 +1786,7 @@ $("fcBody").addEventListener("click",e=>{
   if(t){
     const x=byId(t.dataset.id);if(!x)return;
     if(fsupp)return;
-    if(x.type==="set"){fcSet=x.id;fcMode="set";drawCards();return}
+    if(x.type==="set"){fcSet=x.id;fcMode="set";if(window.freshen)freshen($("fcBody"));drawCards();return}
     if(fsupp)return;
     if(fcMode==="pick"){fcCur=x;fcLevel=0;fcMode="memo";drawCards()}else openEdit(x);
     return;
@@ -1770,7 +1805,7 @@ $("fcFoot").addEventListener("click",e=>{
   const l=e.target.closest("button[data-l]");
   if(l&&!l.disabled){fcLevel=Math.max(0,Math.min(4,fcLevel+ +l.dataset.l));drawMemo()}
 });
-$("fcBack").addEventListener("click",()=>{
+$("fcBack").addEventListener("click",()=>{if(window.freshen)freshen($("fcBody"));
   if(fcMode==="list")closeCards();
   else if(fcMode==="set"){fcSet=null;fcMode="list";drawCards()}
   else{fcMode=fcSet?"set":"list";drawCards()}
