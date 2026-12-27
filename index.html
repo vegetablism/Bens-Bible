@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Bible study">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#000;--sel:var(--sel);--sel2:var(--sel2);--soft:var(--soft);--mute:#666;--line:var(--line);--fs:18px}
+:root{color-scheme:light;--bg:#fff;--ink:#000;--sel:#e6e6e6;--sel2:#c8c8c8;--soft:#f0f0f0;--mute:#666;--line:#ddd;--fs:18px}
 html.dark{color-scheme:dark;--bg:#141414;--ink:#e8e6e1;--sel:#333;--sel2:#4d4d4d;--soft:#262626;--mute:#9a9a9a;--line:#3a3a3a}
 main,.rbody{font-size:var(--fs)}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
@@ -25,6 +25,22 @@ button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
 .vhead,#pickHead,#settings{padding-top:calc(8px + env(safe-area-inset-top))!important}
 #menu{top:calc(60px + env(safe-area-inset-top))!important}
 .foot,.rfoot,#vpBody,#bSheet .sb{padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}
+/* Subtle motion for holding and dragging */
+.tile,.blk2,.cs,#pickBody button,.hn,#pView,#card,#placeBtn{transition:transform .45s cubic-bezier(.2,.7,.3,1),background-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+.holding{transform:scale(.965)}
+.held{animation:heldPop .28s ease-out}
+@keyframes heldPop{0%{transform:scale(.965)}55%{transform:scale(1.03)}100%{transform:scale(1)}}
+.ghost,.bghost{animation:lift .18s ease-out forwards;box-shadow:0 10px 28px rgba(0,0,0,.18);background:var(--bg)}
+@keyframes lift{from{transform:scale(1) rotate(0)}to{transform:scale(1.05) rotate(-1.5deg)}}
+.dragging{opacity:.3!important;transform:scale(.95)}
+.outzone.show{animation:dropIn .2s ease-out}
+@keyframes dropIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#pop.open{animation:popIn .16s ease-out;transform-origin:top left}
+@keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.hab{position:relative}
+.hdone{font-style:italic;font-size:14px;letter-spacing:.02em;margin-bottom:2px;animation:dropIn .3s ease-out}
+.hab.done .blk2{background:var(--sel)}
+.hab.done .hn{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:var(--mute)}
 </style>
 </head>
 <body>
@@ -1185,6 +1201,26 @@ async function words(b,c){
   }
   return WD[k];
 }
+// Press-and-hold feedback: things sink a little while held, then pop when the hold registers.
+{
+  const SEL=".tile,.blk2,.cs,#pickBody button[data-b],.hn,#pView,#card,#placeBtn";
+  let el=null,t=null,x=0,y=0;
+  const clear=()=>{clearTimeout(t);if(el){el.classList.remove("holding","held")}el=null};
+  document.addEventListener("pointerdown",e=>{
+    if(e.button>0)return;const h=e.target.closest(SEL);if(!h)return;
+    clear();el=h;x=e.clientX;y=e.clientY;h.classList.add("holding");
+    t=setTimeout(()=>{if(el===h){h.classList.remove("holding");h.classList.add("held")}},450);
+  },true);
+  document.addEventListener("pointermove",e=>{if(el&&!el.classList.contains("held")&&Math.hypot(e.clientX-x,e.clientY-y)>8)clear()},true);
+  document.addEventListener("pointerup",clear,true);
+  document.addEventListener("pointercancel",clear,true);
+}
+// Strong's numbers open Strong's entry on Blue Letter Bible (definitions plus every verse that uses the word)
+function strongLink(k){
+  const m=/^([HG])0*(\d+)/i.exec(String(k||""));if(!m)return esc(k||"");
+  const n=m[1].toUpperCase()+m[2],t=m[1].toUpperCase()==="H"?"wlc":"tr";
+  return `<a href="https://www.blueletterbible.org/lexicon/${n}/kjv/${t}/0-1/" target="_blank" rel="noopener" style="color:inherit">${n}</a>`;
+}
 function openVerse(el){
   if(selEl===el)return closeVerse();
   if(selEl)selEl.classList.remove("sel");
@@ -1230,7 +1266,7 @@ async function showWords(){
     const L=d.lex?.[k]||[];
     return `<div class="w"><div class="o" dir="${heb?"rtl":"ltr"}" lang="${heb?"he":"grc"}">${esc(o)}</div>`+
       `<div><span class="t">${esc(t)}</span>${en?` \u00B7 ${esc(en)}`:""}</div>`+
-      (L.length?`<div>${esc(L[0])}${L[1]?` (${esc(L[1])})`:""} \u00B7 ${esc(k.replace(/[A-Za-z]$/,""))}${L[2]?` \u00B7 ${esc(L[2])}`:""}</div>`:k?`<div>${esc(k)}</div>`:"")+
+      (L.length?`<div>${esc(L[0])}${L[1]?` (${esc(L[1])})`:""} \u00B7 ${strongLink(k)}${L[2]?` \u00B7 ${esc(L[2])}`:""}</div>`:k?`<div>${strongLink(k)}</div>`:"")+
       (L[3]?`<div class="m">${esc(L[3])}</div>`:"")+`</div>`;
   }).join(""):`<p class="w t">No word data for this verse.</p>`)+
   `<p class="src">Source: STEPBible.org, Tyndale House Cambridge, ${src}. CC BY 4.0.</p>`;
@@ -1290,7 +1326,7 @@ function closeHabits(){$("habits").classList.remove("open");document.body.style.
 function drawHabits(){
   $("hDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
   const doneIds=HB.done[dayKey()]?.ids||[];
-  $("hList").innerHTML=HB.habits.map(h=>`<div class="hab" data-h="${h.id}">
+  $("hList").innerHTML=HB.habits.map(h=>`<div class="hab${doneIds.includes(h.id)?" done":""}" data-h="${h.id}">${doneIds.includes(h.id)?`<p class="hdone">Done today</p>`:""}
     <div class="hh"><input class="hn" value="${esc(h.name||"")}" placeholder="Habit name" aria-label="Habit name">${h.blocks.length?`<button class="hs" data-act="start">Start</button>`:""}</div>
     <div class="bl">${h.blocks.length?h.blocks.map(b=>`<button class="blk2" data-b="${b.id}" aria-label="Block${blockText(b)?": "+esc(blockText(b)):""}"><span>${esc(blockText(b))}</span><span class="b2">${b.timer?b.timer+" min":""}</span></button>`).join(""):""}</div>
   </div>`).join("");
