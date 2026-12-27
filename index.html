@@ -1840,7 +1840,7 @@ function permLine(){
   return PF.push?"":`<p class="nperm">Reminders appear while the app is open.</p>`;
 }
 function pushRow(){
-  if(PF.push)return `<div class="ntoggle"><span>Phone notifications</span><button data-act="push" aria-pressed="true">On</button></div><p class="nperm" id="pushMsg"></p>`;
+  if(PF.push)return `<div class="ntoggle"><span>Phone notifications</span><button data-act="push" aria-pressed="true">On</button></div><div class="ntoggle"><span>Test</span><button data-act="ptest">Send a test</button></div><p class="nperm" id="pushMsg"></p>`;
   if(!PROXY)return "";
   return `<div class="ntoggle"><span>Phone notifications</span><button data-act="push" aria-pressed="false">Off</button></div><p class="nperm" id="pushMsg"></p>`;
 }
@@ -1878,6 +1878,18 @@ $("nBody").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   const act=b.dataset.act,row=b.closest(".nrow"),r=row?RM.find(x=>x.id===row.dataset.id):nEdit;
   if(act==="perm"){try{await Notification.requestPermission()}catch(err){}drawNotif();return}
+  if(act==="ptest"){
+    const msg=$("pushMsg");msg.textContent="Sending\u2026";
+    try{
+      await pushSync(true);
+      const r=await fetch(relayURL("/push/test"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:PF.pushId})});
+      const d=await r.json().catch(()=>null);
+      if(!r.ok||!d)msg.textContent=`The worker answered with error ${r.status}. It may not have the new code yet.`;
+      else if(d.ok)msg.textContent=`Sent. ${d.service} accepted it (${d.status}). It should arrive in a few seconds.`;
+      else msg.textContent=d.status?`${d.service} refused it (${d.status}). ${d.detail||""}`:d.detail;
+    }catch(err){msg.textContent="Could not reach your worker. Check the relay address in Settings."}
+    return;
+  }
   if(act==="push"){
     if(PF.push){PF.push=false;savePF();try{const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager.getSubscription();await sub?.unsubscribe()}catch(err){}drawNotif();return}
     b.textContent="\u2026";
